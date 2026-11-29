@@ -3,7 +3,6 @@
 const mongoose = require("mongoose");
 const Exam = require("../../models/exam/Exam.model");
 const ExamClassConfig = require("../../models/exam/ExamClassConfig.model");
-const ExamAuditLog = require("../../models/exam/ExamAuditLog.model");
 const ExamTimetableEntry = require("../../models/exam/ExamTimetableEntry.model");
 const examTimetable = require("./examTimetable.service");
 const AcademicSession = require("../../models/AcademicSession.model");
@@ -477,23 +476,6 @@ class ExamService {
       req,
       before: { subjects: existing.subjects },
     });
-  }
-
-  async listAudit(id, { page, limit }) {
-    const exam = await this._getExam(id);
-    const [data, total] = await Promise.all([
-      ExamAuditLog.find({ exam: exam._id })
-        .populate("class", "name section")
-        .sort({ at: -1 })
-        .skip((page - 1) * limit)
-        .limit(limit)
-        .lean(),
-      ExamAuditLog.countDocuments({ exam: exam._id }),
-    ]);
-    return {
-      data,
-      pagination: { page, limit, total, pages: Math.ceil(total / limit) },
-    };
   }
 }
 

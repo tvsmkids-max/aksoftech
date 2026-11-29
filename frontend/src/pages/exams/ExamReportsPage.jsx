@@ -25,7 +25,7 @@ const REPORTS = [
   { type: "marks-completion", label: "Marks entry completion", needs: ["exam", "class?", "subject?"], published: false },
 ];
 
-export default function ExamReportsPage() {
+export default function ExamReportsPage({ embedded = false }) {
   const { enqueueSnackbar } = useSnackbar();
   const { sessions, sessionId, setSessionId } = useSessionSelection((m) => enqueueSnackbar(m, { variant: "error" }));
   const [exams, setExams] = useState([]);
@@ -139,7 +139,7 @@ export default function ExamReportsPage() {
 
   return (
     <>
-      <PageHeader title="Examination Reports" subtitle="Result reports use published results only; marks-entry reports use live marks" />
+      {!embedded && <PageHeader title="Examination Reports" subtitle="Result reports use published results only; marks-entry reports use live marks" />}
       <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
         <Stack direction="row" spacing={2} useFlexGap sx={{ flexWrap: "wrap" }}>
           <TextField select size="small" label="Report" value={type} onChange={(e) => changeType(e.target.value)} sx={{ minWidth: 260 }}>

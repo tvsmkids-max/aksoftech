@@ -56,7 +56,6 @@ router.get("/:id", examController.getById);
 router.put("/:id", examController.update);
 router.delete("/:id", examController.remove);
 router.patch("/:id/status", examController.changeStatus);
-router.get("/:id/audit", examController.listAudit);
 
 router.get("/:id/results", examController.listResults);
 router.get("/:id/results/validate", examController.validateResults);

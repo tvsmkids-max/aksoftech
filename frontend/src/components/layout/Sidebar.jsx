@@ -20,12 +20,9 @@ import EventNoteOutlinedIcon from "@mui/icons-material/EventNoteOutlined";
 import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
 import EditNoteOutlinedIcon from "@mui/icons-material/EditNoteOutlined";
 import EmojiEventsOutlinedIcon from "@mui/icons-material/EmojiEventsOutlined";
-import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import BeachAccessOutlinedIcon from "@mui/icons-material/BeachAccessOutlined";
 import { examMenuPathFor } from "../../utils/routeAccess";
 import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
-import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
-import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import AnalyticsOutlinedIcon from "@mui/icons-material/AnalyticsOutlined";
 import StorageOutlinedIcon from "@mui/icons-material/StorageOutlined";
@@ -82,17 +79,11 @@ const adminNav = [
   { label: "Analytics", icon: <AnalyticsOutlinedIcon />, path: "/analytics" },
   { type: "section", label: "Examinations" },
   { label: "All Examinations", icon: <QuizOutlinedIcon />, path: "/exams" },
-  { type: "section", label: "Exam Setup" },
   { label: "Classes & Subjects", icon: <SchoolOutlinedIcon />, path: "/exams/section/classes" },
   { label: "Exam Timetable", icon: <EventNoteOutlinedIcon />, path: "/exams/section/timetable" },
   { label: "Admit Cards", icon: <BadgeOutlinedIcon />, path: "/exams/section/admit-cards" },
-  { label: "Exam Details", icon: <TuneOutlinedIcon />, path: "/exams/section/details" },
-  { type: "section", label: "Marks & Results" },
   { label: "Marks Monitoring", icon: <EditNoteOutlinedIcon />, path: "/exams/section/marks" },
-  { label: "Results", icon: <EmojiEventsOutlinedIcon />, path: "/exams/section/results" },
-  { label: "Report & Result Cards", icon: <DescriptionOutlinedIcon />, path: "/exams/report-cards" },
-  { label: "Exam Reports", icon: <AnalyticsOutlinedIcon />, path: "/exams/reports" },
-  { label: "Audit History", icon: <HistoryOutlinedIcon />, path: "/exams/section/audit" },
+  { label: "Results & Reports", icon: <EmojiEventsOutlinedIcon />, path: "/exams/results-reports" },
   { type: "section", label: "Admin" },
   { label: "Holidays", icon: <BeachAccessOutlinedIcon />, path: "/holidays" },
   { label: "Sessions", icon: <SchoolOutlinedIcon />, path: "/sessions" },

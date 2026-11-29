@@ -1,30 +1,21 @@
-import { gridTableSx } from "../../components/common/tableStyles";
 import { SubjectMarksTable } from "./ExamTables";
 import { useState, useEffect } from "react";
 import {
   Box,
   Paper,
   Button,
-  Chip,
   Dialog,
   DialogTitle,
   DialogContent,
   DialogActions,
   IconButton,
   Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
   TextField,
   Typography,
   Checkbox,
   FormControlLabel,
   LinearProgress,
   Alert,
-  Tabs,
-  Tab,
   Autocomplete,
   MenuItem,
 } from "@mui/material";
@@ -39,18 +30,11 @@ import ExamTimetableTab from "./ExamTimetableTab";
 import ExamAdmitCardTab from "./ExamAdmitCardTab";
 import ExamSubjectsDialog from "./ExamSubjectsDialog";
 import ExamMarksMonitorTab from "./ExamMarksMonitorTab";
-import ExamResultsTab from "./ExamResultsTab";
 import classApi from "../../api/classApi";
 import {
-  EXAM_STATUS_LABELS,
-  EXAM_STATUS_COLORS,
-  NEXT_STATUSES,
-  BACKWARD,
   CONFIG_EDITABLE,
-  DETAILS_EDITABLE,
   EXAM_SECTIONS,
   examTypeLabel,
-  toDateInput,
 } from "./examConstants";
 
 const apiMsg = (err, fallback) =>
@@ -71,10 +55,6 @@ const ExamDetailPage = () => {
   const [exam, setExam] = useState(null);
   const [siblings, setSiblings] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [audit, setAudit] = useState([]);
-
-  const [details, setDetails] = useState(null);
-  const [savingDetails, setSavingDetails] = useState(false);
 
   const [cfgOpen, setCfgOpen] = useState(false);
   const [subjectsOpen, setSubjectsOpen] = useState(false);
@@ -84,9 +64,6 @@ const ExamDetailPage = () => {
   const [pickedClasses, setPickedClasses] = useState([]);
   const [subjects, setSubjects] = useState([blankSubject()]);
   const [savingCfg, setSavingCfg] = useState(false);
-
-  const [statusTarget, setStatusTarget] = useState(null);
-  const [reason, setReason] = useState("");
 
   const [reloadKey, setReloadKey] = useState(0);
   const load = () => setReloadKey((k) => k + 1);
@@ -128,13 +105,6 @@ const ExamDetailPage = () => {
         const e = res.data?.data;
         setExam(e);
         setLastExam(e._id);
-        setDetails({
-          name: e.name,
-          examType: e.examType,
-          startDate: toDateInput(e.startDate),
-          endDate: toDateInput(e.endDate),
-          instructions: e.instructions || "",
-        });
         setLoading(false);
       } catch (err) {
         if (cancelled) return;
@@ -150,47 +120,10 @@ const ExamDetailPage = () => {
     };
   }, [id, reloadKey, navigate, enqueueSnackbar]);
 
-  useEffect(() => {
-    if (section !== "audit") return;
-    let cancelled = false;
-    const run = async () => {
-      try {
-        const res = await examApi.audit(id, { limit: 100 });
-        if (!cancelled) setAudit(res.data?.data || []);
-      } catch {
-        if (!cancelled) setAudit([]);
-      }
-    };
-    run();
-    return () => {
-      cancelled = true;
-    };
-  }, [section, id, reloadKey]);
-
   if (!EXAM_SECTIONS[section]) return <Navigate to={`/exams/${id}/classes`} replace />;
   if (loading || !exam) return <LinearProgress />;
 
   const editable = CONFIG_EDITABLE.includes(exam.status);
-  const detailsEditable = DETAILS_EDITABLE.includes(exam.status);
-
-  const saveDetails = async () => {
-    setSavingDetails(true);
-    try {
-      await examApi.update(id, {
-        name: details.name,
-        examType: details.examType,
-        startDate: details.startDate || null,
-        endDate: details.endDate || null,
-        instructions: details.instructions,
-      });
-      enqueueSnackbar("Details saved", { variant: "success" });
-      load();
-    } catch (err) {
-      enqueueSnackbar(apiMsg(err, "Failed to save"), { variant: "error" });
-    } finally {
-      setSavingDetails(false);
-    }
-  };
 
   const openConfig = async (cfg) => {
     try {
@@ -282,35 +215,10 @@ const ExamDetailPage = () => {
     }
   };
 
-  const confirmStatus = async () => {
-    try {
-      await examApi.changeStatus(id, { status: statusTarget, reason });
-      enqueueSnackbar("Status updated", { variant: "success" });
-      setStatusTarget(null);
-      setReason("");
-      load();
-    } catch (err) {
-      enqueueSnackbar(apiMsg(err, "Status change failed"), { variant: "error" });
-    }
-  };
-
-  const deleteExam = async () => {
-    if (!window.confirm("Delete this draft examination permanently?")) return;
-    try {
-      await examApi.remove(id);
-      enqueueSnackbar("Examination deleted", { variant: "success" });
-      navigate("/exams");
-    } catch (err) {
-      enqueueSnackbar(apiMsg(err, "Delete failed"), { variant: "error" });
-    }
-  };
-
-  const setField = (k) => (e) => setDetails((d) => ({ ...d, [k]: e.target.value }));
   const setSubject = (i, k) => (e) =>
     setSubjects((list) =>
       list.map((s, idx) => (idx === i ? { ...s, [k]: e.target.value } : s)),
     );
-  const nextStatuses = NEXT_STATUSES[exam.status] || [];
   const cfgError = subjectError();
   const sortedConfigs = [...(exam.classConfigs || [])].sort(
     (a, b) =>
@@ -345,32 +253,6 @@ const ExamDetailPage = () => {
         </TextField>
       )}
 
-      {section === "details" && (
-        <Paper sx={{ p: 2, mb: 2 }}>
-          <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems={{ sm: "center" }} flexWrap="wrap">
-            <Chip
-              label={EXAM_STATUS_LABELS[exam.status]}
-              color={EXAM_STATUS_COLORS[exam.status]}
-            />
-            {nextStatuses.map((s) => (
-              <Button
-                key={s}
-                size="small"
-                variant={(BACKWARD[exam.status] || []).includes(s) ? "outlined" : "contained"}
-                onClick={() => setStatusTarget(s)}
-              >
-                {(BACKWARD[exam.status] || []).includes(s) ? "Move back to " : "Move to "}
-                {EXAM_STATUS_LABELS[s]}
-              </Button>
-            ))}
-            {exam.status === "draft" && (
-              <Button size="small" color="error" onClick={deleteExam}>
-                Delete draft
-              </Button>
-            )}
-          </Stack>
-        </Paper>
-      )}
       {section === "classes" && ["marks_submitted", "results_prepared", "results_published"].includes(exam.status) && (
         <Alert severity="warning" sx={{ mb: 2 }}>
           {exam.status === "marks_submitted"
@@ -378,12 +260,6 @@ const ExamDetailPage = () => {
             : "Results are already calculated. Changes here do not rewrite them: recalculate results to apply the new marks scheme."}
         </Alert>
       )}
-      {section === "details" && !detailsEditable && (
-        <Alert severity="info" sx={{ mb: 2 }}>
-          Name, dates and instructions are locked once the examination has started.
-        </Alert>
-      )}
-
       <Paper>
         {section === "classes" && (
           <Box sx={{ p: 2 }}>
@@ -432,52 +308,6 @@ const ExamDetailPage = () => {
 
         {section === "marks" && <ExamMarksMonitorTab exam={exam} onChanged={() => setReloadKey((k) => k + 1)} />}
 
-        {section === "results" && <ExamResultsTab exam={exam} onChanged={load} />}
-
-        {section === "details" && details && (
-          <Stack spacing={2} sx={{ p: 2, maxWidth: 560 }}>
-            <TextField label="Name" value={details.name} onChange={setField("name")} disabled={!detailsEditable} />
-            <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
-              <TextField label="Start date" type="date" value={details.startDate} onChange={setField("startDate")} InputLabelProps={{ shrink: true }} disabled={!detailsEditable} fullWidth />
-              <TextField label="End date" type="date" value={details.endDate} onChange={setField("endDate")} InputLabelProps={{ shrink: true }} disabled={!detailsEditable} fullWidth />
-            </Stack>
-            <TextField label="Instructions" value={details.instructions} onChange={setField("instructions")} multiline minRows={4} disabled={!detailsEditable} />
-            {detailsEditable && (
-              <Box>
-                <Button variant="contained" onClick={saveDetails} disabled={savingDetails}>
-                  Save details
-                </Button>
-              </Box>
-            )}
-          </Stack>
-        )}
-
-        {section === "audit" && (
-          <Box sx={{ p: 2, overflowX: "auto" }}>
-            <Table size="small" sx={gridTableSx}>
-              <TableHead>
-                <TableRow>
-                  <TableCell>When</TableCell>
-                  <TableCell>Action</TableCell>
-                  <TableCell>Class</TableCell>
-                  <TableCell>By</TableCell>
-                  <TableCell>Reason</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {audit.map((a) => (
-                  <TableRow key={a._id}>
-                    <TableCell>{new Date(a.at).toLocaleString()}</TableCell>
-                    <TableCell>{a.action}</TableCell>
-                    <TableCell>{a.class ? `${a.class.name} - ${a.class.section}` : "—"}</TableCell>
-                    <TableCell>{a.actor?.name || "—"}</TableCell>
-                    <TableCell>{a.reason || "—"}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </Box>
-        )}
       </Paper>
 
       <Dialog open={cfgOpen} onClose={() => setCfgOpen(false)} fullWidth maxWidth="md">
@@ -598,39 +428,6 @@ const ExamDetailPage = () => {
           setCatalogKey((k) => k + 1);
         }}
       />
-
-      <Dialog open={!!statusTarget} onClose={() => setStatusTarget(null)} fullWidth maxWidth="xs">
-        <DialogTitle>
-          Change status to {statusTarget && EXAM_STATUS_LABELS[statusTarget]}
-        </DialogTitle>
-        <DialogContent>
-          <TextField
-            label={
-              (BACKWARD[exam.status] || []).includes(statusTarget)
-                ? "Reason (required)"
-                : "Note (optional)"
-            }
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            multiline
-            minRows={2}
-            fullWidth
-            sx={{ mt: 1 }}
-          />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setStatusTarget(null)}>Cancel</Button>
-          <Button
-            variant="contained"
-            onClick={confirmStatus}
-            disabled={
-              (BACKWARD[exam.status] || []).includes(statusTarget) && !reason.trim()
-            }
-          >
-            Confirm
-          </Button>
-        </DialogActions>
-      </Dialog>
     </Box>
   );
 };

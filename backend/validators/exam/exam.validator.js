@@ -64,11 +64,6 @@ const classConfigSchema = Joi.object({
   subjects: Joi.array().items(subjectSchema).min(1).max(30).required(),
 });
 
-const auditQuerySchema = Joi.object({
-  page: Joi.number().integer().min(1).default(1),
-  limit: Joi.number().integer().min(1).max(200).default(50),
-});
-
 const timetableEntrySchema = Joi.object({
   subjectName: Joi.string().trim().min(1).max(60).required(),
   date: Joi.string()
@@ -241,5 +236,4 @@ module.exports = {
   queryExamSchema,
   changeStatusSchema,
   classConfigSchema,
-  auditQuerySchema,
 };

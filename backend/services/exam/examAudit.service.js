@@ -1,33 +1,38 @@
 "use strict";
 
-const ExamAuditLog = require("../../models/exam/ExamAuditLog.model");
+const { createAuditLog } = require("../../middlewares/audit.middleware");
 const logger = require("../../utils/logger");
 
+// Examination events go to the one system Activity Log (module "Examination").
+// The old per-exam audit collection is kept read-only for history and backups;
+// nothing new is written to it.
+const toAction = (a) => {
+  if (/(_DELETED|_REMOVED)$/.test(a)) return "DELETE";
+  if (/(_CREATED|_ADDED|_GENERATED)$/.test(a)) return "CREATE";
+  if (/^MARKS_(LOCKED)$/.test(a)) return "LOCK";
+  if (/(UNLOCKED|REOPENED)$/.test(a)) return "UNLOCK";
+  return "UPDATE";
+};
+
+const label = (a) => a.toLowerCase().replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+
 /**
- * Append a record to the examination audit trail.
- * Awaited by callers so the record exists before the response is sent, but a
- * write failure is logged loudly rather than failing an already-applied change.
+ * Record an examination event in the system Activity Log. Awaited by callers,
+ * but a write failure is logged loudly rather than failing an applied change.
  */
-const logExamAudit = async ({
-  exam,
-  classId = null,
-  action,
-  user,
-  req,
-  reason = "",
-  before = null,
-  after = null,
-}) => {
+const logExamAudit = async ({ exam, classId = null, action, user, req, reason = "", before = null, after = null }) => {
   try {
-    await ExamAuditLog.create({
-      exam,
-      class: classId,
-      action,
-      actor: { user: user?._id, name: user?.name || "", role: user?.role || "" },
-      reason,
+    if (!user?._id) return;
+    await createAuditLog({
+      user,
+      action: toAction(action),
+      module: "Examination",
+      description: `${label(action)}${reason ? ` - ${String(reason).slice(0, 300)}` : ""}`,
+      resourceId: exam || null,
+      resourceType: "Exam",
       before,
-      after,
-      ip: req?.ip || "",
+      after: classId ? { ...(after || {}), classId: String(classId) } : after,
+      req,
     });
   } catch (err) {
     logger.error(`[ExamAudit] FAILED to record ${action}: ${err.message}`);
