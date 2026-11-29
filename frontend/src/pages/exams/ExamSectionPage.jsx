@@ -28,9 +28,6 @@ export const SECTIONS = {
   timetable: { title: "Exam Timetable", path: "timetable", button: "Open timetable" },
   "admit-cards": { title: "Admit Cards", path: "admit-cards", button: "Open admit cards" },
   marks: { title: "Marks Monitoring", path: "marks", button: "Open marks" },
-  results: { title: "Results & Publication", path: "results", button: "Open results" },
-  details: { title: "Exam Details", path: "details", button: "Open details" },
-  audit: { title: "Audit History", path: "audit", button: "Open audit history" },
 };
 
 export default function ExamSectionPage() {

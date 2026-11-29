@@ -22,7 +22,6 @@ const {
   queryExamSchema,
   changeStatusSchema,
   classConfigSchema,
-  auditQuerySchema,
   saveTimetableSchema,
   bulkTimetableSchema,
   updateRollNumberSchema,
@@ -143,18 +142,6 @@ const removeClassConfig = asyncHandler(async (req, res) => {
   );
   return sendResponse(res).success({ message: "Class removed from examination" });
 });
-
-const listAudit = [
-  validateQuery(auditQuerySchema),
-  asyncHandler(async (req, res) => {
-    const result = await examService.listAudit(req.params.id, req.query);
-    return sendResponse(res).success({
-      message: "Audit history fetched",
-      data: result.data,
-      pagination: result.pagination,
-    });
-  }),
-];
 
 const listMine = asyncHandler(async (req, res) => {
   const data = await examAccess.listMine(req.user);
@@ -538,5 +525,4 @@ module.exports = {
   listClassConfigs,
   upsertClassConfigs,
   removeClassConfig,
-  listAudit,
 };

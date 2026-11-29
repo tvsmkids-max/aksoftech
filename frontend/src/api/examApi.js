@@ -64,8 +64,6 @@ const examApi = {
     axiosInstance.get("/exams/mine/report-cards", { params: { sessionId } }),
   saveMyRemarks: (sessionId, entries) =>
     axiosInstance.put("/exams/mine/report-cards/remarks", { sessionId, entries }),
-  audit: (id, params = {}) =>
-    axiosInstance.get(`/exams/${id}/audit`, { params }),
 };
 
 export default examApi;

@@ -7,8 +7,7 @@ const ADMIN_ONLY = [
   "/settings",
   "/reports/unmarked",
   "/exams/section",
-  "/exams/report-cards",
-  "/exams/reports",
+  "/exams/results-reports",
   "/activity-logs",
   "/users",
   "/promotion",
@@ -22,7 +21,7 @@ const under = (path, base) => path === base || path.startsWith(`${base}/`);
 export const canOpenPath = (role, path) => {
   if (!path || path === "/" || path === "/login" || path === "/unauthorized") return false;
   if (under(path, "/exams/mine")) return role === "class";
-  if (path === "/exams" || /^\/exams\/[^/]+(\/(classes|timetable|admit-cards|marks|results|details|audit))?$/.test(path)) return role === "admin";
+  if (path === "/exams" || /^\/exams\/[^/]+(\/(classes|timetable|admit-cards|marks))?$/.test(path)) return role === "admin";
   if (CLASS_ONLY.some((b) => under(path, b))) return role === "class";
   if (ADMIN_ONLY.some((b) => under(path, b))) return role === "admin";
   return true;
@@ -34,9 +33,9 @@ export const canOpenPath = (role, path) => {
  * Returns null for any other URL.
  */
 export const examMenuPathFor = (pathname) => {
-  const m = pathname.match(/^\/exams\/([^/]+)\/(classes|timetable|admit-cards|marks|results|details|audit)$/);
+  const m = pathname.match(/^\/exams\/([^/]+)\/(classes|timetable|admit-cards|marks)$/);
   if (m && !["mine", "section"].includes(m[1])) return `/exams/section/${m[2]}`;
   const one = pathname.match(/^\/exams\/([^/]+)$/);
-  if (one && !["mine", "section", "report-cards", "reports"].includes(one[1])) return "/exams";
+  if (one && !["mine", "section", "results-reports"].includes(one[1])) return "/exams";
   return null;
 };

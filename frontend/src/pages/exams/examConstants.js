@@ -64,9 +64,6 @@ export const EXAM_SECTIONS = {
   timetable: "Timetable",
   "admit-cards": "Admit Cards",
   marks: "Marks Monitoring",
-  results: "Results",
-  details: "Details & Status",
-  audit: "Audit History",
 };
 
 export const examTypeLabel = (v) =>

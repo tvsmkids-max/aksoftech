@@ -32,14 +32,11 @@ import BeachAccessOutlinedIcon from "@mui/icons-material/BeachAccessOutlined";
 import VpnKeyOutlinedIcon from "@mui/icons-material/VpnKeyOutlined";
 import { examMenuPathFor } from "../../utils/routeAccess";
 import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
-import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
-import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import ClassOutlinedIcon from "@mui/icons-material/ClassOutlined";
 import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
 import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
 import EmojiEventsOutlinedIcon from "@mui/icons-material/EmojiEventsOutlined";
-import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import TimelineOutlinedIcon from "@mui/icons-material/TimelineOutlined";
 import StorageOutlinedIcon from "@mui/icons-material/StorageOutlined";
 import SwapHorizOutlinedIcon from "@mui/icons-material/SwapHorizOutlined";
@@ -113,17 +110,11 @@ const MobileBottomNav = () => {
 
     { divider: true, label: "Examinations" },
     { label: "All Examinations", icon: <QuizOutlinedIcon />, path: "/exams" },
-    { divider: true, label: "Exam Setup" },
     { label: "Classes & Subjects", icon: <SchoolOutlinedIcon />, path: "/exams/section/classes" },
     { label: "Exam Timetable", icon: <EventNoteOutlinedIcon />, path: "/exams/section/timetable" },
     { label: "Admit Cards", icon: <BadgeOutlinedIcon />, path: "/exams/section/admit-cards" },
-    { label: "Exam Details", icon: <TuneOutlinedIcon />, path: "/exams/section/details" },
-    { divider: true, label: "Marks & Results" },
     { label: "Marks Monitoring", icon: <EditNoteOutlinedIcon />, path: "/exams/section/marks" },
-    { label: "Results", icon: <EmojiEventsOutlinedIcon />, path: "/exams/section/results" },
-    { label: "Report & Result Cards", icon: <DescriptionOutlinedIcon />, path: "/exams/report-cards" },
-    { label: "Exam Reports", icon: <AnalyticsOutlinedIcon />, path: "/exams/reports" },
-    { label: "Audit History", icon: <HistoryOutlinedIcon />, path: "/exams/section/audit" },
+    { label: "Results & Reports", icon: <EmojiEventsOutlinedIcon />, path: "/exams/results-reports" },
 
     { divider: true, label: "Reports" },
     {

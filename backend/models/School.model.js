@@ -29,6 +29,7 @@ const schoolSchema = new mongoose.Schema(
     footer: { type: String, trim: true, maxlength: 300, default: "" },
     phone: { type: String, trim: true, maxlength: 40, default: "" },
     email: { type: String, trim: true, lowercase: true, maxlength: 120, default: "" },
+    timezone: { type: String, trim: true, default: "Asia/Kolkata", maxlength: 60 },
     status: { type: String, enum: Object.values(SCHOOL_STATUS), default: SCHOOL_STATUS.ACTIVE },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "Owner", default: null },
     updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: "Owner", default: null },

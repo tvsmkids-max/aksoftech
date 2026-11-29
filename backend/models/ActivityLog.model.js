@@ -55,6 +55,7 @@ const activityLogSchema = new mongoose.Schema(
         "Backup",
         "Notification",
         "User",
+        "Examination",
       ],
       required: true,
     },

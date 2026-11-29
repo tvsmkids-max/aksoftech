@@ -6,7 +6,7 @@ const { checkImageDataUrl } = require("../utils/imageData");
 const escapeRegex = require("../utils/escapeRegex");
 
 const fail = (message, statusCode = 400) => Object.assign(new Error(message), { statusCode });
-const TEXT = ["name", "address", "recognition", "udiseCode", "affiliationCode", "footer", "phone", "email"];
+const TEXT = ["name", "timezone", "address", "recognition", "udiseCode", "affiliationCode", "footer", "phone", "email"];
 const CODE_RE = /^[A-Z0-9]{2,12}$/;
 
 const brief = (s) => ({
@@ -40,6 +40,13 @@ class SchoolService {
     }
     if (body.logo !== undefined) doc.logo = checkImageDataUrl(body.logo, "Logo");
     if (body.principalSignature !== undefined) doc.principalSignature = checkImageDataUrl(body.principalSignature, "Signature");
+    if (doc.timezone) {
+      try {
+        new Intl.DateTimeFormat("en", { timeZone: doc.timezone });
+      } catch {
+        throw fail("Unknown timezone (use a name like Asia/Kolkata)");
+      }
+    }
     if (doc.email && !/^\S+@\S+\.\S+$/.test(doc.email)) throw fail("Enter a valid email");
   }
 

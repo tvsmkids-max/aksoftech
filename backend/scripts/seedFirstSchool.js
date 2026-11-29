@@ -36,6 +36,7 @@ const apply = process.argv.includes("--apply");
     nameLines: profile.nameLines,
     logo,
     address: profile.address || settings?.address || "",
+    timezone: process.env.DEFAULT_TIMEZONE || settings?.timezone || "Asia/Kolkata",
     recognition: profile.recognition,
     udiseCode: profile.diseCode,
     affiliationCode: process.env.FIRST_SCHOOL_AFFILIATION || "572078",

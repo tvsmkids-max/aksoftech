@@ -8,6 +8,7 @@ import { fileToLogoDataUrl } from "../../utils/imageFile";
 
 const TEXT = [
   ["name", "School name *"],
+  ["timezone", "Timezone (e.g. Asia/Kolkata)"],
   ["address", "Address"],
   ["recognition", "Recognition / board line"],
   ["udiseCode", "UDISE code"],
@@ -16,7 +17,7 @@ const TEXT = [
   ["email", "Email"],
   ["footer", "Footer line on printed documents"],
 ];
-const blank = { code: "", name: "", nameLines: ["", ""], logo: null, principalSignature: null, address: "", recognition: "", udiseCode: "", affiliationCode: "", phone: "", email: "", footer: "" };
+const blank = { code: "", name: "", timezone: "Asia/Kolkata", nameLines: ["", ""], logo: null, principalSignature: null, address: "", recognition: "", udiseCode: "", affiliationCode: "", phone: "", email: "", footer: "" };
 
 function SchoolDialog({ id, onClose, onSaved }) {
   const [form, setForm] = useState(id ? null : blank);

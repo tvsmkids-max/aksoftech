@@ -72,8 +72,7 @@ const OwnerShell = lazy(() => import("../pages/owner/OwnerShell"));
 const OwnerSchoolsPage = lazy(() => import("../pages/owner/OwnerSchoolsPage"));
 const OwnerPlatformPage = lazy(() => import("../pages/owner/OwnerPlatformPage"));
 const OwnerAccountPage = lazy(() => import("../pages/owner/OwnerAccountPage"));
-const ExamReportCardsPage = lazy(() => import("../pages/exams/ExamReportCardsPage"));
-const ExamReportsPage = lazy(() => import("../pages/exams/ExamReportsPage"));
+const ExamResultsHubPage = lazy(() => import("../pages/exams/ExamResultsHubPage"));
 const ExamMyReportCardsPage = lazy(() => import("../pages/exams/ExamMyReportCardsPage"));
 
 // ─── Analytics ───
@@ -282,21 +281,17 @@ const AppRouter = () => (
             }
           />
           <Route
-            path="exams/report-cards"
+            path="exams/results-reports"
             element={
               <RoleRoute roles={["admin"]}>
-                <ExamReportCardsPage />
+                <ExamResultsHubPage />
               </RoleRoute>
             }
           />
-          <Route
-            path="exams/reports"
-            element={
-              <RoleRoute roles={["admin"]}>
-                <ExamReportsPage />
-              </RoleRoute>
-            }
-          />
+          {/* Old links */}
+          <Route path="exams/report-cards" element={<Navigate to="/exams/results-reports?tab=cards" replace />} />
+          <Route path="exams/reports" element={<Navigate to="/exams/results-reports?tab=reports" replace />} />
+          <Route path="exams/section/results" element={<Navigate to="/exams/results-reports" replace />} />
           <Route
             path="exams/mine/report-cards"
             element={
