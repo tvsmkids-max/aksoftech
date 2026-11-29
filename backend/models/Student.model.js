@@ -1,6 +1,7 @@
 "use strict";
 
 const mongoose = require("mongoose");
+const tenantScope = require("./plugins/tenantScope");
 const { STUDENT_STATUS_LIST } = require("../constants/studentStatus");
 
 const studentSchema = new mongoose.Schema(
@@ -148,5 +149,8 @@ studentSchema.index({
   scholarNumber: "text",
   mobile: "text",
 });
+
+// Every record belongs to one school; queries are limited to the active school.
+studentSchema.plugin(tenantScope);
 
 module.exports = mongoose.model("Student", studentSchema);

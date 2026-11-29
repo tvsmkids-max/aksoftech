@@ -1,6 +1,7 @@
 "use strict";
 
 const mongoose = require("mongoose");
+const tenantScope = require("../plugins/tenantScope");
 
 // Marks-entry state of one class in one examination (all subjects together).
 const historySchema = new mongoose.Schema(
@@ -44,5 +45,8 @@ const examMarksSubmissionSchema = new mongoose.Schema(
 );
 
 examMarksSubmissionSchema.index({ exam: 1, class: 1 }, { unique: true });
+
+// Every record belongs to one school; queries are limited to the active school.
+examMarksSubmissionSchema.plugin(tenantScope);
 
 module.exports = mongoose.model("ExamMarksSubmission", examMarksSubmissionSchema);

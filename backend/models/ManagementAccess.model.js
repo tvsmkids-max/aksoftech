@@ -1,6 +1,7 @@
 "use strict";
 
 const mongoose = require("mongoose");
+const tenantScope = require("./plugins/tenantScope");
 const crypto = require("crypto");
 
 const managementAccessSchema = new mongoose.Schema(
@@ -134,5 +135,8 @@ managementAccessSchema.statics.logAccess = async function (accessId, ip) {
     },
   );
 };
+
+// Every record belongs to one school; queries are limited to the active school.
+managementAccessSchema.plugin(tenantScope);
 
 module.exports = mongoose.model("ManagementAccess", managementAccessSchema);

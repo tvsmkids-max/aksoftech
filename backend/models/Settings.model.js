@@ -1,6 +1,7 @@
 "use strict";
 
 const mongoose = require("mongoose");
+const tenantScope = require("./plugins/tenantScope");
 const env = require("../config/env");
 
 const workingDaySchema = new mongoose.Schema(
@@ -156,5 +157,8 @@ settingsSchema.statics.getSettings = async function () {
   }
   return settings;
 };
+
+// Every record belongs to one school; queries are limited to the active school.
+settingsSchema.plugin(tenantScope);
 
 module.exports = mongoose.model("Settings", settingsSchema);

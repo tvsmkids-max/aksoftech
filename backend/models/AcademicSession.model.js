@@ -1,6 +1,7 @@
 "use strict";
 
 const mongoose = require("mongoose");
+const tenantScope = require("./plugins/tenantScope");
 
 const academicSessionSchema = new mongoose.Schema(
   {
@@ -8,7 +9,6 @@ const academicSessionSchema = new mongoose.Schema(
       type: String,
       required: [true, "Session name is required"],
       trim: true,
-      unique: true,
       maxlength: [20, "Session name cannot exceed 20 characters"],
       match: [
         /^\d{4}-\d{2,4}$/,
@@ -57,7 +57,8 @@ const academicSessionSchema = new mongoose.Schema(
 );
 
 academicSessionSchema.index({ isActive: 1 });
-academicSessionSchema.index({ name: 1 });
+// A session name is unique within a school (was unique across the whole database).
+academicSessionSchema.index({ name: 1, school: 1 }, { unique: true });
 
 academicSessionSchema.pre("save", async function (next) {
   if (this.isModified("isActive") && this.isActive) {
@@ -72,6 +73,9 @@ academicSessionSchema.pre("save", async function (next) {
 academicSessionSchema.statics.getActiveSession = async function () {
   return this.findOne({ isActive: true });
 };
+
+// Every record belongs to one school; queries are limited to the active school.
+academicSessionSchema.plugin(tenantScope);
 
 const AcademicSession = mongoose.model(
   "AcademicSession",

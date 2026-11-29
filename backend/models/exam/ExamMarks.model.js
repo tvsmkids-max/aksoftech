@@ -1,6 +1,7 @@
 "use strict";
 
 const mongoose = require("mongoose");
+const tenantScope = require("../plugins/tenantScope");
 
 // One row = one student's result for one subject of one class in one exam.
 // Absence is stored in `attendance`, never as a zero in `marks`.
@@ -61,5 +62,8 @@ examMarksSchema.index(
   { unique: true },
 );
 examMarksSchema.index({ exam: 1, class: 1, status: 1 });
+
+// Every record belongs to one school; queries are limited to the active school.
+examMarksSchema.plugin(tenantScope);
 
 module.exports = mongoose.model("ExamMarks", examMarksSchema);

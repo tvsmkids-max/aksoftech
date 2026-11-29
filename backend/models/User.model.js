@@ -1,6 +1,7 @@
 "use strict";
 
 const mongoose = require("mongoose");
+const tenantScope = require("./plugins/tenantScope");
 const { ROLES, ROLE_LIST } = require("../constants/roles");
 
 const userSchema = new mongoose.Schema(
@@ -147,6 +148,9 @@ userSchema.methods.toSafeObject = function () {
   delete obj.lockUntil;
   return obj;
 };
+
+// Every record belongs to one school; queries are limited to the active school.
+userSchema.plugin(tenantScope);
 
 const User = mongoose.model("User", userSchema);
 

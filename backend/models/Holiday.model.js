@@ -1,6 +1,7 @@
 "use strict";
 
 const mongoose = require("mongoose");
+const tenantScope = require("./plugins/tenantScope");
 const { HOLIDAY_TYPE_LIST } = require("../constants/holidayTypes");
 
 const holidaySchema = new mongoose.Schema(
@@ -68,5 +69,8 @@ holidaySchema.statics.isHoliday = async function (date, sessionId) {
     ],
   }).lean();
 };
+
+// Every record belongs to one school; queries are limited to the active school.
+holidaySchema.plugin(tenantScope);
 
 module.exports = mongoose.model("Holiday", holidaySchema);

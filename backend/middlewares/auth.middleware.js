@@ -4,6 +4,8 @@ const { verifyAccessToken, extractBearerToken } = require("../utils/jwtHelper");
 const User = require("../models/User.model");
 const { sendResponse } = require("../utils/apiResponse");
 const logger = require("../utils/logger");
+const tenancy = require("../config/tenancy");
+const { continueInSchool } = require("./tenant.middleware");
 
 const authenticate = async (req, res, next) => {
   try {
@@ -30,7 +32,7 @@ const authenticate = async (req, res, next) => {
     }
 
     const user = await User.findById(payload.id).select(
-      "-password -refreshTokens -loginAttempts -lockUntil",
+      "-password -refreshTokens -loginAttempts -lockUntil +school",
     );
 
     if (!user) {
@@ -47,6 +49,8 @@ const authenticate = async (req, res, next) => {
 
     req.user = user;
     req.token = token;
+
+    if (tenancy.enabled()) return continueInSchool(req, res, next, user.school);
 
     next();
   } catch (error) {

@@ -1,6 +1,7 @@
 "use strict";
 
 const mongoose = require("mongoose");
+const tenantScope = require("./plugins/tenantScope");
 const crypto = require("crypto");
 
 const KEY_PREFIX = "tvsm_ro_";
@@ -117,5 +118,8 @@ externalApiKeySchema.statics.logUsage = async function (keyId, ip) {
     },
   );
 };
+
+// Every record belongs to one school; queries are limited to the active school.
+externalApiKeySchema.plugin(tenantScope);
 
 module.exports = mongoose.model("ExternalApiKey", externalApiKeySchema);
