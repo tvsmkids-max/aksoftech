@@ -1,6 +1,7 @@
 "use strict";
 
 const mongoose = require("mongoose");
+const tenantScope = require("./plugins/tenantScope");
 
 const teacherSchema = new mongoose.Schema(
   {
@@ -13,7 +14,6 @@ const teacherSchema = new mongoose.Schema(
     employeeId: {
       type: String,
       required: [true, "Employee ID is required"],
-      unique: true,
       trim: true,
       uppercase: true,
       maxlength: [30],
@@ -101,9 +101,13 @@ const teacherSchema = new mongoose.Schema(
   { timestamps: true, versionKey: false },
 );
 
-teacherSchema.index({ employeeId: 1 });
+// Employee ID is unique within a school.
+teacherSchema.index({ employeeId: 1, school: 1 }, { unique: true });
 teacherSchema.index({ user: 1 });
 teacherSchema.index({ session: 1, isActive: 1 });
 teacherSchema.index({ name: "text", employeeId: "text", email: "text" });
+
+// Every record belongs to one school; queries are limited to the active school.
+teacherSchema.plugin(tenantScope);
 
 module.exports = mongoose.model("Teacher", teacherSchema);

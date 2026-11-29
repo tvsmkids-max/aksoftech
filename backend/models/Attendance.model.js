@@ -1,6 +1,7 @@
 "use strict";
 
 const mongoose = require("mongoose");
+const tenantScope = require("./plugins/tenantScope");
 const { ATTENDANCE_STATUS_LIST } = require("../constants/attendanceStatus");
 
 const attendanceSchema = new mongoose.Schema(
@@ -86,5 +87,8 @@ attendanceSchema.pre("save", function (next) {
   }
   next();
 });
+
+// Every record belongs to one school; queries are limited to the active school.
+attendanceSchema.plugin(tenantScope);
 
 module.exports = mongoose.model("Attendance", attendanceSchema);

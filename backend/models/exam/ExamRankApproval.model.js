@@ -1,6 +1,7 @@
 "use strict";
 
 const mongoose = require("mongoose");
+const tenantScope = require("../plugins/tenantScope");
 
 // The Admin approves a class's ranks (top 10 by Annual percentage) before they
 // print. The approval is tied to the Annual result version it was based on, so
@@ -17,5 +18,8 @@ const schema = new mongoose.Schema(
   { timestamps: true },
 );
 schema.index({ session: 1, class: 1 }, { unique: true });
+
+// Every record belongs to one school; queries are limited to the active school.
+schema.plugin(tenantScope);
 
 module.exports = mongoose.model("ExamRankApproval", schema);

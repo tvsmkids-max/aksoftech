@@ -1,6 +1,7 @@
 "use strict";
 
 const mongoose = require("mongoose");
+const tenantScope = require("../plugins/tenantScope");
 const {
   EXAM_TYPE_LIST,
   EXAM_STATUS_LIST,
@@ -71,5 +72,8 @@ examSchema.pre("validate", function (next) {
 // One exam name per session.
 examSchema.index({ session: 1, nameKey: 1 }, { unique: true });
 examSchema.index({ session: 1, examType: 1, status: 1 });
+
+// Every record belongs to one school; queries are limited to the active school.
+examSchema.plugin(tenantScope);
 
 module.exports = mongoose.model("Exam", examSchema);

@@ -1,6 +1,7 @@
 "use strict";
 
 const mongoose = require("mongoose");
+const tenantScope = require("../plugins/tenantScope");
 
 // Dedicated, append-only audit trail for the Examination module.
 // Deliberately NO TTL index: unlike ActivityLog (7-day expiry) these records
@@ -32,5 +33,8 @@ const blocked = function (next) {
  "deleteOne", "deleteMany", "findOneAndReplace", "replaceOne"].forEach((op) =>
   examAuditLogSchema.pre(op, blocked),
 );
+
+// Every record belongs to one school; queries are limited to the active school.
+examAuditLogSchema.plugin(tenantScope);
 
 module.exports = mongoose.model("ExamAuditLog", examAuditLogSchema);

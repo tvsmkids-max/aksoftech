@@ -1,6 +1,7 @@
 "use strict";
 
 const mongoose = require("mongoose");
+const tenantScope = require("../plugins/tenantScope");
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -43,5 +44,8 @@ examTimetableEntrySchema.index(
   { unique: true },
 );
 examTimetableEntrySchema.index({ class: 1, date: 1 });
+
+// Every record belongs to one school; queries are limited to the active school.
+examTimetableEntrySchema.plugin(tenantScope);
 
 module.exports = mongoose.model("ExamTimetableEntry", examTimetableEntrySchema);

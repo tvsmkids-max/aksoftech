@@ -1,6 +1,7 @@
 "use strict";
 
 const mongoose = require("mongoose");
+const tenantScope = require("../plugins/tenantScope");
 
 // Roll numbers belong to (session, class) so a student keeps the same number
 // across every examination of that session. Name and scholar number are
@@ -47,5 +48,8 @@ const examRollNumberSchema = new mongoose.Schema(
 
 examRollNumberSchema.index({ session: 1, class: 1, student: 1 }, { unique: true });
 examRollNumberSchema.index({ session: 1, class: 1, rollNumber: 1 }, { unique: true });
+
+// Every record belongs to one school; queries are limited to the active school.
+examRollNumberSchema.plugin(tenantScope);
 
 module.exports = mongoose.model("ExamRollNumber", examRollNumberSchema);

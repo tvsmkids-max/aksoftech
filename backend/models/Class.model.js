@@ -1,6 +1,7 @@
 "use strict";
 
 const mongoose = require("mongoose");
+const tenantScope = require("./plugins/tenantScope");
 
 const classSchema = new mongoose.Schema(
   {
@@ -61,5 +62,8 @@ classSchema.virtual("fullName").get(function () {
 
 classSchema.set("toJSON", { virtuals: true });
 classSchema.set("toObject", { virtuals: true });
+
+// Every record belongs to one school; queries are limited to the active school.
+classSchema.plugin(tenantScope);
 
 module.exports = mongoose.model("Class", classSchema);

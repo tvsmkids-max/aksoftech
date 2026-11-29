@@ -1,6 +1,7 @@
 "use strict";
 
 const mongoose = require("mongoose");
+const tenantScope = require("./plugins/tenantScope");
 
 const activityLogSchema = new mongoose.Schema(
   {
@@ -113,6 +114,9 @@ activityLogSchema.index({ module: 1, action: 1 });
 activityLogSchema.index({ createdAt: -1 });
 
 activityLogSchema.index({ createdAt: 1 }, { expireAfterSeconds: 604800 });
+
+// Every record belongs to one school; queries are limited to the active school.
+activityLogSchema.plugin(tenantScope);
 
 const ActivityLog = mongoose.model("ActivityLog", activityLogSchema);
 

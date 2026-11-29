@@ -1,0 +1,36 @@
+"use strict";
+
+const School = require("../models/School.model");
+const tenancy = require("../config/tenancy");
+
+const TTL_MS = 30 * 1000;
+const cache = new Map(); // key -> { at, school }
+
+const fail = (message, statusCode) => Object.assign(new Error(message), { statusCode });
+
+const cached = async (key, load) => {
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < TTL_MS) return hit.school;
+  const school = await load();
+  cache.set(key, { at: Date.now(), school });
+  return school;
+};
+
+/** Which school's data may this logged-in user see? Users with no school tag belong to the default school. */
+const resolveForUser = async (user) => resolveForSchoolId(user && user.school);
+
+/** Same, from a bare school id (API keys, management links). No id = the default school. */
+const resolveForSchoolId = async (schoolId) => {
+  const defaultCode = tenancy.defaultSchoolCode();
+  const userSchoolId = schoolId ? String(schoolId) : null;
+  const school = userSchoolId
+    ? await cached(`id:${userSchoolId}`, () => School.findById(userSchoolId).lean())
+    : await cached(`code:${defaultCode}`, () => School.findOne({ code: defaultCode }).lean());
+  if (!school) throw fail("This school is not set up yet. Please contact support.", 503);
+  if (school.status !== "active") throw fail("This school's access is suspended. Please contact support.", 403);
+  return { school, isDefault: school.code === defaultCode };
+};
+
+const clearCache = () => cache.clear();
+
+module.exports = { resolveForUser, resolveForSchoolId, clearCache };

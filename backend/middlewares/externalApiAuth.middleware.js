@@ -2,6 +2,7 @@
 
 const crypto = require("crypto");
 const ExternalApiKey = require("../models/ExternalApiKey.model");
+const { continueInSchool } = require("./tenant.middleware");
 const env = require("../config/env");
 const { sendResponse } = require("../utils/apiResponse");
 const { getClientIp } = require("./audit.middleware");
@@ -72,7 +73,7 @@ const validateExternalApiKey = async (req, res, next) => {
         id: "env",
         label: "Environment Read-Only Key",
       };
-      return next();
+      return continueInSchool(req, res, next, null); // the .env key belongs to the default school
     }
 
     // 2. Check database-managed API keys
@@ -105,7 +106,9 @@ const validateExternalApiKey = async (req, res, next) => {
       keyPrefix: keyDoc.keyPrefix,
     };
 
-    return next();
+    // The key only ever reads its own school's data.
+    const tagged = await ExternalApiKey.findById(keyDoc._id).select("+school").lean();
+    return continueInSchool(req, res, next, tagged && tagged.school);
   } catch {
     return sendResponse(res).error({
       statusCode: 500,

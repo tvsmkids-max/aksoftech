@@ -1,6 +1,7 @@
 "use strict";
 
 const ManagementAccess = require("../models/ManagementAccess.model");
+const { continueInSchool } = require("./tenant.middleware");
 const { sendResponse } = require("../utils/apiResponse");
 
 /**
@@ -30,7 +31,8 @@ const validateManagementKey = async (req, res, next) => {
     });
 
     req.managementAccess = access;
-    next();
+    const tagged = await ManagementAccess.findById(access._id).select("+school").lean();
+    return continueInSchool(req, res, next, tagged && tagged.school);
   } catch (err) {
     return sendResponse(res).serverError({
       message: "Access validation failed",
