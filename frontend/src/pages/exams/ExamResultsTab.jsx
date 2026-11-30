@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Alert,
   Box,
@@ -12,7 +12,6 @@ import {
   List,
   ListItem,
   ListItemText,
-  MenuItem,
   Paper,
   Stack,
   TextField,
@@ -22,81 +21,89 @@ import { useSnackbar } from "notistack";
 import examApi from "../../api/examApi";
 import ResultsTable from "./ResultsTable";
 
-const errMsg = (err, fb) =>
-  err.response?.data?.errors?.[0]?.message || err.response?.data?.message || fb;
+const errMsg = (err, fb) => err.response?.data?.errors?.[0]?.message || err.response?.data?.message || fb;
 
+const MARKS_CHIP = {
+  not_started: { label: "Marks not started", color: "default" },
+  draft: { label: "Marks being entered", color: "warning" },
+  submitted: { label: "Submitted — awaiting lock", color: "warning" },
+  locked: { label: "Marks locked", color: "success" },
+};
+const STATE_CHIP = {
+  none: { label: "Not calculated", color: "default" },
+  prepared: { label: "Prepared — not published", color: "warning" },
+  published: { label: "Published", color: "success" },
+};
+const className = (c) => `Class ${c.class.name}${c.class.section ? ` - ${c.class.section}` : ""}`;
+
+// Results are handled class by class: a class can be calculated, published,
+// printed and reported as soon as its own marks are locked.
 export default function ExamResultsTab({ exam, onChanged }) {
   const { enqueueSnackbar } = useSnackbar();
   const [reloadKey, setReloadKey] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [check, setCheck] = useState(null); // validation (before results exist)
-  const [results, setResults] = useState(null); // list (after calculation)
-  const [classId, setClassId] = useState("");
+  const [check, setCheck] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [dialog, setDialog] = useState(null); // "publish" | "withdraw"
-  const [summary, setSummary] = useState(null);
+  const [view, setView] = useState(null); // { classId, data }
+  const [dialog, setDialog] = useState(null); // { type: "publish" | "withdraw", cls, summary }
   const [reason, setReason] = useState("");
-
-  const hasResults = ["results_prepared", "results_published"].includes(exam.status);
 
   useEffect(() => {
     let cancelled = false;
-    const run = async () => {
+    (async () => {
       setLoading(true);
       try {
-        if (hasResults) {
-          const res = await examApi.listResults(exam._id, classId || undefined);
-          if (!cancelled) {
-            setResults(res.data.data);
-            setCheck(null);
-            if (!classId && res.data.data.classes[0]) setClassId(res.data.data.classes[0].class._id);
-          }
-        } else {
-          const res = await examApi.validateResults(exam._id);
-          if (!cancelled) {
-            setCheck(res.data.data);
-            setResults(null);
-          }
-        }
+        const res = await examApi.validateResults(exam._id);
+        if (!cancelled) setCheck(res.data.data);
       } catch (err) {
         if (!cancelled) enqueueSnackbar(errMsg(err, "Failed to load results"), { variant: "error" });
       } finally {
         if (!cancelled) setLoading(false);
       }
-    };
-    run();
+    })();
     return () => {
       cancelled = true;
     };
-  }, [exam._id, exam.status, hasResults, classId, reloadKey, enqueueSnackbar]);
+  }, [exam._id, exam.status, reloadKey, enqueueSnackbar]);
 
-  const done = (msg) => {
-    enqueueSnackbar(msg, { variant: "success" });
-    setDialog(null);
-    setReason("");
+  const refresh = useCallback(() => {
     setReloadKey((k) => k + 1);
-    onChanged();
-  };
+    onChanged?.();
+  }, [onChanged]);
 
-  const calculate = async () => {
+  const run = async (fn, okMsg, failMsg) => {
     setBusy(true);
     try {
-      await examApi.calculateResults(exam._id);
-      done("Results calculated");
+      await fn();
+      if (okMsg) enqueueSnackbar(okMsg, { variant: "success" });
+      return true;
     } catch (err) {
-      enqueueSnackbar(errMsg(err, "Calculation failed"), { variant: "error" });
-      setReloadKey((k) => k + 1);
+      enqueueSnackbar(errMsg(err, failMsg), { variant: "error" });
+      return false;
     } finally {
       setBusy(false);
+      refresh();
     }
   };
 
-  const openPublish = async () => {
+  const calcAndPublish = (c) =>
+    run(
+      async () => {
+        await examApi.calculateClassResults(exam._id, c.class._id);
+        await examApi.publishClassResults(exam._id, c.class._id);
+      },
+      `${className(c)} results published`,
+      "Could not publish this class",
+    );
+
+  const calcOnly = (c) =>
+    run(() => examApi.calculateClassResults(exam._id, c.class._id), `${className(c)} results calculated`, "Calculation failed");
+
+  const openPublish = async (c) => {
     setBusy(true);
     try {
-      const res = await examApi.publishSummary(exam._id);
-      setSummary(res.data.data);
-      setDialog("publish");
+      const res = await examApi.classPublishSummary(exam._id, c.class._id);
+      setDialog({ type: "publish", cls: c, summary: res.data.data });
     } catch (err) {
       enqueueSnackbar(errMsg(err, "Could not prepare the publication summary"), { variant: "error" });
     } finally {
@@ -105,154 +112,179 @@ export default function ExamResultsTab({ exam, onChanged }) {
   };
 
   const publish = async () => {
-    setBusy(true);
-    try {
-      await examApi.publishResults(exam._id);
-      done("Results published");
-    } catch (err) {
-      enqueueSnackbar(errMsg(err, "Publishing failed"), { variant: "error" });
-    } finally {
-      setBusy(false);
-    }
+    const c = dialog.cls;
+    const ok = await run(() => examApi.publishClassResults(exam._id, c.class._id), `${className(c)} results published`, "Publishing failed");
+    if (ok) setDialog(null);
   };
 
   const withdraw = async () => {
+    const c = dialog.cls;
+    const ok = await run(
+      () => examApi.withdrawClassResults(exam._id, c.class._id, reason.trim()),
+      `${className(c)} results withdrawn`,
+      "Withdrawal failed",
+    );
+    if (ok) {
+      setDialog(null);
+      setReason("");
+      setView(null);
+    }
+  };
+
+  const publishAllReady = async () => {
+    const todo = check.classes.filter((c) => c.ready && c.state === "none");
+    setBusy(true);
+    let done = 0;
+    try {
+      for (const c of todo) {
+        await examApi.calculateClassResults(exam._id, c.class._id);
+        await examApi.publishClassResults(exam._id, c.class._id);
+        done += 1;
+      }
+      enqueueSnackbar(`${done} class(es) published`, { variant: "success" });
+    } catch (err) {
+      enqueueSnackbar(`${errMsg(err, "Stopped on an error")} (${done} class(es) published before it)`, { variant: "error" });
+    } finally {
+      setBusy(false);
+      refresh();
+    }
+  };
+
+  const openView = async (c) => {
+    if (view?.classId === c.class._id) {
+      setView(null);
+      return;
+    }
     setBusy(true);
     try {
-      await examApi.withdrawResults(exam._id, reason.trim());
-      done("Results withdrawn");
+      const res = await examApi.listResults(exam._id, c.class._id);
+      setView({ classId: c.class._id, data: res.data.data.classes.find((x) => x.class._id === c.class._id) });
     } catch (err) {
-      enqueueSnackbar(errMsg(err, "Withdrawal failed"), { variant: "error" });
+      enqueueSnackbar(errMsg(err, "Failed to load results"), { variant: "error" });
     } finally {
       setBusy(false);
     }
   };
 
-  if (loading && !check && !results) return <LinearProgress />;
+  if (loading && !check) return <LinearProgress />;
+  if (!check) return null;
 
-  const published = exam.status === "results_published";
-  const current = results?.classes.find((c) => c.class._id === classId);
+  const readyCount = check.classes.filter((c) => c.ready && c.state === "none").length;
 
   return (
     <Box>
-      {!hasResults && check && (
-        <>
-          <Alert severity={check.statusOk ? "info" : "warning"} sx={{ mb: 2 }}>
-            {check.statusOk
-              ? "Results can be calculated once every class is submitted and approved (locked) with no issues."
-              : "Results can be calculated only when the examination is Marks Submitted (all classes submitted)."}
-          </Alert>
-          {check.classes.map((c) => (
-            <Paper key={c.class._id} variant="outlined" sx={{ p: 2, mb: 1.5 }}>
-              <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: c.issues.length ? 1 : 0 }}>
-                <Typography fontWeight={600}>
-                  Class {c.class.name} - {c.class.section}
-                </Typography>
-                <Chip size="small" color={c.ready ? "success" : "warning"} label={c.ready ? "Ready" : "Issues"} />
-                <Chip size="small" variant="outlined" label={`${c.students} students`} />
-                {c.absentRecords > 0 && (
-                  <Chip size="small" variant="outlined" label={`${c.absentRecords} absent records`} />
-                )}
-              </Stack>
-              {c.issues.length > 0 && (
-                <List dense disablePadding>
-                  {c.issues.map((i) => (
-                    <ListItem key={i} disableGutters sx={{ py: 0 }}>
-                      <ListItemText primary={i} />
-                    </ListItem>
-                  ))}
-                </List>
-              )}
-            </Paper>
-          ))}
-          <Stack direction="row" spacing={1}>
-            <Button onClick={() => setReloadKey((k) => k + 1)}>Re-check</Button>
-            <Button variant="contained" onClick={calculate} disabled={busy || !check.ready || !check.statusOk}>
-              Calculate results
-            </Button>
-          </Stack>
-        </>
+      {!check.statusOk ? (
+        <Alert severity="warning" sx={{ mb: 2 }}>
+          Results can be handled once marks entry has started for this examination.
+        </Alert>
+      ) : (
+        <Alert severity="info" sx={{ mb: 2 }}>
+          Each class is published on its own, as soon as its marks are locked. You do not need to wait for the whole
+          school.
+        </Alert>
       )}
 
-      {hasResults && results && (
-        <>
-          <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" sx={{ mb: 2 }}>
-            <Chip
-              color={published ? "success" : "warning"}
-              label={published ? "Published" : "Prepared — not published"}
-            />
-            <Chip variant="outlined" label={`Version ${results.exam.version}`} />
-            <Box sx={{ flexGrow: 1 }} />
-            {!published && (
-              <Button variant="contained" onClick={openPublish} disabled={busy}>
-                Review &amp; publish
-              </Button>
-            )}
-            <Button color="warning" onClick={() => setDialog("withdraw")} disabled={busy}>
-              Withdraw results
-            </Button>
-          </Stack>
-          {!published && (
-            <Alert severity="info" sx={{ mb: 2 }}>
-              These results are visible to the Admin only until you publish them.
-            </Alert>
-          )}
-          <TextField
-            select
-            size="small"
-            label="Class"
-            value={classId}
-            onChange={(e) => setClassId(e.target.value)}
-            sx={{ minWidth: 200, mb: 2 }}
-          >
-            {results.classes.map((c) => (
-              <MenuItem key={c.class._id} value={c.class._id}>
-                Class {c.class.name} - {c.class.section}
-              </MenuItem>
-            ))}
-          </TextField>
-          {current && (
-            <>
-              <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ mb: 1 }}>
-                {current.summary.subjects.map((s) => (
-                  <Chip
-                    key={s.key}
+      <Stack direction="row" spacing={1} sx={{ mb: 2 }} flexWrap="wrap" useFlexGap>
+        <Button onClick={() => setReloadKey((k) => k + 1)} disabled={busy}>
+          Re-check
+        </Button>
+        <Button variant="contained" onClick={publishAllReady} disabled={busy || !check.statusOk || readyCount === 0}>
+          Calculate &amp; publish all ready classes{readyCount ? ` (${readyCount})` : ""}
+        </Button>
+      </Stack>
+
+      {check.classes.map((c) => {
+        const marks = MARKS_CHIP[c.submissionStatus] || MARKS_CHIP.not_started;
+        const st = STATE_CHIP[c.state] || STATE_CHIP.none;
+        return (
+          <Paper key={c.class._id} variant="outlined" sx={{ p: 2, mb: 1.5 }}>
+            <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
+              <Typography fontWeight={600}>{className(c)}</Typography>
+              <Chip size="small" color={marks.color} label={marks.label} />
+              <Chip size="small" color={st.color} label={st.label} />
+              <Chip size="small" variant="outlined" label={`${c.students} students`} />
+              {c.absentRecords > 0 && <Chip size="small" variant="outlined" label={`${c.absentRecords} absent records`} />}
+              <Box sx={{ flexGrow: 1 }} />
+              {c.state === "none" && (
+                <>
+                  <Button size="small" onClick={() => calcOnly(c)} disabled={busy || !check.statusOk || !c.ready}>
+                    Calculate
+                  </Button>
+                  <Button
                     size="small"
-                    variant="outlined"
-                    label={`${s.name}: ${s.pass} pass · ${s.fail} fail · ${s.absent} absent`}
-                  />
+                    variant="contained"
+                    onClick={() => calcAndPublish(c)}
+                    disabled={busy || !check.statusOk || !c.ready}
+                  >
+                    Calculate &amp; publish
+                  </Button>
+                </>
+              )}
+              {c.state === "prepared" && (
+                <Button size="small" variant="contained" onClick={() => openPublish(c)} disabled={busy}>
+                  Review &amp; publish
+                </Button>
+              )}
+              {c.state !== "none" && (
+                <>
+                  <Button size="small" onClick={() => openView(c)} disabled={busy}>
+                    {view?.classId === c.class._id ? "Hide results" : "View results"}
+                  </Button>
+                  <Button size="small" color="warning" onClick={() => setDialog({ type: "withdraw", cls: c })} disabled={busy}>
+                    Withdraw
+                  </Button>
+                </>
+              )}
+            </Stack>
+            {c.state === "none" && c.issues.length > 0 && (
+              <List dense disablePadding sx={{ mt: 1 }}>
+                {c.issues.map((i) => (
+                  <ListItem key={i} disableGutters sx={{ py: 0 }}>
+                    <ListItemText primary={i} />
+                  </ListItem>
                 ))}
-              </Stack>
-              <ResultsTable students={current.students} />
-            </>
-          )}
-        </>
-      )}
+              </List>
+            )}
+            {view?.classId === c.class._id && view.data && (
+              <Box sx={{ mt: 2 }}>
+                <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap sx={{ mb: 1 }}>
+                  {view.data.summary.subjects.map((s) => (
+                    <Chip
+                      key={s.key}
+                      size="small"
+                      variant="outlined"
+                      label={`${s.name}: ${s.pass} pass · ${s.fail} fail · ${s.absent} absent`}
+                    />
+                  ))}
+                </Stack>
+                <ResultsTable students={view.data.students} />
+              </Box>
+            )}
+          </Paper>
+        );
+      })}
 
-      <Dialog open={dialog === "publish"} onClose={busy ? undefined : () => setDialog(null)} fullWidth maxWidth="sm">
-        <DialogTitle>Publish results</DialogTitle>
+      <Dialog open={dialog?.type === "publish"} onClose={busy ? undefined : () => setDialog(null)} fullWidth maxWidth="sm">
+        <DialogTitle>Publish {dialog?.cls ? className(dialog.cls) : ""}</DialogTitle>
         <DialogContent dividers>
-          {summary && (
+          {dialog?.summary && (
             <>
               <Typography sx={{ mb: 1 }}>
-                {summary.exam.name} · version {summary.exam.version}
+                {dialog.summary.exam.name} · version {dialog.summary.exam.version}
               </Typography>
-              <Typography variant="body2">Students with results: {summary.students}</Typography>
-              <Typography variant="body2">Absent records: {summary.absentRecords}</Typography>
+              <Typography variant="body2">Students with results: {dialog.summary.students}</Typography>
+              <Typography variant="body2">Absent records: {dialog.summary.absentRecords}</Typography>
               <Typography variant="body2" sx={{ mb: 2 }}>
-                Students with overall Incomplete (absent in a subject): {summary.overallIncomplete}
+                Students with overall Incomplete (absent in a subject): {dialog.summary.overallIncomplete}
               </Typography>
-              {summary.ready ? (
-                <Alert severity="success">All classes passed the pre-publication checks.</Alert>
+              {dialog.summary.ready ? (
+                <Alert severity="success">This class passed the pre-publication checks.</Alert>
               ) : (
-                <Alert severity="error">
-                  {summary.checks.filter((c) => !c.ready).length} class(es) failed the checks. Withdraw the
-                  results and fix the marks first.
-                </Alert>
+                <Alert severity="error">This class failed the checks. Withdraw its results and fix the marks first.</Alert>
               )}
               <Alert severity="warning" sx={{ mt: 2 }}>
-                Published results become visible to class teachers. Corrections afterwards need an audited
-                withdrawal.
+                Published results become visible to this class&apos;s teacher and in reports. Corrections afterwards
+                need an audited withdrawal.
               </Alert>
             </>
           )}
@@ -261,18 +293,18 @@ export default function ExamResultsTab({ exam, onChanged }) {
           <Button onClick={() => setDialog(null)} disabled={busy}>
             Cancel
           </Button>
-          <Button variant="contained" onClick={publish} disabled={busy || !summary?.ready}>
+          <Button variant="contained" onClick={publish} disabled={busy || !dialog?.summary?.ready}>
             Publish
           </Button>
         </DialogActions>
       </Dialog>
 
-      <Dialog open={dialog === "withdraw"} onClose={busy ? undefined : () => setDialog(null)} fullWidth maxWidth="sm">
-        <DialogTitle>Withdraw results</DialogTitle>
+      <Dialog open={dialog?.type === "withdraw"} onClose={busy ? undefined : () => setDialog(null)} fullWidth maxWidth="sm">
+        <DialogTitle>Withdraw {dialog?.cls ? className(dialog.cls) : ""} results</DialogTitle>
         <DialogContent>
           <Typography variant="body2" sx={{ mb: 2 }}>
-            The examination returns to Marks Submitted. The current results are kept as a superseded version.
-            You can then unlock marks, correct them, lock again and recalculate.
+            Only this class is affected. Its current results are kept as a superseded version. You can then unlock its
+            marks, correct them, lock again and recalculate.
           </Typography>
           <TextField
             autoFocus

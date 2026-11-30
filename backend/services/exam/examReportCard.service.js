@@ -38,17 +38,28 @@ class ExamReportCardService {
     if (!mongoose.isValidObjectId(classId)) throwError("Invalid class", 400);
   }
 
-  async _publishedExams(sessionId) {
+  // Exams of the session that have published results FOR THIS CLASS
+  // (results are published class by class). `classVersion` is that class's
+  // published calculation version.
+  async _publishedExams(sessionId, classId) {
     const exams = await Exam.find({
       session: sessionId,
       examType: { $in: TYPES },
-      status: EXAM_STATUS.RESULTS_PUBLISHED,
+      status: { $in: [EXAM_STATUS.RESULTS_PREPARED, EXAM_STATUS.RESULTS_PUBLISHED, EXAM_STATUS.MARKS_SUBMITTED, EXAM_STATUS.MARKS_ENTRY_IN_PROGRESS] },
     })
       .select("name examType resultsVersion")
       .lean();
+    if (exams.length === 0) return new Map();
+    const rows = await ExamResult.aggregate([
+      { $match: { exam: { $in: exams.map((e) => e._id) }, ...(classId ? { class: new mongoose.Types.ObjectId(String(classId)) } : {}), status: "published" } },
+      { $group: { _id: "$exam", version: { $max: "$version" } } },
+    ]);
+    const ver = new Map(rows.map((r) => [String(r._id), r.version]));
     // One exam per type is expected; if several exist the latest is used.
     const byType = new Map();
-    for (const e of exams) byType.set(e.examType, e);
+    for (const e of exams) {
+      if (ver.has(String(e._id))) byType.set(e.examType, { ...e, classVersion: ver.get(String(e._id)) });
+    }
     return byType;
   }
 
@@ -101,7 +112,7 @@ class ExamReportCardService {
     this._ids(sessionId, classId);
     const cls = await Class.findById(classId).select("name section").lean();
     if (!cls) throwError("Class not found", 404);
-    const byType = await this._publishedExams(sessionId);
+    const byType = await this._publishedExams(sessionId, classId);
 
     const base = {
       school,
@@ -118,7 +129,7 @@ class ExamReportCardService {
     const exams = [...byType.values()];
     const [docs, configs] = await Promise.all([
       ExamResult.find({
-        $or: exams.map((e) => ({ exam: e._id, version: e.resultsVersion, class: classId, status: "published" })),
+        $or: exams.map((e) => ({ exam: e._id, version: e.classVersion, class: classId, status: "published" })),
       }).lean(),
       ExamClassConfig.find({ exam: { $in: exams.map((e) => e._id) }, class: classId }).lean(),
     ]);
@@ -173,7 +184,7 @@ class ExamReportCardService {
       !!approval &&
       !!annualExam &&
       String(approval.annualExam) === String(annualExam._id) &&
-      approval.annualVersion === annualExam.resultsVersion;
+      approval.annualVersion === annualExam.classVersion;
 
     const cards = ids
       .map((id) => {
@@ -308,22 +319,22 @@ class ExamReportCardService {
 
   async approveRanks(sessionId, classId, user, req) {
     this._ids(sessionId, classId);
-    const byType = await this._publishedExams(sessionId);
+    const byType = await this._publishedExams(sessionId, classId);
     const annual = byType.get(EXAM_TYPES.ANNUAL);
     if (!annual) throwError("Ranks need published Annual exam results", 409);
     const docs = await ExamResult.find({
-      exam: annual._id, version: annual.resultsVersion, class: classId, status: "published",
+      exam: annual._id, version: annual.classVersion, class: classId, status: "published",
     }).lean();
     const ranks = this._rank(docs);
     if (ranks.size === 0) throwError("No student has a complete Annual result to rank", 409);
     await ExamRankApproval.findOneAndUpdate(
       { session: sessionId, class: classId },
-      { $set: { annualExam: annual._id, annualVersion: annual.resultsVersion, approvedBy: user._id, approvedAt: new Date() } },
+      { $set: { annualExam: annual._id, annualVersion: annual.classVersion, approvedBy: user._id, approvedAt: new Date() } },
       { upsert: true, new: true },
     );
     await logExamAudit({
       exam: annual._id, classId, action: "RANKS_APPROVED", user, req,
-      after: { ranked: ranks.size, annualVersion: annual.resultsVersion },
+      after: { ranked: ranks.size, annualVersion: annual.classVersion },
     });
     return { ranked: ranks.size };
   }

@@ -6,6 +6,7 @@ const Exam = require("../../models/exam/Exam.model");
 const Settings = require("../../models/Settings.model");
 const ExamClassConfig = require("../../models/exam/ExamClassConfig.model");
 const ExamTimetableEntry = require("../../models/exam/ExamTimetableEntry.model");
+const ExamResult = require("../../models/exam/ExamResult.model");
 const { ROLES } = require("../../constants/roles");
 const { EXAM_STATUS } = require("../../constants/examStatus");
 
@@ -134,7 +135,11 @@ class ExamAccessService {
       l.sort((a, b) =>
         `${a.date} ${a.subjectName}`.localeCompare(`${b.date} ${b.subjectName}`),
       );
+    const publishedIds = new Set(
+      (await ExamResult.distinct("exam", { class: classId, status: "published", exam: { $in: exams.map((e) => e._id) } })).map(String),
+    );
     const visible = exams.map((e) => ({
+      classResultsPublished: publishedIds.has(String(e._id)),
       _id: e._id,
       name: e.name,
       examType: e.examType,

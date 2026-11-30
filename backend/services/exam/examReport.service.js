@@ -54,7 +54,10 @@ class ExamReportService {
 
   async _publishedExam(examId) {
     const exam = await this._exam(examId);
-    if (exam.status !== EXAM_STATUS.RESULTS_PUBLISHED) {
+    // Results are published class by class: reports work as soon as any
+    // class of this examination is published.
+    const any = await ExamResult.exists({ exam: exam._id, status: "published" });
+    if (!any) {
       throwError(
         `Result reports need published results (this examination is ${EXAM_STATUS_LABELS[exam.status]})`,
         409,
@@ -64,7 +67,7 @@ class ExamReportService {
   }
 
   async _results(exam, classId) {
-    const filter = { exam: exam._id, version: exam.resultsVersion, status: "published" };
+    const filter = { exam: exam._id, status: "published" };
     if (classId) {
       this._id(classId, "class");
       filter.class = classId;
@@ -296,7 +299,7 @@ class ExamReportService {
     const rows = docs
       .filter((d) => {
         const e = examById.get(String(d.exam));
-        return e && e.status === EXAM_STATUS.RESULTS_PUBLISHED && d.version === e.resultsVersion;
+        return !!e; // published rows are always the class's current results
       })
       .map((d) => ({ d, e: examById.get(String(d.exam)) }))
       .sort(
