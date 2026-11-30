@@ -22,7 +22,7 @@ import examApi from "../../api/examApi";
 import useSessionSelection from "../../hooks/useSessionSelection";
 import classApi from "../../api/classApi";
 import { downloadReportCardPdf, loadLogo, loadWatermark, printReportCardPdf } from "../../utils/examReportCardPdf";
-import { downloadMarkSheetPdf, markSheetStudents, printMarkSheetPdf, downloadResultSheetPdf, printResultSheetPdf, resultSheetStudents } from "../../utils/examResultSheetPdf";
+import { downloadResultSheetPdf, printResultSheetPdf, resultSheetStudents } from "../../utils/examResultSheetPdf";
 import { downloadResultCardPdf, printResultCardPdf, resultCardStudents } from "../../utils/examResultCardPdf";
 
 const errMsg = (err, fb) =>
@@ -185,18 +185,6 @@ export default function ReportCardsPanel({ mode }) {
       setBusy(false);
     }
   };
-  const runMarkSheet = async (print, blank = false) => {
-    setBusy(true);
-    try {
-      const args = { data, students: markSheetStudents(data), sessionName, blank };
-      if (print) printMarkSheetPdf(args);
-      else downloadMarkSheetPdf(args, `Mark-Sheet-${data?.class?.name || "class"}${data?.class?.section || ""}-${sessionName}${blank ? "-blank" : ""}.pdf`);
-    } catch {
-      enqueueSnackbar("Could not create the PDF", { variant: "error" });
-    } finally {
-      setBusy(false);
-    }
-  };
   const fileBase = `Report-Cards-${data?.class?.name || "class"}${data?.class?.section || ""}-${sessionName}`;
 
   return (
@@ -290,20 +278,6 @@ export default function ReportCardsPanel({ mode }) {
                   </Stack>
                 );
               })}
-            </Stack>
-            <Typography variant="subtitle2" sx={{ mt: 1.5, mb: 0.5 }}>
-              Mark sheet (all exams together)
-            </Typography>
-            <Stack direction="row" spacing={1}>
-              <Button size="small" variant="outlined" disabled={busy || markSheetStudents(data).length === 0} onClick={() => runMarkSheet(false)}>
-                Mark sheet (PDF)
-              </Button>
-              <Button size="small" disabled={busy || markSheetStudents(data).length === 0} onClick={() => runMarkSheet(true)}>
-                Print
-              </Button>
-              <Button size="small" disabled={busy || markSheetStudents(data).length === 0} onClick={() => runMarkSheet(false, true)}>
-                Blank
-              </Button>
             </Stack>
           </Paper>
 
