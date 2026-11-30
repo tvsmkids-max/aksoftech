@@ -22,7 +22,6 @@ const AB = "AB";
 
 const num = (v) => (v === null || v === undefined || Number.isNaN(Number(v)) ? null : Number(v));
 const show = (v) => (v === null || v === undefined ? "" : String(v));
-const classLabel = (c) => `${c?.name || ""}${c?.section ? ` "${c.section}"` : ""}`.toUpperCase();
 
 /** Students who have a published result for `type`. */
 export const resultSheetStudents = (data, type) => (data?.students || []).filter((s) => !!s.totals?.[type]);
@@ -65,12 +64,18 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   const maxTotal = plan.reduce((a, g) => a + g.max, 0);
   const multi = plan.some((g) => g.cols.length > 1); // needs a W/I/T sub-header row
 
+  const NAVY = [30, 58, 95];
+  const HEAD_FILL = [225, 233, 245];
+  const INFO_FILL = [244, 247, 251];
+  const LINE = [170, 182, 200];
+  const ZEBRA = [249, 250, 252];
+  const SF = "helvetica";
+
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
   const PW = doc.internal.pageSize.getWidth();
   const PH = doc.internal.pageSize.getHeight();
   const M = 8;
   const TW = PW - 2 * M; // the table always spans the full page width
-  const SF = "times";
   const width = (text, size, style = "bold") => {
     doc.setFont(SF, style);
     doc.setFontSize(size);
@@ -78,67 +83,95 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   };
   const longestWord = (t) => t.split(/\s+/).reduce((a, w) => (w.length > a.length ? w : a), "");
 
-  // Fixed columns first, then the subject columns share what is left.
+  const sess = sessionName ? sessionName.replace("-", "\u2013") : "";
+  const examLabel = EXAM_TITLE[type].replace(" EXAMINATION", "");
+  const title = `${EXAM_TITLE[type]} RESULT SHEET${sess ? ` (SESSION ${sess})` : ""}`;
+
+  // ── Header block: school name and title sit above the table, not in it ──
+  doc.setTextColor(...NAVY);
+  doc.setFont(SF, "bold");
+  doc.setFontSize(18);
+  doc.text(SCHOOL, PW / 2, M + 8, { align: "center" });
+  doc.setFontSize(10.5);
+  doc.setTextColor(60, 75, 100);
+  doc.text(title, PW / 2, M + 14.5, { align: "center" });
+  doc.setDrawColor(...NAVY);
+  doc.setLineWidth(0.8);
+  doc.line(M, M + 18, PW - M, M + 18);
+
+  // Info boxes: class | examination | maximum marks.
+  const iy = M + 21.5;
+  const ih = 7.5;
+  const w1 = TW * 0.3;
+  const w2 = TW * 0.4;
+  const w3 = TW - w1 - w2;
+  doc.setDrawColor(...LINE);
+  doc.setLineWidth(0.3);
+  doc.setFillColor(...INFO_FILL);
+  [[M, w1], [M + w1, w2], [M + w1 + w2, w3]].forEach(([x, w]) => doc.rect(x, iy, w, ih, "FD"));
+  const labelValue = (x, label, value, align = "left", w = 0) => {
+    doc.setFontSize(9);
+    doc.setFont(SF, "bold");
+    doc.setTextColor(...NAVY);
+    const lw = doc.getTextWidth(`${label}  `);
+    doc.setFont(SF, "normal");
+    const vw = doc.getTextWidth(value);
+    const start = align === "left" ? x + 3 : x + w - 3 - lw - vw;
+    doc.setFont(SF, "bold");
+    doc.text(`${label}`, start, iy + 5);
+    doc.setFont(SF, "normal");
+    doc.setTextColor(20, 30, 50);
+    doc.text(value, start + lw, iy + 5);
+  };
+  labelValue(M, "CLASS & SECTION:", `${data.class.name}${data.class.section ? ` "${data.class.section}"` : ""}`);
+  labelValue(M + w1, "EXAMINATION:", `${examLabel.charAt(0)}${examLabel.slice(1).toLowerCase()}${sess ? ` (${sess})` : ""}`);
+  labelValue(M + w1 + w2, "MAX. MARKS:", maxTotal ? String(maxTotal) : "-", "right", w3);
+
+  // ── Column widths: exact, filling the full width ────────────────────────
   const nameTexts = students.map((x) => (x.name || "").toUpperCase());
-  const nameFs = 10.5;
-  const nameW = Math.min(80, Math.max(52, ...nameTexts.map((t) => width(t, nameFs, "normal") + 6)));
+  const nameFs = 10;
+  const nameW = Math.min(80, Math.max(50, ...nameTexts.map((t) => width(t, nameFs, "normal") + 6)));
   const snoW = 11;
-  const obtW = 26;
+  const obtW = 24;
   const perW = 17;
-  const rankW = 20;
+  const rankW = 19;
   const subjAvail = TW - snoW - nameW - obtW - perW - rankW;
-
-  // Header font: as large as fits, never splitting a word.
-  const HFS_MAX = 11;
-  const colWeight = plan.map((g) => {
-    const label = g.subject.name.toUpperCase();
-    const word = width(longestWord(label), 10) + 5;
-    // Multi-part subjects need room for their W/I/T cells; single columns for their longest word.
-    return g.cols.length > 1 ? Math.max(g.cols.length * 10, word) : Math.max(word, 18);
+  const weights = plan.map((g) => {
+    const word = width(longestWord(g.subject.name.toUpperCase()), 10) + 7;
+    return g.cols.length > 1 ? Math.max(g.cols.length * 10, word) : Math.max(word, 19);
   });
-  const sumW = colWeight.reduce((a, b) => a + b, 0);
-  const groupW = colWeight.map((w) => (w / sumW) * subjAvail);
-  let hfs = HFS_MAX;
-  const fitsAt = (f) =>
-    plan.every((g, i) => {
-      const label = g.subject.name.toUpperCase();
-      return width(longestWord(label), f) + 3 <= groupW[i] / 1; // each word fits its group
-    });
-  while (hfs > 7 && !fitsAt(hfs)) hfs -= 0.5;
+  const sumW = weights.reduce((a, b) => a + b, 0);
+  const groupW = weights.map((w) => (w / sumW) * subjAvail);
+  let hfs = 10;
+  const fits = (f) => plan.every((g, i) => width(longestWord(g.subject.name.toUpperCase()), f) + 3 <= groupW[i]);
+  while (hfs > 7 && !fits(hfs)) hfs -= 0.5;
 
-  // Row height fills the page (bounded), so the sheet looks like the paper form.
-  const headRows = multi ? 4 : 3;
-  const headH = 8 + 8 + (multi ? 16 : 14);
+  const tableTop = iy + ih + 3.5;
+  const headH = multi ? 17 : 12;
+  const sigH = 30;
   const footH = 12;
-  const bodyAvail = PH - 2 * M - headH - footH;
   const n = students.length;
-  const rowH = n === 0 ? 9 : n <= 24 ? Math.max(6.4, Math.min(14, bodyAvail / n)) : 7.5;
-  void headRows;
+  const avail = PH - M - footH - tableTop - headH - sigH;
+  const rowH = n === 0 ? 9 : Math.max(6.5, Math.min(11, avail / n));
+  const bodyFs = flat.length > 24 || rowH < 7.5 ? 9 : 10;
 
-  const bodyFs = flat.length > 24 || rowH < 7.5 ? 9.5 : 11;
+  const hs = { fontSize: hfs };
   const head = [];
-  head.push([{ content: SCHOOL, colSpan: 2 + flat.length + 3, styles: { fontSize: 17, halign: "center", minCellHeight: 10 } }]);
   head.push([
-    { content: `CLASS :- ${classLabel(data.class)}`, colSpan: 2, styles: { halign: "center", fontSize: 11 } },
-    { content: `${EXAM_TITLE[type]}${sessionName ? ` ${sessionName.replace("-", " - ")}` : ""}`, colSpan: flat.length, styles: { halign: "center", fontSize: 11 } },
-    { content: maxTotal ? `MAX. TOTAL:- ${maxTotal}` : "", colSpan: 3, styles: { halign: "center", fontSize: 11 } },
-  ]);
-  const span2 = multi ? 2 : 1;
-  head.push([
-    { content: "S. NO.", rowSpan: span2, styles: { fontSize: hfs } },
-    { content: "STUDENT'S NAME", rowSpan: span2, styles: { fontSize: hfs } },
+    { content: "S.\nNO.", rowSpan: multi ? 2 : 1, styles: hs },
+    { content: "STUDENT'S NAME", rowSpan: multi ? 2 : 1, styles: hs },
     ...plan.map((g) => ({
-      content: g.subject.name.toUpperCase() + (g.subject.gradeOnly ? "\n(G)" : ""),
+      content: `${g.subject.name.toUpperCase()}${g.subject.gradeOnly ? "\n(G)" : g.max ? `\nM.M. ${g.max}` : ""}`,
       colSpan: g.cols.length,
-      rowSpan: g.cols.length === 1 ? span2 : 1,
-      styles: { fontSize: hfs },
+      rowSpan: g.cols.length === 1 && multi ? 2 : 1,
+      styles: hs,
     })),
-    { content: `OBTAINED${maxTotal ? `\n(M.M ${maxTotal})` : ""}`, rowSpan: span2, styles: { fontSize: hfs } },
-    { content: "PER.", rowSpan: span2, styles: { fontSize: hfs } },
-    { content: "RANK", rowSpan: span2, styles: { fontSize: hfs } },
+    { content: `OBTAINED${maxTotal ? `\nM.M. ${maxTotal}` : ""}`, rowSpan: multi ? 2 : 1, styles: hs },
+    { content: "PER. %", rowSpan: multi ? 2 : 1, styles: hs },
+    { content: "RANK", rowSpan: multi ? 2 : 1, styles: hs },
   ]);
   if (multi) {
-    head.push(plan.flatMap((g) => (g.cols.length > 1 ? g.cols.map((c) => ({ content: c.label, styles: { fontSize: hfs } })) : [])));
+    head.push(plan.flatMap((g) => (g.cols.length > 1 ? g.cols.map((c) => ({ content: c.label, styles: hs })) : [])));
   }
 
   const rows = students.map((s, i) => {
@@ -149,7 +182,6 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
     return [s.rollNumber ?? i + 1, (s.name || "").toUpperCase(), ...cells, obtained, per, ""];
   });
 
-  // Exact widths that add up to the full table width.
   const cs = { 0: { cellWidth: snoW, halign: "center" }, 1: { cellWidth: nameW, halign: "left" } };
   let k = 2;
   plan.forEach((g, i) => {
@@ -162,31 +194,61 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   cs[k] = { cellWidth: rankW, halign: "center" };
 
   doc.autoTable({
-    startY: M,
+    startY: tableTop,
     head,
     body: rows,
     theme: "grid",
     tableWidth: TW,
-    margin: { left: M, right: M, top: M, bottom: footH + 4 },
-    styles: { font: SF, fontSize: bodyFs, cellPadding: { top: 1, bottom: 1, left: 2, right: 2 }, lineColor: [0, 0, 0], lineWidth: 0.3, textColor: [0, 0, 0], valign: "middle", overflow: "linebreak", minCellHeight: rowH },
-    headStyles: { fillColor: [255, 255, 255], textColor: [0, 0, 0], fontStyle: "bold", halign: "center", valign: "middle", lineColor: [0, 0, 0], lineWidth: 0.3, minCellHeight: 7 },
-    alternateRowStyles: { fillColor: [247, 248, 250] },
+    margin: { left: M, right: M, top: M, bottom: footH + 2 },
+    styles: { font: SF, fontSize: bodyFs, cellPadding: { top: 1, bottom: 1, left: 2, right: 2 }, lineColor: LINE, lineWidth: 0.25, textColor: [20, 30, 50], valign: "middle", overflow: "linebreak" },
+    headStyles: { fillColor: HEAD_FILL, textColor: NAVY, fontStyle: "bold", halign: "center", valign: "middle", lineColor: LINE, lineWidth: 0.25 },
+    alternateRowStyles: { fillColor: ZEBRA },
     columnStyles: cs,
     didParseCell: (h) => {
+      if (h.section === "body") h.cell.styles.minCellHeight = rowH;
       if (h.section === "body" && h.column.index === 1) h.cell.styles.fontSize = nameFs;
     },
   });
 
+  // ── Signature boxes: on the last page, or a new page when there is no room ──
+  let sy = doc.lastAutoTable.finalY + 8;
+  if (sy + sigH > PH - M - footH) {
+    doc.addPage();
+    sy = M + 8;
+  }
+  const bw = (TW - 2 * 10) / 3;
+  ["CLASS TEACHER'S SIGN.", "H.O.D. SIGN.", "PRINCIPAL'S SIGN."].forEach((label, i) => {
+    const bx = M + i * (bw + 10);
+    doc.setDrawColor(...LINE);
+    doc.setLineWidth(0.3);
+    doc.setFillColor(...INFO_FILL);
+    doc.rect(bx, sy, bw, sigH - 6, "FD");
+    doc.setDrawColor(...NAVY);
+    doc.setLineWidth(0.4);
+    doc.line(bx + 6, sy + sigH - 14, bx + bw - 6, sy + sigH - 14);
+    doc.setFont(SF, "bold");
+    doc.setFontSize(9);
+    doc.setTextColor(...NAVY);
+    doc.text(label, bx + bw / 2, sy + sigH - 9.5, { align: "center" });
+  });
+
+  // ── Footer on every page ───────────────────────────────────────────────
   const pages = doc.internal.getNumberOfPages();
+  const stamp = new Date().toLocaleString("en-IN", {
+    day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: true,
+  });
   for (let p = 1; p <= pages; p += 1) {
     doc.setPage(p);
-    const y = PH - M - 4;
-    doc.setFont(SF, "bold");
-    doc.setFontSize(11);
-    doc.setTextColor(0, 0, 0);
-    doc.text("CLASS TEACHER'S SIGN.", M + 2, y);
-    doc.text("H.O.D SIGN", PW / 2, y, { align: "center" });
-    doc.text("PRINCIPAL SIGN.", PW - M - 2, y, { align: "right" });
+    const fy = PH - M + 1;
+    doc.setDrawColor(...LINE);
+    doc.setLineWidth(0.2);
+    doc.line(M, fy - 3.8, PW - M, fy - 3.8);
+    doc.setFont(SF, "normal");
+    doc.setFontSize(7.5);
+    doc.setTextColor(100, 112, 135);
+    doc.text("Computer Generated | Software: Absoftech School Management & ERP", M, fy);
+    doc.text(`Generated on ${stamp}`, PW / 2 + 30, fy, { align: "center" });
+    doc.text(`Page ${p} of ${pages}`, PW - M, fy, { align: "right" });
   }
   return doc;
 };
