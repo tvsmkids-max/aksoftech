@@ -22,6 +22,7 @@ import examApi from "../../api/examApi";
 import useSessionSelection from "../../hooks/useSessionSelection";
 import classApi from "../../api/classApi";
 import { downloadReportCardPdf, loadLogo, loadWatermark, printReportCardPdf } from "../../utils/examReportCardPdf";
+import { downloadResultSheetPdf, printResultSheetPdf, resultSheetStudents } from "../../utils/examResultSheetPdf";
 import { downloadResultCardPdf, printResultCardPdf, resultCardStudents } from "../../utils/examResultCardPdf";
 
 const errMsg = (err, fb) =>
@@ -171,6 +172,19 @@ export default function ReportCardsPanel({ mode }) {
       setBusy(false);
     }
   };
+  const runResultSheet = async (type, print, blank = false) => {
+    const students = resultSheetStudents(data, type);
+    setBusy(true);
+    try {
+      const args = { data, type, students, sessionName, blank };
+      if (print) printResultSheetPdf(args);
+      else downloadResultSheetPdf(args, `Result-Sheet-${EXAM_LABEL[type]}-${data?.class?.name || "class"}${data?.class?.section || ""}-${sessionName}${blank ? "-blank" : ""}.pdf`);
+    } catch {
+      enqueueSnackbar("Could not create the PDF", { variant: "error" });
+    } finally {
+      setBusy(false);
+    }
+  };
   const fileBase = `Report-Cards-${data?.class?.name || "class"}${data?.class?.section || ""}-${sessionName}`;
 
   return (
@@ -233,6 +247,33 @@ export default function ReportCardsPanel({ mode }) {
                     </Button>
                     <Button size="small" disabled={busy || n === 0} onClick={() => runResultCards(t, true)}>
                       Print
+                    </Button>
+                  </Stack>
+                );
+              })}
+            </Stack>
+          </Paper>
+
+          <Paper variant="outlined" sx={{ p: 1.5, mb: 2 }}>
+            <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
+              Result sheet (whole class, one table)
+            </Typography>
+            <Typography variant="caption" color="text.secondary" sx={{ display: "block", mb: 1 }}>
+              Columns follow this class&apos;s subjects: W (written), I (internal), T (total, calculated). Rank is left blank.
+            </Typography>
+            <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
+              {["quarterly", "half_yearly", "annual"].map((t) => {
+                const n = resultSheetStudents(data, t).length;
+                return (
+                  <Stack key={t} direction="row" spacing={0.5} alignItems="center">
+                    <Button size="small" variant="outlined" disabled={busy || n === 0} onClick={() => runResultSheet(t, false)}>
+                      {EXAM_LABEL[t]} (PDF)
+                    </Button>
+                    <Button size="small" disabled={busy || n === 0} onClick={() => runResultSheet(t, true)}>
+                      Print
+                    </Button>
+                    <Button size="small" disabled={busy || n === 0} onClick={() => runResultSheet(t, false, true)}>
+                      Blank
                     </Button>
                   </Stack>
                 );
