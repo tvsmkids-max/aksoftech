@@ -116,7 +116,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
     const lw = doc.getTextWidth(`${label}  `);
     doc.setFont(SF, "normal");
     const vw = doc.getTextWidth(value);
-    const start = align === "left" ? x + 3 : x + w - 3 - lw - vw;
+    const start = align === "left" ? x + 3 : align === "center" ? x + (w - lw - vw) / 2 : x + w - 3 - lw - vw;
     doc.setFont(SF, "bold");
     doc.text(`${label}`, start, iy + 5);
     doc.setFont(SF, "normal");
@@ -124,7 +124,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
     doc.text(value, start + lw, iy + 5);
   };
   labelValue(M, "CLASS & SECTION:", `${data.class.name}${data.class.section ? ` "${data.class.section}"` : ""}`);
-  labelValue(M + w1, "EXAMINATION:", `${examLabel.charAt(0)}${examLabel.slice(1).toLowerCase()}${sess ? ` (${sess})` : ""}`);
+  labelValue(M + w1, "EXAMINATION:", `${examLabel.charAt(0)}${examLabel.slice(1).toLowerCase()}${sess ? ` (${sess})` : ""}`, "center", w2);
   labelValue(M + w1 + w2, "MAX. MARKS:", maxTotal ? String(maxTotal) : "-", "right", w3);
 
   // ── Column widths: exact, filling the full width ────────────────────────
@@ -146,11 +146,10 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   const fits = (f) => plan.every((g, i) => width(longestWord(g.subject.name.toUpperCase()), f) + 3 <= groupW[i]);
   while (hfs > 7 && !fits(hfs)) hfs -= 0.5;
 
-  // Row height fills the page (bounded), so the sheet looks like the paper form.
-  const headRows = multi ? 4 : 3;
-  const headH = 8 + 8 + (multi ? 16 : 14);
-  const footH = 16;
-  const bodyAvail = PH - 2 * M - headH - footH;
+  const tableTop = iy + ih + 3.5;
+  const headH = multi ? 17 : 12;
+  const sigH = 30;
+  const footH = 12;
   const n = students.length;
   const avail = PH - M - footH - tableTop - headH - sigH;
   const rowH = n === 0 ? 9 : Math.max(6.5, Math.min(11, avail / n));
@@ -162,7 +161,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
     { content: "S.\nNO.", rowSpan: multi ? 2 : 1, styles: hs },
     { content: "STUDENT'S NAME", rowSpan: multi ? 2 : 1, styles: hs },
     ...plan.map((g) => ({
-      content: `${g.subject.name.toUpperCase()}${g.subject.gradeOnly ? "\n(G)" : g.max ? `\nM.M. ${g.max}` : ""}`,
+      content: `${g.subject.name.toUpperCase()}${g.subject.gradeOnly ? "\n(G)" : ""}`,
       colSpan: g.cols.length,
       rowSpan: g.cols.length === 1 && multi ? 2 : 1,
       styles: hs,
