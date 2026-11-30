@@ -146,10 +146,11 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   const fits = (f) => plan.every((g, i) => width(longestWord(g.subject.name.toUpperCase()), f) + 3 <= groupW[i]);
   while (hfs > 7 && !fits(hfs)) hfs -= 0.5;
 
-  const tableTop = iy + ih + 3.5;
-  const headH = multi ? 17 : 12;
-  const sigH = 30;
-  const footH = 12;
+  // Row height fills the page (bounded), so the sheet looks like the paper form.
+  const headRows = multi ? 4 : 3;
+  const headH = 8 + 8 + (multi ? 16 : 14);
+  const footH = 16;
+  const bodyAvail = PH - 2 * M - headH - footH;
   const n = students.length;
   const avail = PH - M - footH - tableTop - headH - sigH;
   const rowH = n === 0 ? 9 : Math.max(6.5, Math.min(11, avail / n));
