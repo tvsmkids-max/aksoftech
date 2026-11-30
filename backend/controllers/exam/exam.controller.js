@@ -373,8 +373,34 @@ const listResults = asyncHandler(async (req, res) => {
   return sendResponse(res).success({ message: "Results fetched", data });
 });
 
+const calculateClassResults = asyncHandler(async (req, res) => {
+  const data = await examResult.calculateClass(req.params.id, req.params.classId, req.user, req);
+  return sendResponse(res).success({ message: "Class results calculated", data });
+});
+
+const publishClassSummary = asyncHandler(async (req, res) => {
+  const data = await examResult.publishSummary(req.params.id, req.params.classId);
+  return sendResponse(res).success({ message: "Publication summary fetched", data });
+});
+
+const publishClassResults = [
+  validateBody(publishResultsSchema),
+  asyncHandler(async (req, res) => {
+    const data = await examResult.publishClass(req.params.id, req.params.classId, req.user, req);
+    return sendResponse(res).success({ message: "Class results published", data });
+  }),
+];
+
+const withdrawClassResults = [
+  validateBody(withdrawResultsSchema),
+  asyncHandler(async (req, res) => {
+    const data = await examResult.withdrawClass(req.params.id, req.params.classId, req.body, req.user, req);
+    return sendResponse(res).success({ message: "Class results withdrawn", data });
+  }),
+];
+
 const publishSummary = asyncHandler(async (req, res) => {
-  const data = await examResult.publishSummary(req.params.id);
+  const data = await examResult.publishSummary(req.params.id, req.query.classId);
   return sendResponse(res).success({ message: "Publication summary fetched", data });
 });
 
@@ -491,6 +517,10 @@ module.exports = {
   saveMyRemarks,
   validateResults,
   calculateResults,
+  calculateClassResults,
+  publishClassSummary,
+  publishClassResults,
+  withdrawClassResults,
   listResults,
   publishSummary,
   publishResults,

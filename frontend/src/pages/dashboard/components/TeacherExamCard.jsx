@@ -21,8 +21,8 @@ export default function TeacherExamCard() {
   if (exams.length === 0) return null;
 
   const action = (e) => {
+    if (e.status === "results_published" || e.classResultsPublished) return { label: "View results", path: `/exams/mine/${e._id}/results` };
     if (ENTRY_OPEN.includes(e.status)) return { label: "Enter marks", path: `/exams/mine/${e._id}/marks`, primary: true };
-    if (e.status === "results_published") return { label: "View results", path: `/exams/mine/${e._id}/results` };
     if (["marks_submitted", "results_prepared"].includes(e.status)) return { label: "View marks", path: `/exams/mine/${e._id}/marks` };
     return { label: "Details", path: "/exams/mine" };
   };
