@@ -22,7 +22,7 @@ import examApi from "../../api/examApi";
 import useSessionSelection from "../../hooks/useSessionSelection";
 import classApi from "../../api/classApi";
 import { downloadReportCardPdf, loadLogo, loadWatermark, printReportCardPdf } from "../../utils/examReportCardPdf";
-import { downloadResultSheetPdf, printResultSheetPdf, resultSheetStudents } from "../../utils/examResultSheetPdf";
+import { downloadResultSheetPdf, imageFromDataUrl, printResultSheetPdf, resultSheetStudents } from "../../utils/examResultSheetPdf";
 import { downloadResultCardPdf, printResultCardPdf, resultCardStudents } from "../../utils/examResultCardPdf";
 
 const errMsg = (err, fb) =>
@@ -176,7 +176,8 @@ export default function ReportCardsPanel({ mode }) {
     const students = resultSheetStudents(data, type);
     setBusy(true);
     try {
-      const args = { data, type, students, sessionName, blank };
+      const logo = (await imageFromDataUrl(data?.school?.logo)) || (await loadLogo());
+      const args = { data, type, students, sessionName, blank, logo };
       if (print) printResultSheetPdf(args);
       else downloadResultSheetPdf(args, `Result-Sheet-${EXAM_LABEL[type]}-${data?.class?.name || "class"}${data?.class?.section || ""}-${sessionName}${blank ? "-blank" : ""}.pdf`);
     } catch {

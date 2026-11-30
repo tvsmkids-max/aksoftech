@@ -11,7 +11,7 @@ const Class = require("../../models/Class.model");
 const Attendance = require("../../models/Attendance.model");
 const { EXAM_TYPES, EXAM_STATUS } = require("../../constants/examStatus");
 const { ATTENDANCE_STATUS } = require("../../constants/attendanceStatus");
-const school = require("../../constants/schoolProfile");
+const schoolProfile = require("../schoolProfile.service");
 const { logExamAudit } = require("./examAudit.service");
 const { getTeacherClassId } = require("./examAccess.service");
 
@@ -115,7 +115,7 @@ class ExamReportCardService {
     const byType = await this._publishedExams(sessionId, classId);
 
     const base = {
-      school,
+      school: await schoolProfile.forRequest(),
       session: sessionId,
       class: { _id: cls._id, name: cls.name, section: cls.section },
       exams: TYPES.map((t) => ({
