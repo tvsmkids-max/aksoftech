@@ -34,6 +34,17 @@ import PoweredBy from "../../components/common/PoweredBy";
 const SCHOOL_NAME =
   import.meta.env.VITE_SCHOOL_NAME || "Thakur Virendra Singh Memorial School";
 const SCHOOL_LOGO = import.meta.env.VITE_SCHOOL_LOGO || "/logo.png";
+const DEFAULT_SCHOOL_CODE = (import.meta.env.VITE_DEFAULT_SCHOOL_CODE || "TVSM").toUpperCase();
+const SCHOOL_TITLE = import.meta.env.VITE_SCHOOL_SHORT || "TVSM School";
+const CODE_KEY = "sams_school_code";
+const CODE_RE = /^[A-Z0-9]{2,12}$/;
+const readCode = () => {
+  try {
+    return localStorage.getItem(CODE_KEY) || DEFAULT_SCHOOL_CODE;
+  } catch {
+    return DEFAULT_SCHOOL_CODE;
+  }
+};
 const APP_VERSION = import.meta.env.VITE_APP_VERSION || "1.0.0";
 
 const LoginPage = () => {
@@ -47,6 +58,10 @@ const LoginPage = () => {
 
   const [loginOptions, setLoginOptions] = useState([]);
   const [loadingOptions, setLoadingOptions] = useState(true);
+  const [codeInput, setCodeInput] = useState(readCode);
+  const [schoolCode, setSchoolCode] = useState(readCode); // the code the lists below belong to
+  const [schoolInfo, setSchoolInfo] = useState(null);
+  const [codeError, setCodeError] = useState("");
 
   const [selectedUserId, setSelectedUserId] = useState("");
   const [password, setPassword] = useState("");
@@ -56,31 +71,52 @@ const LoginPage = () => {
   const [pinDigits, setPinDigits] = useState(["", "", "", "", ""]);
   const pinRefs = useRef([]);
 
+  // Apply the typed school code shortly after typing stops.
+  useEffect(() => {
+    const code = codeInput.trim().toUpperCase();
+    if (!CODE_RE.test(code) || code === schoolCode) return undefined;
+    const t = setTimeout(() => setSchoolCode(code), 500);
+    return () => clearTimeout(t);
+  }, [codeInput, schoolCode]);
+
   useEffect(() => {
     let cancelled = false;
 
     const fetchOptions = async () => {
       setLoadingOptions(true);
+      setCodeError("");
 
       try {
-        const res = await authApi.getLoginOptions();
+        const [res, info] = await Promise.all([
+          authApi.getLoginOptions(schoolCode),
+          authApi.getSchool(schoolCode).then((r) => r.data?.data).catch(() => null),
+        ]);
 
         if (!cancelled) {
           const options = res.data?.data || [];
           setLoginOptions(options);
-
-          if (options.length > 0) {
-            setSelectedUserId(options[0]._id);
+          setSchoolInfo(info);
+          setSelectedUserId(options.length > 0 ? options[0]._id : "");
+          try {
+            localStorage.setItem(CODE_KEY, schoolCode);
+          } catch {
+            /* ignore */
           }
-
           setLoadingOptions(false);
         }
-      } catch {
+      } catch (err) {
         if (!cancelled) {
           setLoadingOptions(false);
-          enqueueSnackbar("Failed to load login accounts", {
-            variant: "error",
-          });
+          setLoginOptions([]);
+          setSelectedUserId("");
+          if (err.response?.status === 404 || err.response?.status === 403) {
+            setSchoolInfo(null);
+            setCodeError(err.response?.data?.message || "School code not recognised");
+          } else {
+            enqueueSnackbar("Failed to load login accounts", {
+              variant: "error",
+            });
+          }
         }
       }
     };
@@ -90,7 +126,7 @@ const LoginPage = () => {
     return () => {
       cancelled = true;
     };
-  }, [enqueueSnackbar]);
+  }, [enqueueSnackbar, schoolCode]);
 
   useEffect(() => {
     const reason = searchParams.get("reason");
@@ -140,6 +176,10 @@ const LoginPage = () => {
 
   useEffect(() => () => clearError(), [clearError]);
 
+  const schoolName = schoolInfo?.name || SCHOOL_NAME;
+  // Another school never shows this school's built-in logo.
+  const schoolLogo = schoolInfo && schoolInfo.code !== DEFAULT_SCHOOL_CODE ? schoolInfo.logo || undefined : schoolInfo?.logo || SCHOOL_LOGO;
+  const schoolTitle = schoolInfo && schoolInfo.code !== DEFAULT_SCHOOL_CODE ? schoolInfo.name : SCHOOL_TITLE;
   const selectedUserObj = loginOptions.find((o) => o._id === selectedUserId);
   const isAdminLogin = selectedUserObj?.role === "admin";
   const isClassLogin = selectedUserObj?.role === "class";
@@ -209,7 +249,7 @@ const LoginPage = () => {
 
         setSubmitting(true);
         clearError();
-        await login({ userId: selectedUserId, password });
+        await login({ schoolCode, userId: selectedUserId, password });
         return;
       }
 
@@ -223,7 +263,7 @@ const LoginPage = () => {
 
         setSubmitting(true);
         clearError();
-        await login({ userId: selectedUserId, password: classPin });
+        await login({ schoolCode, userId: selectedUserId, password: classPin });
       }
     } catch (err) {
       enqueueSnackbar(
@@ -252,8 +292,8 @@ const LoginPage = () => {
         }}
       >
         <Avatar
-          src={SCHOOL_LOGO}
-          alt={`${SCHOOL_NAME} logo`}
+          src={schoolLogo}
+          alt={`${schoolName} logo`}
           sx={{
             width: { xs: 48, sm: 58, md: 68 },
             height: { xs: 48, sm: 58, md: 68 },
@@ -269,7 +309,7 @@ const LoginPage = () => {
             lineHeight: 1.15,
           }}
         >
-          TVSM School
+          {schoolTitle}
         </Typography>
         <CircularProgress size={28} />
         <Typography sx={{ color: "#64748B", fontSize: "0.9rem" }}>
@@ -341,8 +381,8 @@ const LoginPage = () => {
             }}
           >
             <Avatar
-              src={SCHOOL_LOGO}
-              alt={`${SCHOOL_NAME} logo`}
+              src={schoolLogo}
+              alt={`${schoolName} logo`}
               variant="circular"
               sx={{
                 width: { xs: 48, sm: 58, md: 68 },
@@ -378,7 +418,7 @@ const LoginPage = () => {
                   whiteSpace: "nowrap",
                 }}
               >
-                TVSM School
+                {schoolTitle}
               </Typography>
               <Typography
                 sx={{
@@ -457,7 +497,7 @@ const LoginPage = () => {
                     opacity: 0.78,
                   }}
                 >
-                  TVSM School
+                  {schoolTitle}
                 </Typography>
                 <Typography
                   component="h1"
@@ -610,6 +650,20 @@ const LoginPage = () => {
               )}
 
               <Box component="form" onSubmit={handleSubmit} noValidate>
+                <Typography variant="caption" fontWeight={700} sx={labelSx}>
+                  School code
+                </Typography>
+                <TextField
+                  fullWidth
+                  value={codeInput}
+                  onChange={(e) => setCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12))}
+                  error={!!codeError}
+                  helperText={codeError || (schoolInfo ? schoolInfo.name : " ")}
+                  autoComplete="off"
+                  inputProps={{ "aria-label": "School code", style: { fontWeight: 700, letterSpacing: "0.08em" } }}
+                  sx={{ mb: 1, "& .MuiOutlinedInput-root": { bgcolor: inputBg, borderRadius: 2.5 } }}
+                />
+
                 <Typography variant="caption" fontWeight={700} sx={labelSx}>
                   Select account
                 </Typography>

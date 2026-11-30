@@ -22,4 +22,26 @@ const continueInSchool = async (req, res, next, schoolId) => {
   return tenantContext.run(tenant.school._id, tenant.isDefault, () => next());
 };
 
-module.exports = { continueInSchool };
+/**
+ * Login screens: run the request inside the school named by the school code
+ * (query `school` or body `schoolCode`). The account list and the login itself
+ * then only ever see that school's users, so a user of school A can never sign
+ * in through school B's code. No-op while multi-school mode is off.
+ */
+const continueInLoginSchool = async (req, res, next) => {
+  if (!tenancy.enabled()) return next();
+  const raw = (req.body && req.body.schoolCode) ?? req.query.school;
+  if (raw !== undefined && typeof raw !== "string") {
+    return sendResponse(res).error({ message: "School code not recognised", statusCode: 404 });
+  }
+  let tenant;
+  try {
+    tenant = await tenantService.resolveByCode(raw);
+  } catch (err) {
+    return sendResponse(res).error({ message: err.message, statusCode: err.statusCode || 404 });
+  }
+  req.school = tenant.school;
+  return tenantContext.run(tenant.school._id, tenant.isDefault, () => next());
+};
+
+module.exports = { continueInSchool, continueInLoginSchool };

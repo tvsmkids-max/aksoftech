@@ -72,3 +72,46 @@ test("continueInSchool: off = plain next(); on = next() runs inside that school"
     delete process.env.TENANCY_ENABLED;
   }
 });
+
+test("login school code: blank = default school, unknown/odd codes refused, suspended refused", async () => {
+  svc.clearCache();
+  assert.strictEqual((await svc.resolveByCode("")).school.code, "TVSM");
+  assert.strictEqual((await svc.resolveByCode(undefined)).isDefault, true);
+  assert.strictEqual((await svc.resolveByCode(" abc ")).school.code, "ABC");
+  for (const bad of ["NOPE", "x", "A B", "{$ne:1}", "WAYTOOLONGCODE1"]) {
+    await assert.rejects(() => svc.resolveByCode(bad), (e) => e.statusCode === 404, bad);
+  }
+  await assert.rejects(() => svc.resolveByCode("OLD"), (e) => e.statusCode === 403);
+  const info = await svc.publicInfo("abc");
+  assert.deepStrictEqual(Object.keys(info).sort(), ["code", "logo", "name", "nameLines"]);
+});
+
+test("continueInLoginSchool: scopes login to the typed code; object codes refused; off = untouched", async () => {
+  stub("utils/apiResponse", { sendResponse: (res) => ({ error: ({ message, statusCode }) => (res.out = { message, statusCode }) }) });
+  const ctx = fresh("utils/tenantContext");
+  const { continueInLoginSchool } = fresh("middlewares/tenant.middleware");
+  let seen = "unset";
+  const next = () => {
+    seen = ctx.current();
+  };
+  await continueInLoginSchool({ query: {}, body: {} }, {}, next);
+  assert.strictEqual(seen, null); // off
+
+  process.env.TENANCY_ENABLED = "true";
+  try {
+    svc.clearCache();
+    await continueInLoginSchool({ query: { school: "abc" }, body: {} }, {}, next);
+    assert.strictEqual(seen.isDefault, false);
+    await continueInLoginSchool({ query: {}, body: { schoolCode: "TVSM" } }, {}, next);
+    assert.strictEqual(seen.isDefault, true);
+    await continueInLoginSchool({ query: {}, body: {} }, {}, next); // no code -> default
+    assert.strictEqual(seen.isDefault, true);
+    const res = {};
+    seen = "unset";
+    await continueInLoginSchool({ query: {}, body: { schoolCode: { $ne: "" } } }, res, next);
+    assert.strictEqual(seen, "unset");
+    assert.strictEqual(res.out.statusCode, 404);
+  } finally {
+    delete process.env.TENANCY_ENABLED;
+  }
+});

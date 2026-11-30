@@ -4,10 +4,12 @@ const express = require("express");
 const router = express.Router();
 const authController = require("../controllers/auth.controller");
 const { authenticate } = require("../middlewares/auth.middleware");
+const { continueInLoginSchool } = require("../middlewares/tenant.middleware");
 
 // Public routes (no auth required)
-router.get("/login-options", authController.getLoginOptions); // Powers the dropdown
-router.post("/login", authController.login);
+router.get("/school", authController.getSchoolInfo); // School name/logo for the login page
+router.get("/login-options", continueInLoginSchool, authController.getLoginOptions); // Powers the dropdown
+router.post("/login", continueInLoginSchool, authController.login);
 router.post("/refresh", authController.refreshToken);
 
 // Protected routes (auth required)

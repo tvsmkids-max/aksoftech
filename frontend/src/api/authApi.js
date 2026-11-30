@@ -1,7 +1,8 @@
 import axiosInstance from "./axiosInstance";
 
 const authApi = {
-  getLoginOptions: () => axiosInstance.get("/auth/login-options"),
+  getSchool: (code) => axiosInstance.get("/auth/school", { params: { code } }),
+  getLoginOptions: (school) => axiosInstance.get("/auth/login-options", { params: school ? { school } : {} }),
   login: (data) => axiosInstance.post("/auth/login", data),
   logout: (refreshToken) =>
     axiosInstance.post("/auth/logout", { refreshToken }),
