@@ -148,3 +148,111 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
 
 export const downloadResultSheetPdf = (args, filename) => downloadPdf(buildResultSheetPdf(args), filename);
 export const printResultSheetPdf = (args) => printPdf(buildResultSheetPdf(args));
+
+// ───────────────────────── Mark Sheet (all exams) ─────────────────────────
+// One landscape table per class: for every subject the Quarterly (Q),
+// Half Yearly (H) and Annual (A) marks side by side, then each exam's total,
+// the GRAND TOTAL of the three (only when all three are complete) and PER.
+// Subjects come from each exam's class setup. RANK stays blank.
+const MS_TYPES = [
+  ["quarterly", "Q"],
+  ["half_yearly", "H"],
+  ["annual", "A"],
+];
+
+export const markSheetStudents = (data) => (data?.students || []).filter((s) => MS_TYPES.some(([t]) => !!s.totals?.[t]));
+
+export const buildMarkSheetPdf = ({ data, students, sessionName, blank = false }) => {
+  const types = MS_TYPES.filter(([t]) => Object.keys(data.maxima?.[t] || {}).length > 0);
+  const subjects = (data.subjects || []).filter((s) => types.some(([t]) => data.maxima?.[t]?.[s.key]));
+  const maxOf = (t) => subjects.reduce((a, s) => a + (s.gradeOnly ? 0 : data.maxima?.[t]?.[s.key]?.max || 0), 0);
+  const grand = types.length === 3 ? types.reduce((a, [t]) => a + maxOf(t), 0) : 0;
+
+  const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+  const PW = doc.internal.pageSize.getWidth();
+  const PH = doc.internal.pageSize.getHeight();
+  const M = 8;
+  doc.setFont(FONT, "bold");
+  doc.setTextColor(...INK);
+  doc.setFontSize(14);
+  doc.text(SCHOOL, PW / 2, M + 6, { align: "center" });
+  doc.setFontSize(10);
+  doc.text(`CLASS :- ${classLabel(data.class)}`, M, M + 13);
+  doc.text(`MARK SHEET${sessionName ? ` ${sessionName.replace("-", " - ")}` : ""}`, PW - M, M + 13, { align: "right" });
+
+  const head1 = [
+    { content: "S. NO.", rowSpan: 2 },
+    { content: "STUDENT'S NAME", rowSpan: 2 },
+    ...subjects.map((s) => ({ content: `${s.name.toUpperCase()}${s.gradeOnly ? "\n(G)" : ""}`, colSpan: types.length })),
+    ...types.map(([t, l]) => ({ content: `${t === "quarterly" ? "QTRLY." : t === "half_yearly" ? "HALF" : "ANNUAL"}\n(M.M ${maxOf(t)})`, rowSpan: 2, _t: l })),
+    ...(grand ? [{ content: `GRAND TOTAL\n(M.M ${grand})`, rowSpan: 2 }] : []),
+    { content: "PER.", rowSpan: 2 },
+    { content: "RANK", rowSpan: 2 },
+  ];
+  const head2 = subjects.flatMap(() => types.map(([, l]) => l));
+  const cell = (st, s, t) => {
+    const c = st.marks?.[s.key]?.[t];
+    if (!data.maxima?.[t]?.[s.key]) return "-";
+    if (!c) return "";
+    if (c.result === "absent") return AB;
+    if (s.gradeOnly) return c.grade || "";
+    return show(num(c.marks));
+  };
+  const rows = students.map((st, i) => {
+    const totals = types.map(([t]) => st.totals?.[t]);
+    const per = totals.map((t) => (!blank && t?.complete && t.obtained != null ? String(t.obtained) : ""));
+    const all = totals.length === 3 && totals.every((t) => t?.complete && t.obtained != null);
+    const g = !blank && grand && all ? totals.reduce((a, t) => a + t.obtained, 0) : null;
+    return [
+      st.rollNumber ?? i + 1,
+      (st.name || "").toUpperCase(),
+      ...subjects.flatMap((s) => types.map(([t]) => (blank ? "" : cell(st, s, t)))),
+      ...per,
+      ...(grand ? [g === null ? "" : String(g)] : []),
+      g === null ? "" : ((g / grand) * 100).toFixed(1),
+      "",
+    ];
+  });
+
+  const nSub = subjects.length * types.length;
+  const fs = nSub > 27 ? 5.8 : nSub > 18 ? 7 : 8.5;
+  const gradeSubs = subjects.filter((s) => s.gradeOnly).length;
+  const tail = types.length * 15 + (grand ? 19 : 0) + 11 + 11;
+  const each = Math.max(3.6, Math.min(9, (PW - 2 * M - 9 - 38 - tail) / Math.max(1, nSub)));
+  void gradeSubs;
+  const cs = { 0: { cellWidth: 9, halign: "center" }, 1: { cellWidth: 38, halign: "left" } };
+  for (let i = 0; i < nSub; i += 1) cs[2 + i] = { cellWidth: each, halign: "center" };
+  let k = 2 + nSub;
+  types.forEach(() => (cs[k++] = { cellWidth: 15, halign: "center", fontStyle: "bold" }));
+  if (grand) cs[k++] = { cellWidth: 19, halign: "center", fontStyle: "bold" };
+  cs[k++] = { cellWidth: 11, halign: "center" };
+  cs[k] = { cellWidth: 11, halign: "center" };
+
+  doc.autoTable({
+    startY: M + 17,
+    head: [head1, head2],
+    body: rows,
+    theme: "grid",
+    margin: { left: M, right: M, bottom: 22 },
+    styles: { font: FONT, fontSize: fs, cellPadding: nSub > 27 ? 0.3 : 0.9, lineColor: INK, lineWidth: 0.2, textColor: INK, valign: "middle", minCellHeight: 7 },
+    headStyles: { fillColor: BAND, textColor: INK, fontStyle: "bold", halign: "center", lineColor: INK, lineWidth: 0.2 },
+    columnStyles: cs,
+  });
+  const pages = doc.internal.getNumberOfPages();
+  for (let p = 1; p <= pages; p += 1) {
+    doc.setPage(p);
+    const y = PH - 10;
+    doc.setLineWidth(0.25);
+    doc.setDrawColor(...INK);
+    [M + 25, PW / 2, PW - M - 25].forEach((cx) => doc.line(cx - 28, y, cx + 28, y));
+    doc.setFont(FONT, "bold");
+    doc.setFontSize(8.5);
+    doc.text("CLASS TEACHER'S SIGN.", M + 25, y + 4, { align: "center" });
+    doc.text("H.O.D SIGN", PW / 2, y + 4, { align: "center" });
+    doc.text("PRINCIPAL SIGN", PW - M - 25, y + 4, { align: "center" });
+  }
+  return doc;
+};
+
+export const downloadMarkSheetPdf = (args, filename) => downloadPdf(buildMarkSheetPdf(args), filename);
+export const printMarkSheetPdf = (args) => printPdf(buildMarkSheetPdf(args));
