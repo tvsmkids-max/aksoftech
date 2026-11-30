@@ -57,7 +57,7 @@ const cellValue = (cell, colId) => {
   return parts.every((p) => p === null) ? "" : String(parts.reduce((a, p) => a + (p || 0), 0));
 };
 
-export const buildResultSheetPdf = ({ data, type, students, sessionName, blank = false }) => {
+export const buildResultSheetPdf = ({ data, type, students, sessionName, blank = false, logo = null }) => {
   if (!EXAM_TITLE[type]) throw new Error("Unknown exam type");
   const plan = resultSheetColumns(data, type);
   const flat = plan.flatMap((g) => g.cols.map((c) => ({ ...c, key: g.subject.key })));
@@ -84,23 +84,73 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   const longestWord = (t) => t.split(/\s+/).reduce((a, w) => (w.length > a.length ? w : a), "");
 
   const sess = sessionName ? sessionName.replace("-", "\u2013") : "";
-  const examLabel = EXAM_TITLE[type].replace(" EXAMINATION", "");
-  const title = `${EXAM_TITLE[type]} RESULT SHEET${sess ? ` (SESSION ${sess})` : ""}`;
+  const examLabel = EXAM_TITLE[type].replace("EXAMINATION", "EXAM"); // e.g. HALF YEARLY EXAM
+  const title = `RESULT SHEET${sess ? ` (SESSION ${sess})` : ""}`;
+  const sch = data.school || {};
+  const schoolName = (sch.nameLines?.length ? sch.nameLines.join(" ") : SCHOOL).toUpperCase();
+  const idLine = [
+    sch.recognition,
+    sch.affiliationCode ? `AFFILIATION NO.: ${sch.affiliationCode}` : "",
+    sch.diseCode ? `UDISE CODE: ${sch.diseCode}` : "",
+  ]
+    .filter(Boolean)
+    .join("  |  ");
+  const PAGE_BG = [247, 250, 254];
+  const paintBg = () => {
+    doc.setFillColor(...PAGE_BG);
+    doc.rect(0, 0, PW, PH, "F");
+  };
+  paintBg();
 
-  // ── Header block: school name and title sit above the table, not in it ──
+  // ── Header block: logo + school identity above the table, not in it ──
   doc.setTextColor(...NAVY);
   doc.setFont(SF, "bold");
-  doc.setFontSize(18);
-  doc.text(SCHOOL, PW / 2, M + 8, { align: "center" });
-  doc.setFontSize(10.5);
+  let schoolFs = 18;
+  const logoH = 15;
+  const logoW = logo ? (logo.w / logo.h) * logoH : 0;
+  const maxNameW = TW - (logo ? logoW + 6 : 0) - 10;
+  doc.setFontSize(schoolFs);
+  while (doc.getTextWidth(schoolName) > maxNameW && schoolFs > 11) {
+    schoolFs -= 0.5;
+    doc.setFontSize(schoolFs);
+  }
+  const nameW0 = doc.getTextWidth(schoolName);
+  const groupW0 = (logo ? logoW + 4 : 0) + nameW0;
+  const gx = (PW - groupW0) / 2;
+  if (logo) {
+    try {
+      doc.addImage(logo.dataUrl, logo.dataUrl.includes("image/jpeg") ? "JPEG" : "PNG", gx, M + 1, logoW, logoH);
+    } catch {
+      /* a bad logo never blocks the sheet */
+    }
+  }
+  doc.text(schoolName, gx + (logo ? logoW + 4 : 0), M + 9.5);
+  let hy = M + 9.5;
+  if (sch.address) {
+    hy += 5;
+    doc.setFont(SF, "normal");
+    doc.setFontSize(8);
+    doc.setTextColor(60, 75, 100);
+    doc.text(sch.address, PW / 2 + (logo ? (logoW + 4) / 2 : 0), hy, { align: "center" });
+  }
+  if (idLine) {
+    hy += 4.5;
+    doc.setFont(SF, "bold");
+    doc.setFontSize(8.5);
+    doc.setTextColor(...NAVY);
+    doc.text(idLine, PW / 2 + (logo ? (logoW + 4) / 2 : 0), hy, { align: "center" });
+  }
+  hy = Math.max(hy, M + 1 + logoH) + 6.5;
+  doc.setFont(SF, "bold");
+  doc.setFontSize(11);
   doc.setTextColor(60, 75, 100);
-  doc.text(title, PW / 2, M + 14.5, { align: "center" });
+  doc.text(title, PW / 2, hy, { align: "center" });
   doc.setDrawColor(...NAVY);
   doc.setLineWidth(0.8);
-  doc.line(M, M + 18, PW - M, M + 18);
+  doc.line(M, hy + 3, PW - M, hy + 3);
 
   // Info boxes: class | examination | maximum marks.
-  const iy = M + 21.5;
+  const iy = hy + 6;
   const ih = 7.5;
   const w1 = TW * 0.3;
   const w2 = TW * 0.4;
@@ -124,7 +174,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
     doc.text(value, start + lw, iy + 5);
   };
   labelValue(M, "CLASS & SECTION:", `${data.class.name}${data.class.section ? ` "${data.class.section}"` : ""}`);
-  labelValue(M + w1, "EXAMINATION:", `${examLabel.charAt(0)}${examLabel.slice(1).toLowerCase()}${sess ? ` (${sess})` : ""}`, "center", w2);
+  labelValue(M + w1, "EXAMINATION:", examLabel, "center", w2);
   labelValue(M + w1 + w2, "MAX. MARKS:", maxTotal ? String(maxTotal) : "-", "right", w3);
 
   // ── Column widths: exact, filling the full width ────────────────────────
@@ -148,7 +198,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
 
   const tableTop = iy + ih + 3.5;
   const headH = multi ? 17 : 12;
-  const sigH = 30;
+  const sigH = 24;
   const footH = 12;
   const n = students.length;
   const avail = PH - M - footH - tableTop - headH - sigH;
@@ -174,12 +224,25 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
     head.push(plan.flatMap((g) => (g.cols.length > 1 ? g.cols.map((c) => ({ content: c.label, styles: hs })) : [])));
   }
 
+  // Rank: by percentage among students with a complete result; equal
+  // percentages share a rank (1, 1, 3 ...). Incomplete results are not ranked.
+  const rankOf = new Map();
+  if (!blank) {
+    const scored = students
+      .filter((s) => s.totals?.[type]?.complete && s.totals[type].percentage != null)
+      .sort((a, b) => b.totals[type].percentage - a.totals[type].percentage);
+    let r = 0;
+    scored.forEach((s, i) => {
+      if (i === 0 || s.totals[type].percentage !== scored[i - 1].totals[type].percentage) r = i + 1;
+      rankOf.set(s, r);
+    });
+  }
   const rows = students.map((s, i) => {
     const t = s.totals?.[type];
     const cells = flat.map((c) => (blank ? "" : cellValue(s.marks?.[c.key]?.[type], c.id)));
     const obtained = !blank && t?.complete && t.obtained != null ? String(t.obtained) : "";
     const per = !blank && t?.complete && t.percentage != null ? Number(t.percentage).toFixed(1) : "";
-    return [s.rollNumber ?? i + 1, (s.name || "").toUpperCase(), ...cells, obtained, per, ""];
+    return [s.rollNumber ?? i + 1, (s.name || "").toUpperCase(), ...cells, obtained, per, rankOf.has(s) ? String(rankOf.get(s)) : ""];
   });
 
   const cs = { 0: { cellWidth: snoW, halign: "center" }, 1: { cellWidth: nameW, halign: "left" } };
@@ -204,32 +267,32 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
     headStyles: { fillColor: HEAD_FILL, textColor: NAVY, fontStyle: "bold", halign: "center", valign: "middle", lineColor: LINE, lineWidth: 0.25 },
     alternateRowStyles: { fillColor: ZEBRA },
     columnStyles: cs,
+    didAddPage: paintBg,
     didParseCell: (h) => {
       if (h.section === "body") h.cell.styles.minCellHeight = rowH;
       if (h.section === "body" && h.column.index === 1) h.cell.styles.fontSize = nameFs;
     },
   });
 
-  // ── Signature boxes: on the last page, or a new page when there is no room ──
-  let sy = doc.lastAutoTable.finalY + 8;
-  if (sy + sigH > PH - M - footH) {
+  // ── Signatures: a signing line above each name, pinned to the bottom of the
+  // last page just above the footer; a new page when the table leaves no room.
+  const footerLineY = PH - M + 1 - 3.8;
+  const labelY = footerLineY - 4;
+  const sigLineY = labelY - 5;
+  if (doc.lastAutoTable.finalY + 6 > sigLineY - 12) {
     doc.addPage();
-    sy = M + 8;
+    paintBg();
   }
-  const bw = (TW - 2 * 10) / 3;
+  const bw = (TW - 2 * 14) / 3;
   ["CLASS TEACHER'S SIGN.", "H.O.D. SIGN.", "PRINCIPAL'S SIGN."].forEach((label, i) => {
-    const bx = M + i * (bw + 10);
-    doc.setDrawColor(...LINE);
-    doc.setLineWidth(0.3);
-    doc.setFillColor(...INFO_FILL);
-    doc.rect(bx, sy, bw, sigH - 6, "FD");
+    const bx = M + i * (bw + 14);
     doc.setDrawColor(...NAVY);
     doc.setLineWidth(0.4);
-    doc.line(bx + 6, sy + sigH - 14, bx + bw - 6, sy + sigH - 14);
+    doc.line(bx + 4, sigLineY, bx + bw - 4, sigLineY);
     doc.setFont(SF, "bold");
-    doc.setFontSize(9);
+    doc.setFontSize(9.5);
     doc.setTextColor(...NAVY);
-    doc.text(label, bx + bw / 2, sy + sigH - 9.5, { align: "center" });
+    doc.text(label, bx + bw / 2, labelY, { align: "center" });
   });
 
   // ── Footer on every page ───────────────────────────────────────────────
@@ -255,3 +318,13 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
 
 export const downloadResultSheetPdf = (args, filename) => downloadPdf(buildResultSheetPdf(args), filename);
 export const printResultSheetPdf = (args) => printPdf(buildResultSheetPdf(args));
+
+/** {dataUrl,w,h} from a PNG/JPEG data URL (the school's uploaded logo). */
+export const imageFromDataUrl = (dataUrl) =>
+  new Promise((resolve) => {
+    if (!dataUrl || typeof Image === "undefined") return resolve(null);
+    const img = new Image();
+    img.onload = () => resolve({ dataUrl, w: img.naturalWidth, h: img.naturalHeight });
+    img.onerror = () => resolve(null);
+    img.src = dataUrl;
+  });
