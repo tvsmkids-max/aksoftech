@@ -1,4 +1,5 @@
 import { jsPDF } from "jspdf";
+import { POWERED_TEXT } from "./pdfFooter";
 import { applyPlugin } from "jspdf-autotable";
 
 applyPlugin(jsPDF);
@@ -130,8 +131,9 @@ const addFooter = (doc, generatedBy = "Admin") => {
     doc.text(`Generated: ${now} | By: ${generatedBy}`, 14, pageHeight - 10);
 
     doc.setFontSize(6);
-    doc.setTextColor(180, 180, 180);
-    doc.text("Developed by Abhishek", pageWidth / 2, pageHeight - 10, {
+    doc.setFont("helvetica", "italic");
+    doc.setTextColor(115, 115, 115);
+    doc.text(POWERED_TEXT, pageWidth / 2, pageHeight - 10, {
       align: "center",
     });
 

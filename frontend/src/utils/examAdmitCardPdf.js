@@ -1,18 +1,17 @@
 import { jsPDF } from "jspdf";
 import { downloadPdf, printPdf } from "./pdfGenerator"; // also registers autotable
+import { POWERED_TEXT } from "./pdfFooter";
 
 // Simple admit card: 6 cards per landscape A4 page (2 columns x 3 rows), a new page for
 // every class. No fee information is ever shown or used. No photo, no timetable.
-const SCHOOL_LINE_1 = "TH. VIRENDRA SINGH MEMORIAL SCHOOL,";
-const SCHOOL_LINE_2 = "NEPANAGAR";
 const DEFAULT_NOTE =
   "Note: Bring this Admit Card to every paper and reach the examination hall 10 minutes early. Mobile phones and unfair means are strictly prohibited.";
 // Colour scheme of the official admit card (navy, with light-blue label cells).
-const NAVY = [30, 58, 95];
-const LABEL_FILL = [232, 238, 247];
-const VALUE_FILL = [246, 249, 253];
-const LINE = [150, 165, 190];
-const SOFT_TEXT = [110, 125, 150];
+const NAVY = [0, 0, 0]; // black & white printers: no colour, light greys only
+const LABEL_FILL = [234, 234, 234];
+const VALUE_FILL = [250, 250, 250];
+const LINE = [140, 140, 140];
+const SOFT_TEXT = [110, 110, 110];
 
 const PAGE_W = 297;
 const PAGE_H = 210;
@@ -133,7 +132,7 @@ const drawCard = (doc, x, y, card, ctx) => {
   }
 
   // Header: small logo + school name (from the school record) + recognition line.
-  const name = ((school?.nameLines?.length ? school.nameLines.join(" ") : SCHOOL_LINE_1 + " " + SCHOOL_LINE_2) || "").toUpperCase();
+  const name = ((school?.nameLines?.length ? school.nameLines.join(" ") : "")).toUpperCase();
   const sub = [school?.recognition, school?.affiliationCode ? `Aff. No. ${school.affiliationCode}` : ""].filter(Boolean).join("  \u2022  ");
   const logoH = 10;
   if (logo) {
@@ -156,11 +155,13 @@ const drawCard = (doc, x, y, card, ctx) => {
   // Title band.
   const ty = y + 14.2;
   const th = 6.6;
-  doc.setFillColor(...NAVY);
-  doc.rect(ix, ty, iw, th, "F");
+  doc.setFillColor(222, 222, 222);
+  doc.setDrawColor(...NAVY);
+  doc.setLineWidth(0.3);
+  doc.rect(ix, ty, iw, th, "FD");
   const session = String(exam.session?.name || "").replace(/\s*-\s*/g, "\u2013");
   const title = `ADMIT CARD \u2014 ${exam.name.toUpperCase()}${session ? ` ${session}` : ""}`;
-  doc.setTextColor(255, 255, 255);
+  doc.setTextColor(0, 0, 0);
   doc.setFont(SF, "bold");
   fitText(doc, title, iw - 4, 9, 6);
   doc.text(title, x + w / 2, ty + 4.6, { align: "center" });
@@ -185,7 +186,7 @@ const drawCard = (doc, x, y, card, ctx) => {
     else doc.text(text, cx + 1.6, cy + 4.7);
   };
   const val = (text, cx, cy, cw, size = 10) => {
-    doc.setTextColor(15, 23, 42);
+    doc.setTextColor(0, 0, 0);
     doc.setFont(SF, "bold");
     doc.text(fitOrTrim(doc, text, cw - 3.4, size, 5.5), cx + 1.8, cy + 4.9);
   };
@@ -218,7 +219,7 @@ const drawCard = (doc, x, y, card, ctx) => {
   doc.setFontSize(7.6);
   doc.text("CLASS / SEC.", ix + 1.6, r3 + 4.4);
   doc.text("ROLL NO.", ix + c1 + c2 + 1.6, r3 + 4.4);
-  doc.setTextColor(15, 23, 42);
+  doc.setTextColor(0, 0, 0);
   doc.text(fitOrTrim(doc, `${cls.name} / ${cls.section}`.toUpperCase(), c2 - 3.4, 9.5, 6), ix + c1 + 1.8, r3 + 4.6);
   if (card.rollNumber !== null && card.rollNumber !== undefined) {
     doc.setFontSize(10);
@@ -237,7 +238,7 @@ const drawCard = (doc, x, y, card, ctx) => {
   // Note + principal's signature.
   const by = gy + 3 * rh + 0.8;
   const noteW = w * 0.6 - 2;
-  doc.setTextColor(15, 23, 42);
+  doc.setTextColor(0, 0, 0);
   doc.setFont(SF, "bold");
   doc.setFontSize(7);
   const raw = exam.instructions?.trim() || DEFAULT_NOTE.replace(/^Note:\s*/, "");
@@ -301,10 +302,10 @@ export const buildAdmitCardPdf = ({ data, cards, logo, signature }) => {
   const pages = doc.internal.getNumberOfPages();
   for (let p = 1; p <= pages; p += 1) {
     doc.setPage(p);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7.5);
-    doc.setTextColor(100, 112, 135);
-    doc.text("Computer Generated | Software: Absoftech School Management & ERP", MARGIN, PAGE_H - 5);
+    doc.setFont("helvetica", "italic");
+    doc.setFontSize(7);
+    doc.setTextColor(115, 115, 115);
+    doc.text(POWERED_TEXT, MARGIN, PAGE_H - 5);
     doc.text(`Page ${p} of ${pages}`, PAGE_W - MARGIN, PAGE_H - 5, { align: "right" });
   }
   return doc;

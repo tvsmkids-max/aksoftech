@@ -1,4 +1,5 @@
 import { jsPDF } from "jspdf";
+import { stampPowered } from "./pdfFooter";
 import { downloadPdf, printPdf } from "./pdfGenerator"; // also registers autotable
 import { loadLogo, loadWatermark } from "./examAdmitCardPdf";
 
@@ -244,6 +245,7 @@ export const buildReportCardPdf = ({ data, cards, logo, watermark, sessionName }
     if (i > 0) doc.addPage();
     drawCard(doc, card, { data, logo, watermark, sessionName });
   });
+  stampPowered(doc);
   return doc;
 };
 

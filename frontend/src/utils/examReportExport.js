@@ -1,4 +1,5 @@
 import { jsPDF } from "jspdf";
+import { stampPowered } from "./pdfFooter";
 import { applyPlugin } from "jspdf-autotable";
 import { exportToExcel } from "./exportUtils";
 import { downloadPdf, printPdf } from "./pdfGenerator";
@@ -42,6 +43,7 @@ export const buildReportPdf = (report, logo) => {
   const y = (doc.lastAutoTable?.finalY || 25) + 6;
   doc.setFontSize(9);
   doc.text((report.summary || []).map((s) => `${s.label}: ${s.value}`).join("   |   "), 14, y);
+  stampPowered(doc);
   return doc;
 };
 

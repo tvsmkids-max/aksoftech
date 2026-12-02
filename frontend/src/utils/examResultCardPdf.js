@@ -1,5 +1,6 @@
 import { jsPDF } from "jspdf";
 import { downloadPdf, printPdf } from "./pdfGenerator";
+import { POWERED_TEXT } from "./pdfFooter";
 import { overallResult, rankLabel, rankStudents } from "./examRank";
 
 // Single-exam "Student Result Slip" for Quarterly and Half Yearly exams:
@@ -20,19 +21,21 @@ const CW = (PAGE_W - 2 * PM) / COLS; // slot width
 const CH = (PAGE_H - 2 * PM - FOOT) / ROWS; // slot height
 const GAP = 2.2; // gap between slots
 const SF = "helvetica";
-const FALLBACK_NAME = ["TH. VIRENDRA SINGH MEMORIAL H. SEC. SCHOOL,", "NEPANAGAR"];
 const EXAM_TITLE = { quarterly: "QUARTERLY EXAMINATION", half_yearly: "HALF-YEARLY EXAMINATION" };
-const NAVY = [30, 41, 59];
-const SLATE = [100, 116, 139];
-const EDGE = [148, 163, 184];
-const BAND = [226, 232, 240];
-const BOX = [244, 247, 251];
-const ZEBRA = [247, 249, 252];
-const GRID = [203, 213, 225];
+// Black & white printers: black ink and light greys only. The result is told
+// apart by its word (PASS / FAIL / INCOMPLETE) and a heavier box, not by colour.
+const NAVY = [0, 0, 0];
+const SLATE = [90, 90, 90];
+const EDGE = [120, 120, 120];
+const BAND = [232, 232, 232];
+const BOX = [246, 246, 246];
+const ZEBRA = [250, 250, 250];
+const GRID = [190, 190, 190];
+const HEAD = [222, 222, 222];
 const RESULT_STYLE = {
-  PASS: { fill: [220, 252, 231], edge: [74, 222, 128], text: [21, 101, 52] },
-  FAIL: { fill: [254, 226, 226], edge: [248, 113, 113], text: [153, 27, 27] },
-  INCOMPLETE: { fill: [254, 243, 199], edge: [251, 191, 36], text: [146, 64, 14] },
+  PASS: { fill: [240, 240, 240], edge: [0, 0, 0], text: [0, 0, 0] },
+  FAIL: { fill: [255, 255, 255], edge: [0, 0, 0], text: [0, 0, 0] },
+  INCOMPLETE: { fill: [255, 255, 255], edge: [0, 0, 0], text: [0, 0, 0] },
 };
 const dash = "—";
 
@@ -60,14 +63,14 @@ const partColumns = (data, type, subjects) => {
 };
 
 const drawCard = (doc, x, y, card, ctx) => {
-  const { data, type, sessionName, subjects, rankInfo, parts } = ctx;
+  const { data, type, sessionName, subjects, rankInfo, parts, logo } = ctx;
   const w = CW - GAP;
   const h = CH - GAP;
   const cx = x + GAP / 2;
   const cy = y + GAP / 2;
   const totals = card.totals[type];
   const sch = data.school || {};
-  const nameLines = sch.nameLines?.length ? sch.nameLines : FALLBACK_NAME;
+  const nameLines = sch.nameLines?.length ? sch.nameLines : [];
   const pad = 3;
   const ix = cx + pad;
   const iw = w - 2 * pad;
@@ -77,6 +80,20 @@ const drawCard = (doc, x, y, card, ctx) => {
   doc.setLineWidth(0.3);
   doc.setFillColor(255, 255, 255);
   doc.roundedRect(cx, cy, w, h, 2.2, 2.2, "FD");
+
+  // Faint school logo in the background (drawn first so text stays crisp).
+  if (logo) {
+    const lh = Math.min(46, h * 0.5);
+    const lw = (logo.w / logo.h) * lh;
+    try {
+      doc.setGState(new doc.GState({ opacity: 0.07 }));
+      doc.addImage(logo.dataUrl, logo.dataUrl.includes("image/jpeg") ? "JPEG" : "PNG", cx + (w - lw) / 2, cy + (h - lh) / 2 + 5, lw, lh);
+    } catch {
+      /* optional */
+    } finally {
+      doc.setGState(new doc.GState({ opacity: 1 }));
+    }
+  }
 
   // School name (from the school record), two lines.
   doc.setTextColor(...NAVY);
@@ -92,10 +109,10 @@ const drawCard = (doc, x, y, card, ctx) => {
   doc.setFillColor(...BAND);
   doc.roundedRect(ix, ty, iw, 5.4, 1, 1, "F");
   const session = sessionName ? sessionName.replace("-", " - ") : "";
-  const title = `${EXAM_TITLE[type]}${session ? ` ${session}` : ""} • STUDENT RESULT SLIP`;
+  const title = `${EXAM_TITLE[type]}${session ? ` ${session}` : ""}`;
   doc.setFont(SF, "bold");
   fitText(doc, title, iw - 3, 7, 4.8);
-  doc.setTextColor(51, 65, 85);
+  doc.setTextColor(0, 0, 0);
   doc.text(title, cx + w / 2, ty + 3.7, { align: "center" });
 
   // Student box.
@@ -108,21 +125,29 @@ const drawCard = (doc, x, y, card, ctx) => {
   doc.setFont(SF, "bold");
   doc.setFontSize(5.6);
   doc.setTextColor(...SLATE);
-  doc.text("STUDENT NAME", ix + 2, sy + 3.2);
-  doc.text("CLASS & SEC", ix + iw - 2, sy + 3.2, { align: "right" });
-  doc.setTextColor(...NAVY);
   const cls = `${data.class.name}${data.class.section ? ` "${data.class.section}"` : ""}`.toUpperCase();
   doc.setFontSize(8.6);
   const clsW = doc.getTextWidth(cls);
+  const schNo = String(card.scholarNumber ?? "") || dash;
+  doc.setFontSize(8.2);
+  const schW = Math.max(doc.getTextWidth(schNo), 13);
+  const schX = ix + iw - 2 - clsW - 6 - schW;
+  doc.setFontSize(5.6);
+  doc.text("STUDENT NAME", ix + 2, sy + 3.2);
+  doc.text("SCHOLAR NO.", schX, sy + 3.2);
+  doc.text("CLASS & SEC", ix + iw - 2, sy + 3.2, { align: "right" });
+  doc.setTextColor(...NAVY);
   const name = (card.name || "").toUpperCase();
-  fitText(doc, name, iw - clsW - 8, 8.6, 5.5);
+  fitText(doc, name, schX - ix - 5, 8.6, 5.5);
   doc.text(name, ix + 2, sy + 7.3);
+  doc.setFontSize(8.2);
+  doc.text(schNo, schX, sy + 7.3);
   doc.setFontSize(8.6);
   doc.text(cls, ix + iw - 2, sy + 7.3, { align: "right" });
 
   // Subject table: SUBJECT | M.M. | W | (I) | (O) | T / G.
   const ty0 = sy + sh + 2.6;
-  const footerH = 17; // stat boxes + card footer line
+  const footerH = 13.5; // result boxes
   const availH = cy + h - footerH - ty0;
   const rowH = Math.min(5.6, availH / (subjects.length + 1.15));
   const headH = rowH * 1.15;
@@ -141,9 +166,9 @@ const drawCard = (doc, x, y, card, ctx) => {
   });
   const widthOf = (i) => (i === 0 ? subjW : cw);
 
-  doc.setFillColor(...NAVY);
+  doc.setFillColor(...HEAD);
   doc.roundedRect(ix, ty0, iw, headH, 0.8, 0.8, "F");
-  doc.setTextColor(255, 255, 255);
+  doc.setTextColor(0, 0, 0);
   doc.setFont(SF, "bold");
   doc.setFontSize(6.4);
   cols.forEach((c, i) => {
@@ -170,7 +195,7 @@ const drawCard = (doc, x, y, card, ctx) => {
       O: s.gradeOnly || !(m.oralMax > 0) ? dash : absent ? "AB" : num(c?.oralMarks),
       T: s.gradeOnly ? c?.grade || dash : absent ? "AB" : num(c?.marks),
     };
-    doc.setTextColor(30, 41, 59);
+    doc.setTextColor(0, 0, 0);
     doc.setFont(SF, "normal");
     const label = `${s.name}${s.gradeOnly ? " (G)" : ""}`;
     fitText(doc, label, subjW - 3, 6.8, 4.6);
@@ -200,7 +225,7 @@ const drawCard = (doc, x, y, card, ctx) => {
     const bx = ix + i * (bw + gap);
     doc.setFillColor(...(st ? st.fill : BOX));
     doc.setDrawColor(...(st ? st.edge : GRID));
-    doc.setLineWidth(0.25);
+    doc.setLineWidth(st ? 0.6 : 0.25);
     doc.roundedRect(bx, by, bw, bh, 1.2, 1.2, "FD");
     doc.setFont(SF, "bold");
     doc.setFontSize(4.8);
@@ -210,10 +235,6 @@ const drawCard = (doc, x, y, card, ctx) => {
     fitText(doc, value, bw - 2, 8, 5);
     doc.text(value, bx + bw / 2, by + 7.2, { align: "center" });
   });
-  doc.setFont(SF, "normal");
-  doc.setFontSize(5.4);
-  doc.setTextColor(...SLATE);
-  doc.text("Computer Generated | Software: Absoftech School Management & ERP", cx + w / 2, cy + h - 2.4, { align: "center" });
 };
 
 const cutLines = (doc) => {
@@ -230,7 +251,7 @@ const cutLines = (doc) => {
 export const resultCardStudents = (data, type) => (data?.students || []).filter((s) => !!s.totals?.[type]);
 
 /** data = GET /exams/report-cards response; type = "quarterly" | "half_yearly". */
-export const buildResultCardPdf = ({ data, type, cards, sessionName }) => {
+export const buildResultCardPdf = ({ data, type, cards, sessionName, logo = null }) => {
   if (!EXAM_TITLE[type]) throw new Error("Result slips are available for Quarterly and Half Yearly exams only");
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
   const subjects = data.subjects.filter((s) => data.maxima?.[type]?.[s.key]);
@@ -242,15 +263,16 @@ export const buildResultCardPdf = ({ data, type, cards, sessionName }) => {
     if (i > 0 && slot === 0) doc.addPage();
     if (slot === 0) cutLines(doc);
     drawCard(doc, PM + (slot % COLS) * CW, PM + Math.floor(slot / COLS) * CH, card, {
-      data, type, sessionName, subjects, parts, rankInfo: ranks.get(card),
+      data, type, sessionName, subjects, parts, logo, rankInfo: ranks.get(card),
     });
   });
   const pages = doc.internal.getNumberOfPages();
   for (let p = 1; p <= pages; p += 1) {
     doc.setPage(p);
-    doc.setFont(SF, "normal");
+    doc.setFont(SF, "italic");
     doc.setFontSize(7);
-    doc.setTextColor(100, 112, 135);
+    doc.setTextColor(115, 115, 115);
+    doc.text(POWERED_TEXT, PM, PAGE_H - 5);
     doc.text(`Page ${p} of ${pages}`, PAGE_W - PM, PAGE_H - 5, { align: "right" });
   }
   return doc;
