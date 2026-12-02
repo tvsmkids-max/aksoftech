@@ -1,4 +1,5 @@
 import { jsPDF } from "jspdf";
+import { stampPowered } from "./pdfFooter";
 import { downloadPdf } from "./pdfGenerator"; // also registers autotable
 import { loadLogo } from "./examAdmitCardPdf";
 
@@ -60,6 +61,7 @@ export const buildStudentListPdf = ({ students, title, logo }) => {
       doc.text(`Page ${doc.internal.getNumberOfPages()}`, W - 10, 290, { align: "right" });
     },
   });
+  stampPowered(doc);
   return doc;
 };
 

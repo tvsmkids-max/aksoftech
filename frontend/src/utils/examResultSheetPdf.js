@@ -1,6 +1,7 @@
 import { jsPDF } from "jspdf";
 import { applyPlugin } from "jspdf-autotable";
 import { downloadPdf, printPdf } from "./pdfGenerator";
+import { POWERED_TEXT } from "./pdfFooter";
 
 applyPlugin(jsPDF);
 
@@ -12,7 +13,7 @@ applyPlugin(jsPDF);
 // Then OBTAINED (M.M = sum of counted maxima), PER., RANK.
 // RANK is always left blank for hand entry; only the approved Annual ranks
 // are ever printed by the system, and not on this sheet.
-const SCHOOL = "TH. VIRENDRA SINGH MEMORIAL HIGHER SEC. SCHOOL NEPANAGAR";
+const SCHOOL = ""; // the school name always comes from the system (data.school)
 const EXAM_TITLE = {
   quarterly: "QUARTERLY EXAMINATION",
   half_yearly: "HALF YEARLY EXAMINATION",
@@ -64,11 +65,11 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   const maxTotal = plan.reduce((a, g) => a + g.max, 0);
   const multi = plan.some((g) => g.cols.length > 1); // needs a W/I/T sub-header row
 
-  const NAVY = [30, 58, 95];
-  const HEAD_FILL = [225, 233, 245];
-  const INFO_FILL = [244, 247, 251];
-  const LINE = [170, 182, 200];
-  const ZEBRA = [249, 250, 252];
+  const NAVY = [0, 0, 0]; // black & white printers: no colour, light greys only
+  const HEAD_FILL = [228, 228, 228];
+  const INFO_FILL = [244, 244, 244];
+  const LINE = [140, 140, 140];
+  const ZEBRA = [250, 250, 250];
   const SF = "helvetica";
 
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
@@ -95,7 +96,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   ]
     .filter(Boolean)
     .join("  |  ");
-  const PAGE_BG = [247, 250, 254];
+  const PAGE_BG = [251, 251, 251];
   const paintBg = () => {
     doc.setFillColor(...PAGE_BG);
     doc.rect(0, 0, PW, PH, "F");
@@ -130,7 +131,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
     hy += 5;
     doc.setFont(SF, "normal");
     doc.setFontSize(8);
-    doc.setTextColor(60, 75, 100);
+    doc.setTextColor(70, 70, 70);
     doc.text(sch.address, PW / 2 + (logo ? (logoW + 4) / 2 : 0), hy, { align: "center" });
   }
   if (idLine) {
@@ -143,7 +144,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   hy = Math.max(hy, M + 1 + logoH) + 6.5;
   doc.setFont(SF, "bold");
   doc.setFontSize(11);
-  doc.setTextColor(60, 75, 100);
+  doc.setTextColor(70, 70, 70);
   doc.text(title, PW / 2, hy, { align: "center" });
   doc.setDrawColor(...NAVY);
   doc.setLineWidth(0.8);
@@ -170,7 +171,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
     doc.setFont(SF, "bold");
     doc.text(`${label}`, start, iy + 5);
     doc.setFont(SF, "normal");
-    doc.setTextColor(20, 30, 50);
+    doc.setTextColor(0, 0, 0);
     doc.text(value, start + lw, iy + 5);
   };
   labelValue(M, "CLASS & SECTION:", `${data.class.name}${data.class.section ? ` "${data.class.section}"` : ""}`);
@@ -263,7 +264,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
     theme: "grid",
     tableWidth: TW,
     margin: { left: M, right: M, top: M, bottom: footH + 2 },
-    styles: { font: SF, fontSize: bodyFs, cellPadding: { top: 1, bottom: 1, left: 2, right: 2 }, lineColor: LINE, lineWidth: 0.25, textColor: [20, 30, 50], valign: "middle", overflow: "linebreak" },
+    styles: { font: SF, fontSize: bodyFs, cellPadding: { top: 1, bottom: 1, left: 2, right: 2 }, lineColor: LINE, lineWidth: 0.25, textColor: [0, 0, 0], valign: "middle", overflow: "linebreak" },
     headStyles: { fillColor: HEAD_FILL, textColor: NAVY, fontStyle: "bold", halign: "center", valign: "middle", lineColor: LINE, lineWidth: 0.25 },
     alternateRowStyles: { fillColor: ZEBRA },
     columnStyles: cs,
@@ -306,11 +307,10 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
     doc.setDrawColor(...LINE);
     doc.setLineWidth(0.2);
     doc.line(M, fy - 3.8, PW - M, fy - 3.8);
-    doc.setFont(SF, "normal");
-    doc.setFontSize(7.5);
-    doc.setTextColor(100, 112, 135);
-    doc.text("Computer Generated | Software: Absoftech School Management & ERP", M, fy);
-    doc.text(`Generated on ${stamp}`, PW / 2 + 30, fy, { align: "center" });
+    doc.setFont(SF, "italic");
+    doc.setFontSize(7);
+    doc.setTextColor(115, 115, 115);
+    doc.text(POWERED_TEXT, M, fy);
     doc.text(`Page ${p} of ${pages}`, PW - M, fy, { align: "right" });
   }
   return doc;

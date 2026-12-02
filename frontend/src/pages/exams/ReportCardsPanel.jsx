@@ -163,7 +163,8 @@ export default function ReportCardsPanel({ mode }) {
     const cards = resultCardStudents(data, type);
     setBusy(true);
     try {
-      const args = { data, type, cards, sessionName };
+      const logo = (await imageFromDataUrl(data?.school?.logo)) || (await loadLogo());
+      const args = { data, type, cards, sessionName, logo };
       if (print) printResultCardPdf(args);
       else downloadResultCardPdf(args, `Result-Cards-${EXAM_LABEL[type]}-${data?.class?.name || "class"}${data?.class?.section || ""}-${sessionName}.pdf`);
     } catch {
