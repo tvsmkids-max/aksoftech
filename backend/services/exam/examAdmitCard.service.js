@@ -11,6 +11,7 @@ const { logExamAudit } = require("./examAudit.service");
 
 const examRollNumber = require("./examRollNumber.service");
 const { rollCode } = require("../../utils/rollCode");
+const schoolProfile = require("../schoolProfile.service");
 
 const throwError = (message, statusCode = 400) => {
   throw Object.assign(new Error(message), { statusCode });
@@ -141,6 +142,7 @@ class ExamAdmitCardService {
         endDate: exam.endDate,
         instructions: exam.instructions || "",
       },
+      school: await schoolProfile.forRequest(),
       examWarnings,
       classes,
       cards,

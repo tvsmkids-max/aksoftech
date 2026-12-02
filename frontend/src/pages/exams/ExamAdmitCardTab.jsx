@@ -22,6 +22,7 @@ import {
 import PrintOutlinedIcon from "@mui/icons-material/PrintOutlined";
 import PictureAsPdfOutlinedIcon from "@mui/icons-material/PictureAsPdfOutlined";
 import { useSnackbar } from "notistack";
+import { imageFromDataUrl } from "../../utils/examResultSheetPdf";
 import examApi from "../../api/examApi";
 import {
   loadWatermark,
@@ -73,7 +74,8 @@ const ExamAdmitCardTab = ({ exam }) => {
 
   const output = async (cards, mode, name) => {
     if (!data || cards.length === 0) return;
-    const [logo, signature] = await Promise.all([loadWatermark(), loadSignature()]);
+    const [schoolLogo, wm, signature] = await Promise.all([imageFromDataUrl(data.school?.logo), loadWatermark(), loadSignature()]);
+    const logo = schoolLogo || wm;
     const args = { data, cards, logo, signature };
     if (mode === "print") printAdmitCardPdf(args);
     else downloadAdmitCardPdf(args, name);
