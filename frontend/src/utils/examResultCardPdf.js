@@ -147,7 +147,7 @@ const drawCard = (doc, x, y, card, ctx) => {
 
   // Subject table: SUBJECT | M.M. | W | (I) | (O) | T / G.
   const ty0 = sy + sh + 2.6;
-  const footerH = 13.5; // result boxes
+  const footerH = 16.5; // result boxes + card footer line
   const availH = cy + h - footerH - ty0;
   const rowH = Math.min(5.6, availH / (subjects.length + 1.15));
   const headH = rowH * 1.15;
@@ -235,6 +235,12 @@ const drawCard = (doc, x, y, card, ctx) => {
     fitText(doc, value, bw - 2, 8, 5);
     doc.text(value, bx + bw / 2, by + 7.2, { align: "center" });
   });
+
+  // Credit line inside every slip: small, italic, centred.
+  doc.setFont(SF, "italic");
+  doc.setFontSize(5.2);
+  doc.setTextColor(115, 115, 115);
+  doc.text(POWERED_TEXT, cx + w / 2, cy + h - 2.2, { align: "center" });
 };
 
 const cutLines = (doc) => {
@@ -272,7 +278,6 @@ export const buildResultCardPdf = ({ data, type, cards, sessionName, logo = null
     doc.setFont(SF, "italic");
     doc.setFontSize(7);
     doc.setTextColor(115, 115, 115);
-    doc.text(POWERED_TEXT, PM, PAGE_H - 5);
     doc.text(`Page ${p} of ${pages}`, PAGE_W - PM, PAGE_H - 5, { align: "right" });
   }
   return doc;

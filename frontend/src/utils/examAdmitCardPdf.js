@@ -243,7 +243,7 @@ const drawCard = (doc, x, y, card, ctx) => {
   doc.setFontSize(7);
   const raw = exam.instructions?.trim() || DEFAULT_NOTE.replace(/^Note:\s*/, "");
   let lines = doc.splitTextToSize(`Note: ${raw.replace(/^Note:\s*/i, "")}`, noteW);
-  const maxLines = Math.max(1, Math.floor((y + CARD_H - by - 1) / 2.9));
+  const maxLines = Math.max(1, Math.floor((y + CARD_H - by - 3.2) / 2.9));
   if (lines.length > maxLines) {
     lines = lines.slice(0, maxLines);
     lines[maxLines - 1] = `${lines[maxLines - 1].replace(/\s+\S*$/, "")}\u2026`;
@@ -251,7 +251,7 @@ const drawCard = (doc, x, y, card, ctx) => {
   doc.text(lines, ix, by + 3);
 
   const sx = x + w - PAD - 21;
-  const sBase = y + CARD_H - 2.6;
+  const sBase = y + CARD_H - 4.6;
   if (signature) {
     const sh = 9;
     const sw = Math.min(24, (signature.w / signature.h) * sh);
@@ -269,6 +269,12 @@ const drawCard = (doc, x, y, card, ctx) => {
   doc.setFont(SF, "bold");
   doc.setFontSize(7.8);
   doc.text("PRINCIPAL'S SIGN.", sx, sBase - 0.4, { align: "center" });
+
+  // Credit line inside every card: small, italic, centred.
+  doc.setFont(SF, "italic");
+  doc.setFontSize(5.2);
+  doc.setTextColor(115, 115, 115);
+  doc.text(POWERED_TEXT, x + w / 2, y + CARD_H - 1.5, { align: "center" });
 };
 
 /**
@@ -305,7 +311,6 @@ export const buildAdmitCardPdf = ({ data, cards, logo, signature }) => {
     doc.setFont("helvetica", "italic");
     doc.setFontSize(7);
     doc.setTextColor(115, 115, 115);
-    doc.text(POWERED_TEXT, MARGIN, PAGE_H - 5);
     doc.text(`Page ${p} of ${pages}`, PAGE_W - MARGIN, PAGE_H - 5, { align: "right" });
   }
   return doc;
