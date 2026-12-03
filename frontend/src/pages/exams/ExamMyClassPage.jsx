@@ -120,7 +120,7 @@ const ExamMyClassPage = () => {
                   onClick={() => navigate(`/exams/mine/${e._id}/marks`)}
                 >
                   {["ongoing", "completed", "marks_entry_in_progress"].includes(e.status)
-                    ? "Enter marks"
+                    ? "Enter exam marks"
                     : "View marks"}
                 </Button>
               )}

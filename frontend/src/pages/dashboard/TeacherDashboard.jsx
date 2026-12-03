@@ -94,7 +94,7 @@ const AttendanceSection = ({ classes, onMark }) => {
                 onClick={onMark}
                 sx={{ textTransform: "none", fontWeight: 700, minWidth: 170 }}
               >
-                {marked ? "Edit attendance" : "Mark attendance"}
+                {marked ? "Edit attendance" : "Take attendance"}
               </Button>
             </Stack>
           );
