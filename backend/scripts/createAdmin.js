@@ -23,6 +23,13 @@ const createAdmin = async () => {
       return;
     }
 
+    const pw = String(env.ADMIN_PASSWORD || "");
+    if (pw.length < 12 || /^admin@?123/i.test(pw) || /^password/i.test(pw)) {
+      console.error("Refusing to create the admin: set ADMIN_PASSWORD to a strong password of 12+ characters (not a default like Admin@123456).");
+      await mongoose.disconnect();
+      process.exit(1);
+    }
+
     const hashedPassword = await hashPassword(env.ADMIN_PASSWORD);
 
     const admin = await User.create({

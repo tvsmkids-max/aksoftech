@@ -28,7 +28,16 @@ const app = express();
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: "cross-origin" },
-    contentSecurityPolicy: false,
+    // The API only serves JSON, so nothing needs to load or run in a browser.
+    contentSecurityPolicy: {
+      useDefaults: false,
+      directives: {
+        defaultSrc: ["'none'"],
+        frameAncestors: ["'none'"],
+        baseUri: ["'none'"],
+        formAction: ["'none'"],
+      },
+    },
   }),
 );
 
@@ -57,7 +66,7 @@ const globalLimiter = rateLimit({
 // Login limit — protects against brute force but allows normal logins
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 300,
+  max: 60, // failed attempts per IP (a school shares one IP; successful logins are not counted)
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -99,6 +108,8 @@ const attendanceLimiter = rateLimit({
 app.use("/api/", globalLimiter);
 app.use("/api/v1/auth/login", loginLimiter);
 app.use("/api/v1/owner/login", loginLimiter);
+app.use("/api/v1/auth/school", loginLimiter);
+app.use("/api/v1/auth/login-options", loginLimiter);
 app.use("/api/v1/auth/refresh", refreshLimiter);
 app.use("/api/v1/attendance/mark", attendanceLimiter);
 

@@ -3,6 +3,7 @@
 const authService = require("../services/auth.service");
 const { sendResponse } = require("../utils/apiResponse");
 const asyncHandler = require("../utils/asyncHandler");
+const tenantService = require("../services/tenant.service");
 const { validateBody } = require("../middlewares/validate.middleware");
 const {
   loginSchema,
@@ -18,6 +19,18 @@ const getLoginOptions = asyncHandler(async (req, res) => {
     message: "Login options fetched",
     data: options,
   });
+});
+
+/**
+ * GET /auth/school?code=TVSM — Public: the school's name and logo for the login page.
+ */
+const getSchoolInfo = asyncHandler(async (req, res) => {
+  const code = typeof req.query.code === "string" ? req.query.code : "";
+  try {
+    return sendResponse(res).success({ message: "OK", data: await tenantService.publicInfo(code) });
+  } catch (err) {
+    return sendResponse(res).error({ message: err.message, statusCode: err.statusCode || 404 });
+  }
 });
 
 /**
@@ -115,6 +128,7 @@ const getMe = asyncHandler(async (req, res) => {
 });
 
 module.exports = {
+  getSchoolInfo,
   getLoginOptions,
   login,
   logout,
