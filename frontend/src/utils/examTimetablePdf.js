@@ -1,4 +1,5 @@
 import { jsPDF } from "jspdf";
+import { stampPowered } from "./pdfFooter";
 import { downloadPdf, printPdf } from "./pdfGenerator"; // also registers autotable
 import { loadLogo } from "./examAdmitCardPdf";
 
@@ -105,6 +106,7 @@ export const buildTimetablePdf = ({ exam, groups, logo }) => {
       });
     }
   });
+  stampPowered(doc);
   return doc;
 };
 

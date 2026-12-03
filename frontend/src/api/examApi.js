@@ -47,7 +47,12 @@ const examApi = {
   calculateResults: (id) => axiosInstance.post(`/exams/${id}/results/calculate`),
   listResults: (id, classId) =>
     axiosInstance.get(`/exams/${id}/results`, { params: classId ? { classId } : {} }),
-  publishSummary: (id) => axiosInstance.get(`/exams/${id}/results/publish-summary`),
+  calculateClassResults: (id, classId) => axiosInstance.post(`/exams/${id}/results/class/${classId}/calculate`),
+  classPublishSummary: (id, classId) => axiosInstance.get(`/exams/${id}/results/class/${classId}/publish-summary`),
+  publishClassResults: (id, classId) =>
+    axiosInstance.post(`/exams/${id}/results/class/${classId}/publish`, { confirm: true }),
+  withdrawClassResults: (id, classId, reason) =>
+    axiosInstance.post(`/exams/${id}/results/class/${classId}/withdraw`, { reason }),
   publishResults: (id) => axiosInstance.post(`/exams/${id}/results/publish`, { confirm: true }),
   withdrawResults: (id, reason) => axiosInstance.post(`/exams/${id}/results/withdraw`, { reason }),
   myResults: (id) => axiosInstance.get(`/exams/mine/${id}/results`),

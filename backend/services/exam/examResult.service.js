@@ -40,13 +40,13 @@ class ExamResultService {
   }
 
   // Reads everything needed to check and calculate, class by class.
-  async _gather(exam) {
+  async _gather(exam, onlyClassId) {
     const configs = (
       await ExamClassConfig.find({ exam: exam._id })
         .populate("class", "name section displayOrder")
         .lean()
     )
-      .filter((c) => c.class)
+      .filter((c) => c.class && (!onlyClassId || String(c.class._id) === String(onlyClassId)))
       .sort(
         (a, b) =>
           (a.class.displayOrder ?? 0) - (b.class.displayOrder ?? 0) ||
@@ -61,8 +61,8 @@ class ExamResultService {
       Student.find({ class: { $in: classIds }, session: sessionId, status: STUDENT_STATUS.ACTIVE })
         .select("class")
         .lean(),
-      ExamMarksSubmission.find({ exam: exam._id }).lean(),
-      ExamMarks.find({ exam: exam._id }).lean(),
+      ExamMarksSubmission.find({ exam: exam._id, class: { $in: classIds } }).lean(),
+      ExamMarks.find({ exam: exam._id, class: { $in: classIds } }).lean(),
     ]);
     return { configs, rolls, active, subs, marks };
   }
@@ -154,22 +154,11 @@ class ExamResultService {
     };
   }
 
-  async validate(examId) {
-    const exam = await this._exam(examId);
-    await exam.populate("session", "name");
-    const check = this._check(await this._gather(exam));
-    return {
-      exam: { _id: exam._id, name: exam.name, status: exam.status, resultsVersion: exam.resultsVersion },
-      ...check,
-      statusOk: exam.status === EXAM_STATUS.MARKS_SUBMITTED,
-    };
-  }
-
-  _build(g, check, exam, user) {
+  _build(g, check, exam, user, versionOf) {
     const docs = [];
-    const version = (exam.resultsVersion || 0) + 1;
     for (const c of g.configs) {
       const cid = String(c.class._id);
+      const version = versionOf(cid);
       const ok = check.classes.find((x) => String(x.class._id) === cid);
       if (!ok?.ready) continue;
       const activeIds = new Set(g.active.filter((s) => String(s.class) === cid).map((s) => String(s._id)));
@@ -218,56 +207,257 @@ class ExamResultService {
         });
       }
     }
-    return { docs, version };
+    return { docs };
   }
 
-  async calculate(examId, user, req) {
-    const exam = await this._exam(examId);
-    if (exam.status !== EXAM_STATUS.MARKS_SUBMITTED) {
+  // ── per-class state ─────────────────────────────────────────────────────
+  // A class's current results are its non-superseded ExamResult rows. Older
+  // exam-wide results follow the same rule (withdrawing supersedes them), so
+  // existing data reads the same way.
+  async _states(exam) {
+    const rows = await ExamResult.aggregate([
+      { $match: { exam: exam._id, status: { $in: ["prepared", "published"] } } },
+      {
+        $group: {
+          _id: "$class",
+          students: { $sum: 1 },
+          published: { $sum: { $cond: [{ $eq: ["$status", "published"] }, 1, 0] } },
+          version: { $max: "$version" },
+          publishedAt: { $max: "$publishedAt" },
+        },
+      },
+    ]);
+    const map = new Map();
+    for (const r of rows) map.set(String(r._id), classState(r));
+    return map;
+  }
+
+  async _maxVersion(exam, classId) {
+    const last = await ExamResult.findOne({ exam: exam._id, class: classId }).sort({ version: -1 }).select("version").lean();
+    return last?.version || 0;
+  }
+
+  _classIdOf(exam, classId) {
+    if (!mongoose.isValidObjectId(classId)) throwError("Invalid class ID", 400);
+    return String(classId);
+  }
+
+  async _configFor(exam, classId) {
+    const cfg = await ExamClassConfig.findOne({ exam: exam._id, class: classId }).select("_id").lean();
+    if (!cfg) throwError("This class is not part of the examination", 404);
+  }
+
+  _requireOpen(exam) {
+    if (!RESULT_STATUSES.includes(exam.status)) {
       throwError(
-        `Results can be calculated only when the examination is Marks Submitted (currently ${EXAM_STATUS_LABELS[exam.status]})`,
+        `Results cannot be handled while the examination is ${EXAM_STATUS_LABELS[exam.status]}. Marks entry must have started.`,
         409,
       );
     }
-    await exam.populate("session", "name");
-    const g = await this._gather(exam);
-    const check = this._check(g);
-    if (!check.ready) {
-      throwError("Marks are incomplete or not approved. Fix the listed issues and try again.", 409);
-    }
-    const { docs, version } = this._build(g, check, exam, user);
-    if (docs.length === 0) throwError("There are no students to calculate results for", 409);
+  }
 
-    // Insert first: a version that is not yet referenced by the exam is invisible.
+  // Keeps the examination's overall status in step with its classes:
+  // every class published → Published; every class calculated → Prepared;
+  // every class submitted → Marks Submitted; otherwise Marks Entry In Progress.
+  async _syncExam(examId, user, reason) {
+    const exam = await Exam.findById(examId);
+    if (!exam || !RESULT_STATUSES.includes(exam.status)) return exam?.status;
+    const [configs, subs] = await Promise.all([
+      ExamClassConfig.find({ exam: exam._id }).select("class").lean(),
+      ExamMarksSubmission.find({ exam: exam._id }).select("class status").lean(),
+    ]);
+    const states = await this._states(exam);
+    const next = rollupStatus(
+      configs.map((c) => ({
+        state: states.get(String(c.class))?.state || "none",
+        submitted: ["submitted", "locked"].includes(subs.find((x) => String(x.class) === String(c.class))?.status),
+      })),
+    );
+    if (next === exam.status) return exam.status;
+    const now = new Date();
+    const set = { status: next };
+    if (next === EXAM_STATUS.RESULTS_PUBLISHED) {
+      set.resultsPublishedAt = now;
+      set.resultsPublishedBy = user._id;
+    } else {
+      set.resultsPublishedAt = null;
+      set.resultsPublishedBy = null;
+    }
+    const maxV = [...states.values()].reduce((a, c) => Math.max(a, c.version), exam.resultsVersion || 0);
+    set.resultsVersion = maxV;
+    await Exam.findOneAndUpdate(
+      { _id: exam._id, status: exam.status },
+      { $set: set, $push: { statusHistory: { from: exam.status, to: next, by: user._id, byName: user.name, reason, at: now } } },
+    );
+    return next;
+  }
+
+  async validate(examId) {
+    const exam = await this._exam(examId);
+    await exam.populate("session", "name");
+    const check = this._check(await this._gather(exam));
+    const states = await this._states(exam);
+    const classes = check.classes.map((c) => {
+      const st = states.get(String(c.class._id));
+      return {
+        ...c,
+        locked: c.submissionStatus === "locked",
+        state: st?.state || "none", // none | prepared | published
+        version: st?.version || 0,
+        publishedAt: st?.publishedAt || null,
+      };
+    });
+    return {
+      exam: { _id: exam._id, name: exam.name, status: exam.status, resultsVersion: exam.resultsVersion },
+      classes,
+      ready: check.ready,
+      noClasses: check.noClasses,
+      statusOk: RESULT_STATUSES.includes(exam.status),
+    };
+  }
+
+  // ── calculate one class (marks must be approved and locked) ─────────────
+  async calculateClass(examId, classId, user, req) {
+    const exam = await this._exam(examId);
+    this._classIdOf(exam, classId);
+    this._requireOpen(exam);
+    await this._configFor(exam, classId);
+    const states = await this._states(exam);
+    if (states.has(String(classId))) {
+      throwError("Results for this class already exist. Withdraw them first to calculate again.", 409);
+    }
+    await exam.populate("session", "name");
+    const g = await this._gather(exam, classId);
+    const check = this._check(g);
+    const c = check.classes[0];
+    if (!c || !c.ready) {
+      throwError("Marks are incomplete or not locked for this class. Fix the listed issues and try again.", 409);
+    }
+    const version = (await this._maxVersion(exam, classId)) + 1;
+    const { docs } = this._build(g, check, exam, user, () => version);
+    if (docs.length === 0) throwError("There are no students to calculate results for", 409);
     try {
       await ExamResult.insertMany(docs, { ordered: true });
     } catch (err) {
-      await ExamResult.deleteMany({ exam: exam._id, version });
+      await ExamResult.deleteMany({ exam: exam._id, class: classId, version });
       if (err.code === 11000) throwError("Results were calculated by someone else at the same time. Reload.", 409);
       throw err;
     }
-    const moved = await Exam.findOneAndUpdate(
-      { _id: exam._id, status: EXAM_STATUS.MARKS_SUBMITTED, resultsVersion: exam.resultsVersion || 0 },
-      {
-        $set: { status: EXAM_STATUS.RESULTS_PREPARED, resultsVersion: version },
-        $push: {
-          statusHistory: {
-            from: EXAM_STATUS.MARKS_SUBMITTED, to: EXAM_STATUS.RESULTS_PREPARED,
-            by: user._id, byName: user.name, reason: `Results calculated (version ${version})`, at: new Date(),
-          },
-        },
-      },
-      { new: true },
-    );
-    if (!moved) {
-      await ExamResult.deleteMany({ exam: exam._id, version });
-      throwError("The examination changed while results were being calculated. Reload and try again.", 409);
-    }
     await logExamAudit({
-      exam: exam._id, action: "RESULTS_CALCULATED", user, req,
-      after: { version, students: docs.length, classes: check.classes.length },
+      exam: exam._id, classId, action: "RESULTS_CALCULATED", user, req,
+      after: { version, students: docs.length },
     });
-    return { version, students: docs.length };
+    const examStatus = await this._syncExam(exam._id, user, `Results calculated for ${c.class.name} ${c.class.section || ""}`.trim());
+    return { version, students: docs.length, examStatus };
+  }
+
+  async publishSummary(examId, classId) {
+    const exam = await this._exam(examId);
+    this._classIdOf(exam, classId);
+    await exam.populate("session", "name");
+    const states = await this._states(exam);
+    if (states.get(String(classId))?.state !== "prepared") {
+      throwError("This class has no prepared results to publish", 409);
+    }
+    const check = this._check(await this._gather(exam, classId));
+    const docs = await ExamResult.find({ exam: exam._id, class: classId, status: "prepared" }).lean();
+    const c = check.classes[0];
+    return {
+      exam: { _id: exam._id, name: exam.name, version: states.get(String(classId)).version },
+      class: c.class,
+      ready: !!c?.ready,
+      checks: c ? [c] : [],
+      students: docs.length,
+      absentRecords: c?.absentRecords || 0,
+      overallIncomplete: docs.filter((d) => !d.overallComplete).length,
+    };
+  }
+
+  async publishClass(examId, classId, user, req) {
+    const exam = await this._exam(examId);
+    this._classIdOf(exam, classId);
+    this._requireOpen(exam);
+    await exam.populate("session", "name");
+    const states = await this._states(exam);
+    if (states.get(String(classId))?.state !== "prepared") {
+      throwError("This class has no prepared results to publish", 409);
+    }
+    const check = this._check(await this._gather(exam, classId));
+    if (!check.classes[0]?.ready) throwError("Marks are no longer complete and locked. Review the checks.", 409);
+    const now = new Date();
+    const res = await ExamResult.updateMany(
+      { exam: exam._id, class: classId, status: "prepared" },
+      { $set: { status: "published", publishedAt: now } },
+    );
+    await logExamAudit({
+      exam: exam._id, classId, action: "RESULTS_PUBLISHED", user, req,
+      after: { students: res.modifiedCount ?? res.nModified ?? 0 },
+    });
+    const examStatus = await this._syncExam(exam._id, user, "Class results published");
+    return { students: res.modifiedCount ?? res.nModified ?? 0, examStatus };
+  }
+
+  // Controlled correction path for one class: its results are kept as a
+  // superseded version; marks can then be unlocked, corrected, locked and the
+  // class recalculated. Other classes are not touched.
+  async withdrawClass(examId, classId, { reason }, user, req) {
+    const exam = await this._exam(examId);
+    this._classIdOf(exam, classId);
+    const states = await this._states(exam);
+    const st = states.get(String(classId));
+    if (!st) throwError("This class has no prepared or published results to withdraw", 409);
+    await ExamResult.updateMany(
+      { exam: exam._id, class: classId, status: { $in: ["prepared", "published"] } },
+      { $set: { status: "superseded" } },
+    );
+    await logExamAudit({
+      exam: exam._id, classId, action: "RESULTS_WITHDRAWN", user, req, reason: reason.trim(),
+      before: { classState: st.state, version: st.version },
+      after: { classState: "none" },
+    });
+    const examStatus = await this._syncExam(exam._id, user, `Results withdrawn: ${reason.trim()}`);
+    return { examStatus };
+  }
+
+  // Exam-wide shortcuts (kept for older callers): act on every class that can.
+  async calculate(examId, user, req) {
+    const v = await this.validate(examId);
+    let done = 0;
+    let students = 0;
+    for (const c of v.classes) {
+      if (c.state !== "none" || !c.ready) continue;
+      const r = await this.calculateClass(examId, c.class._id, user, req);
+      done += 1;
+      students += r.students;
+    }
+    if (done === 0) throwError("No class is ready for calculation (marks must be locked with no issues).", 409);
+    return { classes: done, students };
+  }
+
+  async publish(examId, user, req) {
+    const v = await this.validate(examId);
+    let done = 0;
+    let students = 0;
+    for (const c of v.classes) {
+      if (c.state !== "prepared" || !c.ready) continue;
+      const r = await this.publishClass(examId, c.class._id, user, req);
+      done += 1;
+      students += r.students;
+    }
+    if (done === 0) throwError("There are no prepared class results to publish", 409);
+    return { classes: done, students };
+  }
+
+  async withdraw(examId, body, user, req) {
+    const v = await this.validate(examId);
+    let done = 0;
+    for (const c of v.classes) {
+      if (c.state === "none") continue;
+      await this.withdrawClass(examId, c.class._id, body, user, req);
+      done += 1;
+    }
+    if (done === 0) throwError("There are no prepared or published results to withdraw", 409);
+    return { classes: done };
   }
 
   _classSummary(docs) {
@@ -284,18 +474,12 @@ class ExamResultService {
     return { students: docs.length, overallIncomplete: incomplete, subjects: [...subj.values()] };
   }
 
-  _currentFilter(exam) {
-    return { exam: exam._id, version: exam.resultsVersion };
-  }
-
   async list(examId, classId) {
     const exam = await this._exam(examId);
-    if (![EXAM_STATUS.RESULTS_PREPARED, EXAM_STATUS.RESULTS_PUBLISHED].includes(exam.status)) {
-      throwError("Results have not been calculated yet", 409);
-    }
-    const docs = await ExamResult.find(this._currentFilter(exam))
+    const docs = await ExamResult.find({ exam: exam._id, status: { $in: ["prepared", "published"] } })
       .populate("class", "name section displayOrder")
       .lean();
+    if (docs.length === 0) throwError("Results have not been calculated yet", 409);
     const byClass = new Map();
     for (const d of docs) {
       const k = String(d.class?._id);
@@ -303,121 +487,65 @@ class ExamResultService {
       byClass.get(k).docs.push(d);
     }
     const classes = [...byClass.values()]
+      .filter((c) => c.class)
       .sort((a, b) => (a.class.displayOrder ?? 0) - (b.class.displayOrder ?? 0))
       .map((c) => ({
         class: { _id: c.class._id, name: c.class.name, section: c.class.section },
+        state: c.docs.every((d) => d.status === "published") ? "published" : "prepared",
         summary: this._classSummary(c.docs),
         students: classId && String(c.class._id) === String(classId)
           ? c.docs.sort((a, b) => a.rollNumber - b.rollNumber)
           : undefined,
       }));
     return {
-      exam: {
-        _id: exam._id, name: exam.name, status: exam.status, version: exam.resultsVersion,
-        publishedAt: exam.resultsPublishedAt,
-      },
+      exam: { _id: exam._id, name: exam.name, status: exam.status, version: exam.resultsVersion, publishedAt: exam.resultsPublishedAt },
       classes,
     };
   }
 
-  async publishSummary(examId) {
-    const exam = await this._exam(examId);
-    if (exam.status !== EXAM_STATUS.RESULTS_PREPARED) {
-      throwError(`Only prepared results can be published (currently ${EXAM_STATUS_LABELS[exam.status]})`, 409);
-    }
-    await exam.populate("session", "name");
-    const check = this._check(await this._gather(exam));
-    const docs = await ExamResult.find(this._currentFilter(exam)).lean();
-    return {
-      exam: { _id: exam._id, name: exam.name, version: exam.resultsVersion },
-      ready: check.ready,
-      checks: check.classes,
-      students: docs.length,
-      absentRecords: check.classes.reduce((a, c) => a + c.absentRecords, 0),
-      overallIncomplete: docs.filter((d) => !d.overallComplete).length,
-    };
-  }
-
-  async publish(examId, user, req) {
-    const exam = await this._exam(examId);
-    if (exam.status !== EXAM_STATUS.RESULTS_PREPARED) {
-      throwError(`Only prepared results can be published (currently ${EXAM_STATUS_LABELS[exam.status]})`, 409);
-    }
-    await exam.populate("session", "name");
-    const check = this._check(await this._gather(exam));
-    if (!check.ready) throwError("Marks are no longer complete and approved. Review the checks.", 409);
-    const count = await ExamResult.countDocuments(this._currentFilter(exam));
-    if (count === 0) throwError("There are no calculated results to publish", 409);
-
-    const now = new Date();
-    const moved = await Exam.findOneAndUpdate(
-      { _id: exam._id, status: EXAM_STATUS.RESULTS_PREPARED, resultsVersion: exam.resultsVersion },
-      {
-        $set: { status: EXAM_STATUS.RESULTS_PUBLISHED, resultsPublishedAt: now, resultsPublishedBy: user._id },
-        $push: {
-          statusHistory: {
-            from: EXAM_STATUS.RESULTS_PREPARED, to: EXAM_STATUS.RESULTS_PUBLISHED,
-            by: user._id, byName: user.name, reason: `Results published (version ${exam.resultsVersion})`, at: now,
-          },
-        },
-      },
-      { new: true },
-    );
-    if (!moved) throwError("The examination changed. Reload and try again.", 409);
-    await ExamResult.updateMany(this._currentFilter(exam), { $set: { status: "published", publishedAt: now } });
-    await logExamAudit({
-      exam: exam._id, action: "RESULTS_PUBLISHED", user, req,
-      after: { version: exam.resultsVersion, students: count },
-    });
-    return { version: exam.resultsVersion, students: count };
-  }
-
-  // Controlled correction path: withdraw prepared/published results (reason
-  // mandatory). Results are kept as a superseded version; marks can then be
-  // unlocked, corrected, locked and results recalculated as a new version.
-  async withdraw(examId, { reason }, user, req) {
-    const exam = await this._exam(examId);
-    const from = exam.status;
-    if (![EXAM_STATUS.RESULTS_PREPARED, EXAM_STATUS.RESULTS_PUBLISHED].includes(from)) {
-      throwError("There are no prepared or published results to withdraw", 409);
-    }
-    const moved = await Exam.findOneAndUpdate(
-      { _id: exam._id, status: from, resultsVersion: exam.resultsVersion },
-      {
-        $set: { status: EXAM_STATUS.MARKS_SUBMITTED, resultsPublishedAt: null, resultsPublishedBy: null },
-        $push: {
-          statusHistory: {
-            from, to: EXAM_STATUS.MARKS_SUBMITTED, by: user._id, byName: user.name,
-            reason: `Results withdrawn: ${reason.trim()}`, at: new Date(),
-          },
-        },
-      },
-      { new: true },
-    );
-    if (!moved) throwError("The examination changed. Reload and try again.", 409);
-    await ExamResult.updateMany(this._currentFilter(exam), { $set: { status: "superseded" } });
-    await logExamAudit({
-      exam: exam._id, action: "RESULTS_WITHDRAWN", user, req, reason: reason.trim(),
-      before: { examStatus: from, version: exam.resultsVersion },
-      after: { examStatus: EXAM_STATUS.MARKS_SUBMITTED },
-    });
-    return { status: EXAM_STATUS.MARKS_SUBMITTED };
-  }
-
-  // Class teacher: own class only, and only once published.
+  // Class teacher: own class only, and only once that class is published.
   async mine(user, examId) {
     const classId = await getTeacherClassId(user);
     const exam = await this._exam(examId);
-    if (exam.status !== EXAM_STATUS.RESULTS_PUBLISHED) throwError("Results have not been published", 409);
-    const docs = await ExamResult.find({ ...this._currentFilter(exam), class: classId, status: "published" })
+    const docs = await ExamResult.find({ exam: exam._id, class: classId, status: "published" })
       .sort({ rollNumber: 1 })
       .lean();
+    if (docs.length === 0) throwError("Results have not been published", 409);
     return {
-      exam: { _id: exam._id, name: exam.name, publishedAt: exam.resultsPublishedAt },
+      exam: { _id: exam._id, name: exam.name, publishedAt: docs[0].publishedAt },
       summary: this._classSummary(docs),
       students: docs,
     };
   }
 }
 
+// Pure helpers (unit tested without a database).
+const RESULT_STATUSES = [
+  EXAM_STATUS.MARKS_ENTRY_IN_PROGRESS,
+  EXAM_STATUS.MARKS_SUBMITTED,
+  EXAM_STATUS.RESULTS_PREPARED,
+  EXAM_STATUS.RESULTS_PUBLISHED,
+];
+
+/** {students, published, version, publishedAt} of one class -> state. */
+function classState(r) {
+  return {
+    state: r.published >= r.students ? "published" : "prepared",
+    students: r.students,
+    version: r.version || 0,
+    publishedAt: r.publishedAt || null,
+  };
+}
+
+/** Overall exam status from its classes: [{state:'none'|'prepared'|'published', submitted}] */
+function rollupStatus(classes) {
+  if (classes.length === 0) return EXAM_STATUS.MARKS_ENTRY_IN_PROGRESS;
+  if (classes.every((c) => c.state === "published")) return EXAM_STATUS.RESULTS_PUBLISHED;
+  if (classes.every((c) => c.state !== "none")) return EXAM_STATUS.RESULTS_PREPARED;
+  if (classes.every((c) => c.state !== "none" || c.submitted)) return EXAM_STATUS.MARKS_SUBMITTED;
+  return EXAM_STATUS.MARKS_ENTRY_IN_PROGRESS;
+}
+
 module.exports = new ExamResultService();
+module.exports.rollupStatus = rollupStatus;
+module.exports.classState = classState;

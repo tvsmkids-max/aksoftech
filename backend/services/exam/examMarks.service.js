@@ -6,6 +6,7 @@ const ExamClassConfig = require("../../models/exam/ExamClassConfig.model");
 const ExamRollNumber = require("../../models/exam/ExamRollNumber.model");
 const ExamMarks = require("../../models/exam/ExamMarks.model");
 const ExamMarksSubmission = require("../../models/exam/ExamMarksSubmission.model");
+const ExamResult = require("../../models/exam/ExamResult.model");
 const ExamTimetableEntry = require("../../models/exam/ExamTimetableEntry.model");
 const Attendance = require("../../models/Attendance.model");
 const { ATTENDANCE_STATUS } = require("../../constants/attendanceStatus");
@@ -40,6 +41,15 @@ const ADMIN_REVIEW_STATUSES = Object.freeze([
   EXAM_STATUS.MARKS_ENTRY_IN_PROGRESS,
   EXAM_STATUS.MARKS_SUBMITTED,
 ]);
+
+// A class whose results are calculated or published cannot have its marks
+// changed until those results are withdrawn (audited, reason required).
+const assertNoLiveResults = async (exam, classId) => {
+  const live = await ExamResult.exists({ exam: exam._id, class: classId, status: { $in: ["prepared", "published"] } });
+  if (live) {
+    throwError("Results for this class are calculated or published. Withdraw this class's results first.", 409);
+  }
+};
 
 class ExamMarksService {
   // ── context & helpers ───────────────────────────────────────────────────
@@ -657,6 +667,7 @@ class ExamMarksService {
         409,
       );
     }
+    await assertNoLiveResults(exam, classId);
     const submission = await ExamMarksSubmission.findOne({ exam: exam._id, class: classId });
     if (submission && submission.status === "locked") {
       throwError("These marks are locked. Unlock them first, with a reason.", 409);
@@ -1020,6 +1031,7 @@ class ExamMarksService {
         409,
       );
     }
+    await assertNoLiveResults(exam, classId);
     const unlocked = await ExamMarksSubmission.findOneAndUpdate(
       { exam: exam._id, class: classId, status: "locked" },
       {

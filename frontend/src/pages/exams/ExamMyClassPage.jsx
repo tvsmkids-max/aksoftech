@@ -110,7 +110,7 @@ const ExamMyClassPage = () => {
           <Typography variant="body2" color="text.secondary">
             {fmt(e.startDate)} → {fmt(e.endDate)}
           </Typography>
-          {(e.status === "results_published" || MARKS_STATUSES.includes(e.status)) && (
+          {(e.status === "results_published" || e.classResultsPublished || MARKS_STATUSES.includes(e.status)) && (
             <Stack direction="row" spacing={1} sx={{ mt: 1.5, mb: 1.5 }}>
               {MARKS_STATUSES.includes(e.status) && (
                 <Button
@@ -124,7 +124,7 @@ const ExamMyClassPage = () => {
                     : "View marks"}
                 </Button>
               )}
-              {e.status === "results_published" && (
+              {(e.status === "results_published" || e.classResultsPublished) && (
                 <Button
                   fullWidth
                   size="small"
