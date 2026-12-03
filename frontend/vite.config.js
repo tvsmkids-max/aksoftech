@@ -15,7 +15,7 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       injectRegister: "auto",
-      includeAssets: ["favicon.svg", "logo.png", "loader.svg", "apple-touch-icon.png", "favicon-64.png"],
+      includeAssets: ["favicon.svg", "logo.png", "loader.svg", "apple-touch-icon.png", "favicon-64.png", "SOFTECH-logo-minimal.png", "login-tech-background.png"],
       manifest: {
         name: "Absoftech Attendance Management System",
         short_name: "Absoftech Attendance",

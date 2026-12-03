@@ -23,17 +23,18 @@ import AdminPanelSettingsIcon from "@mui/icons-material/AdminPanelSettings";
 import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import ClassIcon from "@mui/icons-material/Class";
+import LinkedInIcon from "@mui/icons-material/LinkedIn";
+import GitHubIcon from "@mui/icons-material/GitHub";
+import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
+import CallOutlinedIcon from "@mui/icons-material/CallOutlined";
 import { useSnackbar } from "notistack";
 import useAuth from "../../hooks/useAuth";
 import authApi from "../../api/authApi";
 import { canOpenPath } from "../../utils/routeAccess";
 import usePlatformBrand from "../../hooks/usePlatformBrand";
-import PoweredBy from "../../components/common/PoweredBy";
 
 // The login page belongs to the software (Absoftech), not to any school.
 // School details are shown only after sign-in.
-const PRODUCT_COMPANY = "Absoftech";
-// One school for now: its code is prefilled so teachers have nothing to type.
 const DEFAULT_SCHOOL_CODE = (import.meta.env.VITE_DEFAULT_SCHOOL_CODE || "TVSM").toUpperCase();
 const CODE_KEY = "sams_school_code";
 const readCode = () => {
@@ -43,9 +44,40 @@ const readCode = () => {
     return DEFAULT_SCHOOL_CODE;
   }
 };
-const PRODUCT_NAME = "Attendance Management System";
 const CODE_RE = /^[A-Z0-9]{2,12}$/;
 const APP_VERSION = import.meta.env.VITE_APP_VERSION || "1.0.0";
+
+const ContactLinks = ({ color }) => {
+  const isOnDarkBackground = color === "#fff";
+  const iconSx = {
+    color,
+    transition: "transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease",
+    "&:hover": {
+      transform: "translateY(-2px) scale(1.05)",
+      bgcolor: isOnDarkBackground ? "rgba(255,255,255,0.12)" : "rgba(29,78,216,0.07)",
+      boxShadow: isOnDarkBackground
+        ? "0 0 8px rgba(255,255,255,0.18)"
+        : "0 0 8px rgba(29,78,216,0.18)",
+    },
+  };
+
+  return (
+    <Stack direction="row" spacing={0.25} sx={{ alignItems: "center" }} aria-label="Contact Absoftech">
+      <IconButton component="a" href="https://www.linkedin.com/in/abhishekwani18/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" size="small" sx={iconSx}>
+        <LinkedInIcon fontSize="small" />
+      </IconButton>
+      <IconButton component="a" href="https://github.com/" target="_blank" rel="noopener noreferrer" aria-label="GitHub" size="small" sx={iconSx}>
+        <GitHubIcon fontSize="small" />
+      </IconButton>
+      <IconButton component="a" href="mailto:01abhishekwani@gmail.com" aria-label="Email 01abhishekwani@gmail.com" size="small" sx={iconSx}>
+        <EmailOutlinedIcon fontSize="small" />
+      </IconButton>
+      <IconButton component="a" href="tel:+918827587252" aria-label="Call +91 8827587252" size="small" sx={iconSx}>
+        <CallOutlinedIcon fontSize="small" />
+      </IconButton>
+    </Stack>
+  );
+};
 
 const LoginPage = () => {
   const { brand } = usePlatformBrand();
@@ -178,7 +210,7 @@ const LoginPage = () => {
 
   const accent = brand.primaryColor || "#1D4ED8";
   const deep = "#173B82";
-  const logoSrc = brand.logo || "/absoftech-logo.png";
+  const logoSrc = "/SOFTECH-logo-minimal.png";
   const selectedUserObj = loginOptions.find((o) => o._id === selectedUserId);
   const isAdminLogin = selectedUserObj?.role === "admin";
   const isClassLogin = selectedUserObj?.role === "class";
@@ -288,79 +320,122 @@ const LoginPage = () => {
     !!selectedUserId && !submitting && (isAdminLogin ? !!password : isClassLogin ? classPin.length === 5 : false);
 
   return (
-    <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: { xs: "column", md: "row" }, bgcolor: "background.default" }}>
+    <Box sx={{ height: "100vh", height: "100dvh", minHeight: 0, display: "flex", flexDirection: { xs: "column", md: "row" }, overflow: "hidden", bgcolor: "background.default" }}>
       {/* ───── Brand panel ───── */}
       <Box
         sx={{
-          flex: { md: "0 0 49%" },
+          flex: { xs: "0 0 26%", md: "0 0 49%" },
           color: "#fff",
-          px: { xs: 3, md: 8 },
-          py: { xs: 3, md: 6 },
+          px: { xs: 2, md: 8 },
+          py: { xs: 1.5, md: 6 },
           display: "flex",
           flexDirection: "column",
-          justifyContent: "space-between",
-          background: `linear-gradient(160deg, ${deep} 0%, ${accent} 100%)`,
+          justifyContent: { xs: "flex-start", md: "space-between" },
+          "@media (max-height: 700px)": {
+            flex: { xs: "0 0 25%", md: "0 0 49%" },
+            py: { xs: 1, md: 6 },
+          },
+          position: "relative",
+          overflow: "hidden",
+          background: `linear-gradient(160deg, rgba(7, 24, 58, 0.86) 0%, rgba(13, 54, 112, 0.78) 100%), url("/login-tech-background.png") center / cover no-repeat`,
         }}
       >
-        <Stack direction="row" spacing={1.75} sx={{ alignItems: "center" }}>
-          <Box sx={{ width: 58, height: 58, borderRadius: 2, bgcolor: "#fff", display: "grid", placeItems: "center", overflow: "hidden", flexShrink: 0 }}>
-            <Box component="img" src={logoSrc} alt="Absoftech" sx={{ width: "100%", height: "100%", objectFit: "contain", p: 0.5 }} />
-          </Box>
+        <Stack direction="row" spacing={{ xs: 1.25, md: 1.75 }} sx={{ alignItems: "center", minHeight: { xs: 54, md: 68 } }}>
+          <Box
+            component="img"
+            src={logoSrc}
+            alt="Absoftech monogram"
+            sx={{
+              width: { xs: 54, md: 68 },
+              height: { xs: 54, md: 68 },
+              objectFit: "contain",
+              bgcolor: "#fff",
+              borderRadius: 2,
+              p: 0.5,
+              transition: "transform 200ms ease, box-shadow 200ms ease",
+              "&:hover": {
+                transform: "translateY(-1px) scale(1.03)",
+                boxShadow: "0 0 12px rgba(59,130,246,0.28)",
+              },
+            }}
+          />
           <Box>
-            <Typography sx={{ fontWeight: 800, letterSpacing: "0.18em", fontSize: "1.1rem", lineHeight: 1.2 }}>
-              {(brand.companyName || PRODUCT_COMPANY).toUpperCase()}
+            <Typography sx={{ color: "#fff", fontWeight: 800, letterSpacing: { xs: "0.14em", md: "0.18em" }, fontSize: { xs: "0.95rem", md: "1.1rem" }, lineHeight: 1.2 }}>
+              ABSOFTECH
             </Typography>
-            <Typography sx={{ letterSpacing: "0.16em", fontSize: "0.62rem", opacity: 0.85 }}>
-              {(brand.productName || PRODUCT_NAME).toUpperCase()}
+            <Typography sx={{ color: "rgba(255,255,255,0.82)", letterSpacing: { xs: "0.12em", md: "0.16em" }, fontSize: { xs: "0.58rem", md: "0.62rem" } }}>
+              SOFTWARE SOLUTIONS
             </Typography>
           </Box>
         </Stack>
 
-        <Box sx={{ display: { xs: "none", md: "block" }, my: 6 }}>
-          <Typography sx={{ letterSpacing: "0.2em", fontSize: "0.7rem", fontWeight: 600, opacity: 0.85, mb: 2 }}>
-            SCHOOL ATTENDANCE PORTAL
+        <Box sx={{ my: { xs: 1.75, md: 6 }, position: "relative", zIndex: 1, "@media (max-height: 700px)": { my: { xs: 0.75, md: 6 } } }}>
+          <Typography sx={{ display: { xs: "none", md: "block" }, letterSpacing: "0.2em", fontSize: "0.7rem", fontWeight: 700, color: "#67e8f9", mb: 2 }}>
+            ATTENDANCE MANAGEMENT SYSTEM
           </Typography>
-          <Typography sx={{ fontSize: { md: "2.8rem", lg: "3.3rem" }, fontWeight: 800, lineHeight: 1.08, letterSpacing: "-0.02em" }}>
+          <Typography sx={{ display: { xs: "none", md: "block" }, color: "#fff", fontSize: { md: "2.8rem", lg: "3.3rem" }, fontWeight: 800, lineHeight: 1.08, letterSpacing: "-0.02em" }}>
             School attendance,<br />made simple.
           </Typography>
-          <Typography sx={{ mt: 2.5, maxWidth: 520, opacity: 0.9, lineHeight: 1.6 }}>
+          <Typography sx={{ display: { xs: "block", md: "none" }, color: "#fff", mt: 0.5, fontSize: "0.72rem", fontWeight: 600, letterSpacing: "0.04em", opacity: 0.92 }}>
+            Attendance Management System
+          </Typography>
+          <Typography sx={{ display: { xs: "none", md: "block" }, color: "rgba(255,255,255,0.92)", mt: 2.5, maxWidth: 520, lineHeight: 1.6, fontSize: "1rem" }}>
             A secure, easy-to-use portal for administrators and classes. Less admin. More time for what matters.
           </Typography>
-
         </Box>
 
-        <Typography sx={{ display: { xs: "none", md: "block" }, fontSize: "0.72rem", opacity: 0.85 }}>
-          <PoweredBy brand={brand} version={APP_VERSION} linkColor="#fff" />
-        </Typography>
+        <Box sx={{ display: { xs: "none", md: "flex" }, alignItems: "center", justifyContent: "space-between", gap: 1, position: "relative", zIndex: 1 }}>
+          <Typography sx={{ fontSize: "0.72rem", opacity: 0.85 }}>
+            Powered by ABSOFTECH · SOFTWARE SOLUTIONS | Version {APP_VERSION}
+          </Typography>
+          <ContactLinks color="#fff" />
+        </Box>
       </Box>
 
       {/* ───── Sign-in panel ───── */}
-      <Box sx={{ flex: 1, display: "flex", flexDirection: "column", px: { xs: 2.5, md: 8 }, py: { xs: 3, md: 4 } }}>
-        <Stack direction="row" sx={{ justifyContent: "flex-end", alignItems: "center", gap: 0.75, color: "text.secondary", fontSize: "0.75rem" }}>
+      <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", px: { xs: 2, md: 8 }, py: { xs: 0.5, md: 4 }, mt: { xs: -2.5, md: 0 }, position: "relative", zIndex: 1, bgcolor: { xs: "background.default", md: "transparent" }, borderTopLeftRadius: { xs: 3, md: 0 }, borderTopRightRadius: { xs: 3, md: 0 } }}>
+        <Stack direction="row" sx={{ display: { xs: "none", md: "flex" }, justifyContent: "flex-end", alignItems: "center", gap: 0.75, color: "text.secondary", fontSize: "0.75rem" }}>
           <VerifiedUserOutlinedIcon sx={{ fontSize: 16, color: accent }} /> Secure school portal
         </Stack>
 
-        <Box sx={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "center", width: "100%", maxWidth: 440, mx: "auto", py: 3 }}>
-          {isLoading ? (
-            <Box sx={{ textAlign: "center" }}><CircularProgress size={28} /></Box>
-          ) : (
-            <>
-              <Typography sx={{ color: accent, letterSpacing: "0.16em", fontSize: "0.7rem", fontWeight: 700 }}>WELCOME BACK</Typography>
-              <Typography component="h1" sx={{ fontWeight: 800, fontSize: { xs: "1.6rem", md: "2rem" }, letterSpacing: "-0.02em", mt: 0.5 }}>
-                Sign in to your account
-              </Typography>
-              <Typography sx={{ color: "text.secondary", mt: 1, mb: 3, fontSize: "0.9rem" }}>
-                Choose your account to get started.
-              </Typography>
+        <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "center", width: "100%", maxWidth: 440, mx: "auto", py: { xs: 0, md: 3 } }}>
+          <Box
+            sx={{
+              width: "100%",
+              px: { xs: 2, md: 0 },
+              py: { xs: 2.25, md: 0 },
+              border: { xs: "1px solid", md: "none" },
+              borderColor: "divider",
+              borderRadius: { xs: 3, md: 0 },
+              bgcolor: { xs: "background.paper", md: "transparent" },
+              boxShadow: { xs: "0 12px 32px rgba(15, 23, 42, 0.08)", md: "none" },
+              "@media (max-height: 700px)": {
+                py: { xs: 1.25, md: 0 },
+              },
+            }}
+          >
+            {isLoading ? (
+              <Box sx={{ textAlign: "center" }}><CircularProgress size={28} /></Box>
+            ) : (
+              <>
+              <Box sx={{ display: { xs: "none", md: "block" } }}>
+                <Typography sx={{ color: accent, letterSpacing: "0.16em", fontSize: "0.7rem", fontWeight: 700 }}>WELCOME BACK</Typography>
+                <Typography component="h1" sx={{ fontWeight: 800, fontSize: "2rem", letterSpacing: "-0.02em", mt: 0.5, lineHeight: 1.15 }}>
+                  Sign in to your account
+                </Typography>
+                <Typography sx={{ color: "text.secondary", mt: 1, mb: 3, fontSize: "0.9rem" }}>
+                  Choose your account to get started.
+                </Typography>
+              </Box>
 
               {error && (
-                <Alert severity="error" sx={{ mb: 2 }} onClose={clearError}>
+                <Alert severity="error" sx={{ mb: { xs: 1, md: 2 }, py: { xs: 0, md: 0.5 } }} onClose={clearError}>
                   {error}
                 </Alert>
               )}
 
               <Box component="form" onSubmit={handleSubmit} noValidate>
-                <Typography sx={labelSx}>School code</Typography>
+                <Typography sx={{ ...labelSx, mb: { xs: 0.35, md: 0.75 }, fontSize: { xs: "0.72rem", md: "0.8rem" } }}>School code</Typography>
                 <TextField
                   fullWidth
                   value={codeInput}
@@ -371,21 +446,21 @@ const LoginPage = () => {
                   inputProps={{ "aria-label": "School code", style: { fontWeight: 700, letterSpacing: "0.08em" } }}
                   FormHelperTextProps={{ sx: { color: codeError ? "error.main" : "success.main" } }}
                   InputProps={{ endAdornment: loadingOptions ? <InputAdornment position="end"><CircularProgress size={18} /></InputAdornment> : codeOk ? <InputAdornment position="end"><CheckCircleOutlineIcon color="success" /></InputAdornment> : null }}
-                  sx={{ mb: 1, ...fieldSx }}
+                  sx={{ mb: { xs: 0.5, md: 1 }, ...fieldSx, "& .MuiInputBase-input": { py: { xs: 1, md: 1.5 }, fontSize: { xs: "0.84rem", md: "0.92rem" } } }}
                 />
 
                 {loginOptions.length > 0 && (
                   <>
-                    <Typography sx={labelSx}>Select account</Typography>
-                    <FormControl fullWidth sx={{ mb: 2.25 }}>
+                    <Typography sx={{ ...labelSx, mb: { xs: 0.35, md: 0.75 }, fontSize: { xs: "0.72rem", md: "0.8rem" } }}>Select account</Typography>
+                    <FormControl fullWidth sx={{ mb: { xs: 1, md: 2.25 } }}>
                       <Select
                         value={selectedUserId}
                         onChange={handleAccountChange}
                         displayEmpty
-                        sx={{ borderRadius: 2, bgcolor: "background.paper", "& .MuiSelect-select": { py: 1.4, fontWeight: 600 } }}
+                        sx={{ borderRadius: 2, bgcolor: "background.paper", "& .MuiSelect-select": { py: { xs: 1, md: 1.4 }, fontWeight: 600 } }}
                       >
                         {loginOptions.map((opt) => (
-                          <MenuItem key={opt._id} value={opt._id} sx={{ py: 1.1 }}>
+                          <MenuItem key={opt._id} value={opt._id} sx={{ py: 0.75, minHeight: 40 }}>
                             <Stack direction="row" spacing={1.25} sx={{ alignItems: "center", width: "100%" }}>
                               {opt.role === "admin" ? <AdminPanelSettingsIcon sx={{ color: accent }} fontSize="small" /> : <ClassIcon color="action" fontSize="small" />}
                               <Typography variant="body2" sx={{ fontWeight: 600, flex: 1 }}>{opt.displayName}</Typography>
@@ -398,14 +473,14 @@ const LoginPage = () => {
 
                     {isAdminLogin && (
                       <>
-                        <Typography sx={labelSx}>Password</Typography>
+                        <Typography sx={{ ...labelSx, mb: { xs: 0.35, md: 0.75 }, fontSize: { xs: "0.72rem", md: "0.8rem" } }}>Password</Typography>
                         <TextField
                           placeholder="Enter your password"
                           type={showPassword ? "text" : "password"}
                           fullWidth
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
-                          sx={{ mb: 2.5, ...fieldSx }}
+                          sx={{ mb: { xs: 1, md: 2.5 }, ...fieldSx, "& .MuiInputBase-input": { py: { xs: 1, md: 1.5 }, fontSize: { xs: "0.84rem", md: "0.92rem" } } }}
                           InputProps={{
                             startAdornment: <InputAdornment position="start"><LockOutlinedIcon sx={{ color: "text.secondary", fontSize: 20 }} /></InputAdornment>,
                             endAdornment: (
@@ -422,8 +497,8 @@ const LoginPage = () => {
 
                     {isClassLogin && (
                       <>
-                        <Typography sx={labelSx}>5-digit PIN</Typography>
-                        <Stack direction="row" spacing={1} sx={{ mb: 1, justifyContent: "space-between" }}>
+                        <Typography sx={{ ...labelSx, mb: { xs: 0.35, md: 0.75 }, fontSize: { xs: "0.72rem", md: "0.8rem" } }}>5-digit PIN</Typography>
+                        <Stack direction="row" spacing={{ xs: 0.75, md: 1 }} sx={{ mb: { xs: 0.5, md: 1 }, justifyContent: "space-between" }}>
                           {pinDigits.map((d, i) => (
                             <TextField
                               key={i}
@@ -433,12 +508,12 @@ const LoginPage = () => {
                               onPaste={handlePinPaste}
                               inputRef={(el) => (pinRefs.current[i] = el)}
                               type={showPassword ? "text" : "password"}
-                              inputProps={{ inputMode: "numeric", maxLength: 1, "aria-label": `PIN digit ${i + 1}`, style: { textAlign: "center", fontWeight: 800, fontSize: "1.2rem", padding: "12px 0" } }}
+                              inputProps={{ inputMode: "numeric", maxLength: 1, "aria-label": `PIN digit ${i + 1}`, style: { textAlign: "center", fontWeight: 800, fontSize: "1.1rem", padding: "9px 0" } }}
                               sx={{ flex: 1, ...fieldSx }}
                             />
                           ))}
                         </Stack>
-                        <Button size="small" onClick={() => setShowPassword((p) => !p)} sx={{ mb: 2, textTransform: "none", color: accent }}>
+                        <Button size="small" onClick={() => setShowPassword((p) => !p)} sx={{ mb: { xs: 1, md: 2 }, py: 0, minHeight: 28, textTransform: "none", color: accent }}>
                           {showPassword ? "Hide PIN" : "Show PIN"}
                         </Button>
                       </>
@@ -451,7 +526,7 @@ const LoginPage = () => {
                       disableElevation
                       disabled={!canSubmit}
                       endIcon={!submitting && <ArrowForwardIcon />}
-                      sx={{ py: 1.5, borderRadius: 2, fontWeight: 700, textTransform: "none", fontSize: "0.98rem", bgcolor: accent, "&:hover": { bgcolor: deep } }}
+                      sx={{ py: { xs: 1.1, md: 1.5 }, borderRadius: 2, fontWeight: 700, textTransform: "none", fontSize: { xs: "0.9rem", md: "0.98rem" }, bgcolor: accent, "&:hover": { bgcolor: deep } }}
                     >
                       {submitting ? <CircularProgress size={24} sx={{ color: "white" }} /> : isAdminLogin ? "Sign in" : "Enter Class"}
                     </Button>
@@ -459,7 +534,7 @@ const LoginPage = () => {
                 )}
               </Box>
 
-              <Stack direction="row" spacing={1.25} sx={{ mt: 3, p: 1.75, borderRadius: 2, bgcolor: "action.hover", alignItems: "center" }}>
+              <Stack direction="row" spacing={1.25} sx={{ display: { xs: "none", md: "flex" }, mt: 3, p: 1.75, borderRadius: 2, bgcolor: "action.hover", alignItems: "center" }}>
                 <LockOutlinedIcon sx={{ color: accent, fontSize: 20 }} />
                 <Box>
                   <Typography sx={{ fontWeight: 700, fontSize: "0.8rem" }}>Need help signing in?</Typography>
@@ -467,11 +542,15 @@ const LoginPage = () => {
                 </Box>
               </Stack>
 
-              <Typography sx={{ display: { xs: "block", md: "none" }, mt: 3, textAlign: "center", fontSize: "0.68rem", color: "text.secondary" }}>
-                <PoweredBy brand={brand} version={APP_VERSION} linkColor={accent} />
-              </Typography>
-            </>
-          )}
+              </>
+            )}
+          </Box>
+        </Box>
+        <Box sx={{ display: { xs: "flex", md: "none" }, flexDirection: "column", alignItems: "center", justifyContent: "center", borderTop: "1px solid", borderColor: "divider", pt: 0.5 }}>
+          <ContactLinks color={accent} />
+          <Typography sx={{ textAlign: "center", fontSize: "0.65rem", lineHeight: 1.2, color: "text.secondary" }}>
+            Powered by ABSOFTECH · SOFTWARE SOLUTIONS | Version {APP_VERSION}
+          </Typography>
         </Box>
         <Typography sx={{ textAlign: "center", fontSize: "0.72rem", color: "text.secondary", display: { xs: "none", md: "block" } }}>
           Your school. Your workspace.
