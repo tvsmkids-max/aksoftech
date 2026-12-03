@@ -50,7 +50,7 @@ const continueInLoginSchool = async (req, res, next) => {
  * default school's code).
  */
 const requireSchoolCode = (req, res, next) => {
-  const raw = req.query.school;
+  const raw = req.query.school ?? req.body?.schoolCode;
   const code = typeof raw === "string" ? raw.trim().toUpperCase() : "";
   if (!code) {
     return sendResponse(res).error({ message: "Enter your school code to continue", statusCode: 400 });

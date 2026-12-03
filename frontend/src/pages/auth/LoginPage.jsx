@@ -31,20 +31,11 @@ import { canOpenPath } from "../../utils/routeAccess";
 import usePlatformBrand from "../../hooks/usePlatformBrand";
 import PoweredBy from "../../components/common/PoweredBy";
 
-const SCHOOL_NAME =
-  import.meta.env.VITE_SCHOOL_NAME || "Thakur Virendra Singh Memorial School";
-const SCHOOL_LOGO = import.meta.env.VITE_SCHOOL_LOGO || "/logo.png";
-const DEFAULT_SCHOOL_CODE = (import.meta.env.VITE_DEFAULT_SCHOOL_CODE || "TVSM").toUpperCase();
-const SCHOOL_TITLE = import.meta.env.VITE_SCHOOL_SHORT || "TVSM School";
-const CODE_KEY = "sams_school_code";
+// The login page belongs to the software (Absoftech), not to any school.
+// School details are shown only after sign-in.
+const PRODUCT_COMPANY = "Absoftech";
+const PRODUCT_NAME = "Attendance Management System";
 const CODE_RE = /^[A-Z0-9]{2,12}$/;
-const readCode = () => {
-  try {
-    return localStorage.getItem(CODE_KEY) || DEFAULT_SCHOOL_CODE;
-  } catch {
-    return DEFAULT_SCHOOL_CODE;
-  }
-};
 const APP_VERSION = import.meta.env.VITE_APP_VERSION || "1.0.0";
 
 const LoginPage = () => {
@@ -57,10 +48,9 @@ const LoginPage = () => {
     useAuth();
 
   const [loginOptions, setLoginOptions] = useState([]);
-  const [loadingOptions, setLoadingOptions] = useState(true);
-  const [codeInput, setCodeInput] = useState(readCode);
-  const [schoolCode, setSchoolCode] = useState(readCode); // the code the lists below belong to
-  const [schoolInfo, setSchoolInfo] = useState(null);
+  const [loadingOptions, setLoadingOptions] = useState(false);
+  const [codeInput, setCodeInput] = useState("");
+  const [schoolCode, setSchoolCode] = useState(""); // the code the lists below belong to
   const [codeError, setCodeError] = useState("");
 
   const [selectedUserId, setSelectedUserId] = useState("");
@@ -83,25 +73,22 @@ const LoginPage = () => {
     let cancelled = false;
 
     const fetchOptions = async () => {
+      if (!schoolCode) {
+        setLoginOptions([]);
+        setSelectedUserId("");
+        setLoadingOptions(false);
+        return;
+      }
       setLoadingOptions(true);
       setCodeError("");
 
       try {
-        const [res, info] = await Promise.all([
-          authApi.getLoginOptions(schoolCode),
-          authApi.getSchool(schoolCode).then((r) => r.data?.data).catch(() => null),
-        ]);
+        const res = await authApi.getLoginOptions(schoolCode);
 
         if (!cancelled) {
           const options = res.data?.data || [];
           setLoginOptions(options);
-          setSchoolInfo(info);
           setSelectedUserId(options.length > 0 ? options[0]._id : "");
-          try {
-            localStorage.setItem(CODE_KEY, schoolCode);
-          } catch {
-            /* ignore */
-          }
           setLoadingOptions(false);
         }
       } catch (err) {
@@ -110,7 +97,6 @@ const LoginPage = () => {
           setLoginOptions([]);
           setSelectedUserId("");
           if (err.response?.status === 404 || err.response?.status === 403) {
-            setSchoolInfo(null);
             setCodeError(err.response?.data?.message || "School code not recognised");
           } else {
             enqueueSnackbar("Failed to load login accounts", {
@@ -176,10 +162,9 @@ const LoginPage = () => {
 
   useEffect(() => () => clearError(), [clearError]);
 
-  const schoolName = schoolInfo?.name || SCHOOL_NAME;
-  // Another school never shows this school's built-in logo.
-  const schoolLogo = schoolInfo && schoolInfo.code !== DEFAULT_SCHOOL_CODE ? schoolInfo.logo || undefined : schoolInfo?.logo || SCHOOL_LOGO;
-  const schoolTitle = schoolInfo && schoolInfo.code !== DEFAULT_SCHOOL_CODE ? schoolInfo.name : SCHOOL_TITLE;
+  const schoolName = brand.companyName || PRODUCT_COMPANY;
+  const schoolLogo = brand.logo || undefined;
+  const schoolTitle = brand.companyName || PRODUCT_COMPANY;
   const selectedUserObj = loginOptions.find((o) => o._id === selectedUserId);
   const isAdminLogin = selectedUserObj?.role === "admin";
   const isClassLogin = selectedUserObj?.role === "class";
@@ -434,7 +419,7 @@ const LoginPage = () => {
                   whiteSpace: "nowrap",
                 }}
               >
-                {brand.productName ? brand.productName.toUpperCase() : "SCHOOL MANAGEMENT PORTAL"}
+                {(brand.productName || PRODUCT_NAME).toUpperCase()}
               </Typography>
             </Box>
           </Box>
@@ -658,12 +643,14 @@ const LoginPage = () => {
                   value={codeInput}
                   onChange={(e) => setCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12))}
                   error={!!codeError}
-                  helperText={codeError || (schoolInfo ? schoolInfo.name : " ")}
+                  helperText={codeError || (loginOptions.length > 0 ? "School code accepted" : "Enter your school code to continue")}
                   autoComplete="off"
                   inputProps={{ "aria-label": "School code", style: { fontWeight: 700, letterSpacing: "0.08em" } }}
                   sx={{ mb: 1, "& .MuiOutlinedInput-root": { bgcolor: inputBg, borderRadius: 2.5 } }}
                 />
 
+                {loginOptions.length > 0 && (
+                <>
                 <Typography variant="caption" fontWeight={700} sx={labelSx}>
                   Select account
                 </Typography>
@@ -931,6 +918,8 @@ const LoginPage = () => {
                     "Enter Class"
                   )}
                 </Button>
+                </>
+                )}
               </Box>
 
               <Box
