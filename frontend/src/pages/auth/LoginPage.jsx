@@ -312,17 +312,17 @@ const LoginPage = () => {
           {schoolTitle}
         </Typography>
         <CircularProgress size={28} />
-        <Typography sx={{ color: "#64748B", fontSize: "0.9rem" }}>
+        <Typography sx={{ color: "text.secondary", fontSize: "0.9rem" }}>
           Loading your school portal...
         </Typography>
       </Box>
     );
   }
 
-  const inputBg = "rgba(255,255,255,0.82)";
+  const inputBg = (t) => (t.palette.mode === "dark" ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.82)");
 
   const labelSx = {
-    color: "#475569",
+    color: "text.secondary",
     mb: 0.75,
     display: "block",
     textTransform: "uppercase",
@@ -423,7 +423,7 @@ const LoginPage = () => {
               <Typography
                 sx={{
                   mt: 0.4,
-                  color: "#64748B",
+                  color: "text.secondary",
                   fontSize: {
                     xs: "0.55rem",
                     sm: "0.65rem",
@@ -462,7 +462,7 @@ const LoginPage = () => {
               maxWidth: { xs: "none", sm: 980 },
               minHeight: { xs: "auto", sm: 520 },
               mt: { xs: -4, sm: 0 },
-              bgcolor: "#FFFFFF",
+              bgcolor: "background.paper",
               borderRadius: { xs: "32px 32px 0 0", sm: 5 },
               boxShadow: {
                 xs: "none",
@@ -807,7 +807,7 @@ const LoginPage = () => {
                               aria-label={
                                 showPassword ? "Hide password" : "Show password"
                               }
-                              sx={{ color: "#64748B" }}
+                              sx={{ color: "text.secondary" }}
                             >
                               {showPassword ? (
                                 <VisibilityOffOutlinedIcon fontSize="small" />

@@ -23,6 +23,12 @@ export const ThemeProvider = ({ children }) => {
     if (saved === THEME_MODES.DARK || saved === THEME_MODES.LIGHT) {
       return saved;
     }
+    // No saved choice: follow the device setting
+    try {
+      if (window.matchMedia?.("(prefers-color-scheme: dark)").matches) return THEME_MODES.DARK;
+    } catch {
+      // ignore
+    }
     return THEME_MODES.LIGHT;
   });
 
@@ -55,7 +61,7 @@ export const ThemeProvider = ({ children }) => {
 
   // Apply meta theme-color for mobile browsers
   useEffect(() => {
-    const themeColor = isDark ? "#0F172A" : "#1565C0";
+    const themeColor = isDark ? "#0B0F19" : "#F8FAFC";
     let metaTag = document.querySelector('meta[name="theme-color"]');
     if (!metaTag) {
       metaTag = document.createElement("meta");
@@ -63,6 +69,8 @@ export const ThemeProvider = ({ children }) => {
       document.head.appendChild(metaTag);
     }
     metaTag.setAttribute("content", themeColor);
+    document.documentElement.style.setProperty("--boot-bg", themeColor);
+    document.documentElement.style.colorScheme = isDark ? "dark" : "light";
   }, [isDark]);
 
   const value = useMemo(

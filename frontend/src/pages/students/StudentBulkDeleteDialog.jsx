@@ -133,7 +133,7 @@ const StudentBulkDeleteDialog = ({
           sx={{
             p: 1.5,
             borderRadius: 2,
-            bgcolor: "#F8F9FB",
+            bgcolor: "action.hover",
             mb: 2,
             border: "1px solid",
             borderColor: "divider",
@@ -281,7 +281,7 @@ const StudentBulkDeleteDialog = ({
               Type{" "}
               <code
                 style={{
-                  background: "#fff",
+                  background: "rgba(127,127,127,0.18)",
                   padding: "2px 6px",
                   borderRadius: 3,
                   color: "#dc2626",
@@ -301,7 +301,7 @@ const StudentBulkDeleteDialog = ({
               autoComplete="off"
               sx={{
                 mt: 1,
-                bgcolor: "#fff",
+                bgcolor: "background.paper",
                 borderRadius: 1,
                 "& input": { fontWeight: 700, letterSpacing: 1 },
               }}
