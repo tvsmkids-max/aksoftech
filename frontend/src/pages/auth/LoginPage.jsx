@@ -327,23 +327,6 @@ const LoginPage = () => {
             A secure, easy-to-use portal for administrators and classes. Less admin. More time for what matters.
           </Typography>
 
-          <Box sx={{ mt: 5, maxWidth: 560, bgcolor: "#fff", color: "#0F172A", borderRadius: 3, p: 3, boxShadow: "0 24px 50px rgba(6,32,82,0.3)" }}>
-            <Stack direction="row" sx={{ justifyContent: "space-between", mb: 1.5 }}>
-              <Typography sx={{ fontWeight: 700, fontSize: "0.95rem" }}>A simpler school day</Typography>
-              <Typography sx={{ fontSize: "0.65rem", letterSpacing: "0.12em", color: "#64748B" }}>PREVIEW</Typography>
-            </Stack>
-            <Box sx={{ bgcolor: "#F3F6FC", borderRadius: 2, p: 2, mb: 1.5 }}>
-              <Typography sx={{ fontSize: "0.65rem", letterSpacing: "0.1em", color: "#64748B", fontWeight: 600 }}>DAILY ATTENDANCE</Typography>
-              <Typography sx={{ fontWeight: 800, fontSize: "1.2rem", mt: 0.5 }}>Every class. One place.</Typography>
-              <Typography sx={{ fontSize: "0.75rem", color: "#64748B", mt: 0.5 }}>Stay organized from the first bell.</Typography>
-            </Box>
-            {["Class 10 · Section A", "Class 9 · Section B"].map((t) => (
-              <Stack key={t} direction="row" sx={{ justifyContent: "space-between", alignItems: "center", py: 0.75 }}>
-                <Typography sx={{ fontSize: "0.88rem" }}>{t}</Typography>
-                <Chip size="small" label="Marked" sx={{ bgcolor: "#DCF5E4", color: "#15803D", fontWeight: 700, height: 22 }} />
-              </Stack>
-            ))}
-          </Box>
         </Box>
 
         <Typography sx={{ display: { xs: "none", md: "block" }, fontSize: "0.72rem", opacity: 0.85 }}>
