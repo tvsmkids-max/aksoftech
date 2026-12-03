@@ -14,6 +14,7 @@ import {
   InputAdornment,
   Box,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { useSnackbar } from "notistack";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import VisibilityOffIcon from "@mui/icons-material/VisibilityOff";
@@ -245,7 +246,7 @@ const TeacherResetPasswordDialog = ({ open, onClose, teacher, onSuccess }) => {
                     mt: 2,
                     p: 1.5,
                     borderRadius: 2,
-                    bgcolor: "#E6F4EA",
+                    (t) => alpha(t.palette.success.main, 0.14),
                     border: "1px solid",
                     borderColor: "success.light",
                   }}

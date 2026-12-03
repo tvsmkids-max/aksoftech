@@ -134,7 +134,7 @@ const PWAInstallPrompt = () => {
               fontWeight={700}
               sx={{ fontSize: "0.95rem", lineHeight: 1.2, mb: 0.5 }}
             >
-              Install TVSM School App
+              Install Absoftech Attendance App
             </Typography>
             <Typography
               variant="caption"

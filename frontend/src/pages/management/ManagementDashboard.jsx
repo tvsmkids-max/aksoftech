@@ -50,10 +50,10 @@ const ManagementDashboard = () => {
 
   useEffect(() => {
     if (validation?.valid) {
-      document.title = `Management Dashboard · TVSM School`;
+      document.title = `Management Dashboard · Absoftech Attendance`;
     }
     return () => {
-      document.title = "TVSM School";
+      document.title = "Absoftech Attendance Management System";
     };
   }, [validation?.valid]);
 

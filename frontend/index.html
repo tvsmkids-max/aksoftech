@@ -10,7 +10,7 @@
     />
     <meta
       name="description"
-      content="TVSM School — Attendance Management System"
+      content="Absoftech Attendance Management System"
     />
     <meta name="author" content="Abhishek Wani" />
     <meta name="theme-color" content="#0F172A" />
@@ -20,11 +20,11 @@
       name="apple-mobile-web-app-status-bar-style"
       content="black-translucent"
     />
-    <meta name="apple-mobile-web-app-title" content="TVSM School" />
-    <meta name="application-name" content="TVSM School" />
+    <meta name="apple-mobile-web-app-title" content="Absoftech Attendance" />
+    <meta name="application-name" content="Absoftech Attendance" />
 
     <!-- Open Graph -->
-    <meta property="og:title" content="TVSM School" />
+    <meta property="og:title" content="Absoftech Attendance Management System" />
     <meta property="og:description" content="Attendance Management System" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="/logo.png" />
@@ -37,8 +37,25 @@
       rel="stylesheet"
     />
 
-    <title>TVSM - Attendance Management</title>
+    <title>Absoftech Attendance Management System</title>
 
+    <script>
+      // Paint the right background before the app loads (no white flash in dark mode).
+      (function () {
+        try {
+          var m = localStorage.getItem("sams_theme_mode");
+          if (m !== "dark" && m !== "light") {
+            m = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          }
+          var d = m === "dark";
+          var r = document.documentElement;
+          r.style.setProperty("--boot-bg", d ? "#0B0F19" : "#f8fafc");
+          r.style.colorScheme = d ? "dark" : "light";
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", d ? "#0B0F19" : "#f8fafc");
+        } catch (e) {}
+      })();
+    </script>
     <style>
       * {
         margin: 0;
@@ -46,7 +63,7 @@
         box-sizing: border-box;
       }
       body {
-        background-color: #f8fafc; /* Modern slate-50 background */
+        background-color: var(--boot-bg, #f8fafc);
         font-family: "Inter", sans-serif;
         -webkit-font-smoothing: antialiased;
       }
@@ -56,7 +73,7 @@
         align-items: center;
         justify-content: center;
         height: 100vh;
-        background: #f8fafc;
+        background: var(--boot-bg, #f8fafc);
         position: fixed;
         top: 0;
         left: 0;

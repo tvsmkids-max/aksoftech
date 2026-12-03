@@ -26,6 +26,7 @@ import {
   Paper,
   LinearProgress,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { useSnackbar } from "notistack";
 import { useDropzone } from "react-dropzone";
 import CloudUploadIcon from "@mui/icons-material/CloudUpload";
@@ -274,7 +275,7 @@ const StudentImportDialog = ({ open, onClose, onImported }) => {
                 p: 4,
                 borderRadius: 3,
                 textAlign: "center",
-                bgcolor: "#F8FAFF",
+                bgcolor: (t) => alpha(t.palette.info.main, 0.08),
                 border: "2px dashed",
                 borderColor: "primary.light",
               }}
@@ -367,7 +368,7 @@ const StudentImportDialog = ({ open, onClose, onImported }) => {
                   transition: "all 0.2s",
                   "&:hover": {
                     borderColor: "primary.main",
-                    bgcolor: "#F0F4FF",
+                    bgcolor: (t) => alpha(t.palette.info.main, 0.10),
                   },
                 }}
               >
@@ -403,7 +404,7 @@ const StudentImportDialog = ({ open, onClose, onImported }) => {
                   borderRadius: 3,
                   border: "1px solid",
                   borderColor: "success.light",
-                  bgcolor: "#F0FDF4",
+                  bgcolor: (t) => alpha(t.palette.success.main, 0.10),
                 }}
               >
                 <Stack direction="row" alignItems="center" spacing={2}>
@@ -488,7 +489,7 @@ const StudentImportDialog = ({ open, onClose, onImported }) => {
                     sx={{
                       p: 2,
                       borderRadius: 2,
-                      bgcolor: "#E6F4EA",
+                      bgcolor: (t) => alpha(t.palette.success.main, 0.14),
                       minWidth: 130,
                     }}
                   >
@@ -513,7 +514,7 @@ const StudentImportDialog = ({ open, onClose, onImported }) => {
                       sx={{
                         p: 2,
                         borderRadius: 2,
-                        bgcolor: "#FFF4E5",
+                        bgcolor: (t) => alpha(t.palette.warning.main, 0.14),
                         minWidth: 130,
                       }}
                     >
@@ -539,7 +540,7 @@ const StudentImportDialog = ({ open, onClose, onImported }) => {
                       sx={{
                         p: 2,
                         borderRadius: 2,
-                        bgcolor: "#FEE2E2",
+                        bgcolor: (t) => alpha(t.palette.error.main, 0.14),
                         minWidth: 130,
                       }}
                     >
@@ -577,7 +578,7 @@ const StudentImportDialog = ({ open, onClose, onImported }) => {
                       flex: 1,
                       minWidth: 130,
                       borderRadius: 2,
-                      bgcolor: "#E6F4EA",
+                      bgcolor: (t) => alpha(t.palette.success.main, 0.14),
                       textAlign: "center",
                     }}
                   >
@@ -604,7 +605,7 @@ const StudentImportDialog = ({ open, onClose, onImported }) => {
                       flex: 1,
                       minWidth: 130,
                       borderRadius: 2,
-                      bgcolor: "#FFF4E5",
+                      bgcolor: (t) => alpha(t.palette.warning.main, 0.14),
                       textAlign: "center",
                     }}
                   >
@@ -631,7 +632,7 @@ const StudentImportDialog = ({ open, onClose, onImported }) => {
                       flex: 1,
                       minWidth: 130,
                       borderRadius: 2,
-                      bgcolor: "#FEE2E2",
+                      bgcolor: (t) => alpha(t.palette.error.main, 0.14),
                       textAlign: "center",
                     }}
                   >
@@ -658,7 +659,7 @@ const StudentImportDialog = ({ open, onClose, onImported }) => {
                       flex: 1,
                       minWidth: 130,
                       borderRadius: 2,
-                      bgcolor: "#F0F4FF",
+                      bgcolor: (t) => alpha(t.palette.info.main, 0.10),
                       textAlign: "center",
                     }}
                   >
@@ -711,22 +712,22 @@ const StudentImportDialog = ({ open, onClose, onImported }) => {
                         <TableHead>
                           <TableRow>
                             <TableCell
-                              sx={{ fontWeight: 700, bgcolor: "#FEE2E2" }}
+                              sx={{ fontWeight: 700, bgcolor: (t) => alpha(t.palette.error.main, 0.14) }}
                             >
                               Row
                             </TableCell>
                             <TableCell
-                              sx={{ fontWeight: 700, bgcolor: "#FEE2E2" }}
+                              sx={{ fontWeight: 700, bgcolor: (t) => alpha(t.palette.error.main, 0.14) }}
                             >
                               Scholar
                             </TableCell>
                             <TableCell
-                              sx={{ fontWeight: 700, bgcolor: "#FEE2E2" }}
+                              sx={{ fontWeight: 700, bgcolor: (t) => alpha(t.palette.error.main, 0.14) }}
                             >
                               Name
                             </TableCell>
                             <TableCell
-                              sx={{ fontWeight: 700, bgcolor: "#FEE2E2" }}
+                              sx={{ fontWeight: 700, bgcolor: (t) => alpha(t.palette.error.main, 0.14) }}
                             >
                               Errors
                             </TableCell>
@@ -781,22 +782,22 @@ const StudentImportDialog = ({ open, onClose, onImported }) => {
                         <TableHead>
                           <TableRow>
                             <TableCell
-                              sx={{ fontWeight: 700, bgcolor: "#FFF4E5" }}
+                              sx={{ fontWeight: 700, bgcolor: (t) => alpha(t.palette.warning.main, 0.14) }}
                             >
                               Row
                             </TableCell>
                             <TableCell
-                              sx={{ fontWeight: 700, bgcolor: "#FFF4E5" }}
+                              sx={{ fontWeight: 700, bgcolor: (t) => alpha(t.palette.warning.main, 0.14) }}
                             >
                               Scholar
                             </TableCell>
                             <TableCell
-                              sx={{ fontWeight: 700, bgcolor: "#FFF4E5" }}
+                              sx={{ fontWeight: 700, bgcolor: (t) => alpha(t.palette.warning.main, 0.14) }}
                             >
                               Name
                             </TableCell>
                             <TableCell
-                              sx={{ fontWeight: 700, bgcolor: "#FFF4E5" }}
+                              sx={{ fontWeight: 700, bgcolor: (t) => alpha(t.palette.warning.main, 0.14) }}
                             >
                               Reason
                             </TableCell>

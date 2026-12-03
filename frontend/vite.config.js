@@ -17,10 +17,10 @@ export default defineConfig({
       injectRegister: "auto",
       includeAssets: ["favicon.svg", "logo.png", "loader.svg", "apple-touch-icon.png", "favicon-64.png"],
       manifest: {
-        name: "TVSM School - Attendance System",
-        short_name: "TVSM School",
+        name: "Absoftech Attendance Management System",
+        short_name: "Absoftech Attendance",
         description:
-          "Thakur Virendra Singh Memorial School - Attendance Management System",
+          "Absoftech Attendance Management System",
         theme_color: "#0D1B3E",
         background_color: "#0D1B3E",
         display: "standalone",

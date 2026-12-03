@@ -16,6 +16,7 @@ import {
   Divider,
   Tooltip,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import LockResetOutlinedIcon from "@mui/icons-material/LockResetOutlined";
@@ -280,7 +281,7 @@ const TeacherCard = ({ teacher, onEdit, onResetPassword, onDelete }) => {
                   label={`${cls.name}-${cls.section}`}
                   size="small"
                   sx={{
-                    bgcolor: "#E0EBFF",
+                    (t) => alpha(t.palette.info.main, 0.14),
                     color: "#1E4D98",
                     fontSize: "0.65rem",
                     height: 20,
