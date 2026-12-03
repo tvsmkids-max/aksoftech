@@ -23,7 +23,7 @@ const env = {
   MONGODB_URI: process.env.MONGODB_URI,
 
   JWT_SECRET: process.env.JWT_SECRET,
-  JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || "1d",
+  JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || "30m",
   JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET,
   JWT_REFRESH_EXPIRES_IN: process.env.JWT_REFRESH_EXPIRES_IN || "30d",
 
@@ -44,7 +44,7 @@ const env = {
 
   ADMIN_NAME: process.env.ADMIN_NAME || "Super Admin",
   ADMIN_EMAIL: process.env.ADMIN_EMAIL || "admin@school.com",
-  ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || "Admin@123456",
+  ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || "",
 
   DEFAULT_SCHOOL_NAME: process.env.DEFAULT_SCHOOL_NAME || "My School",
   DEFAULT_TIMEZONE: process.env.DEFAULT_TIMEZONE || "Asia/Kolkata",

@@ -65,7 +65,14 @@ const validateBackup = asyncHandler(async (req, res) => {
  * Restore from uploaded backup (merge mode)
  */
 const restoreBackup = asyncHandler(async (req, res) => {
-  const { backup, collections } = req.body;
+  const { backup, collections, confirm } = req.body;
+
+  // Restoring writes into live data, so the server also requires the typed word.
+  if (confirm !== "RESTORE") {
+    return sendResponse(res).badRequest({
+      message: 'Type "RESTORE" to confirm the restore',
+    });
+  }
 
   if (!backup) {
     return sendResponse(res).badRequest({

@@ -44,4 +44,21 @@ const continueInLoginSchool = async (req, res, next) => {
   return tenantContext.run(tenant.school._id, tenant.isDefault, () => next());
 };
 
-module.exports = { continueInSchool, continueInLoginSchool };
+/**
+ * The account list is only handed out once a school code has been supplied and
+ * accepted. Works with multi-school mode on or off (off: the code must match the
+ * default school's code).
+ */
+const requireSchoolCode = (req, res, next) => {
+  const raw = req.query.school;
+  const code = typeof raw === "string" ? raw.trim().toUpperCase() : "";
+  if (!code) {
+    return sendResponse(res).error({ message: "Enter your school code to continue", statusCode: 400 });
+  }
+  if (!tenancy.enabled() && code !== tenancy.defaultSchoolCode()) {
+    return sendResponse(res).error({ message: "School code not recognised", statusCode: 404 });
+  }
+  return next();
+};
+
+module.exports = { continueInSchool, continueInLoginSchool, requireSchoolCode };
