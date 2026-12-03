@@ -53,7 +53,7 @@ const adminNav = [
     path: "/students/shift",
   },
   { type: "section", label: "Attendance" },
-  { label: "Mark", icon: <EventNoteOutlinedIcon />, path: "/attendance/mark" },
+  { label: "Take Attendance", icon: <EventNoteOutlinedIcon />, path: "/attendance/mark" },
   { type: "section", label: "Reports" },
   { label: "Daily", icon: <TodayOutlinedIcon />, path: "/reports/daily" },
   {
@@ -108,11 +108,11 @@ const teacherNav = [
     path: "/teacher/dashboard",
   },
   { type: "section", label: "Attendance" },
-  { label: "Mark", icon: <EventNoteOutlinedIcon />, path: "/attendance/mark" },
+  { label: "Take Attendance", icon: <EventNoteOutlinedIcon />, path: "/attendance/mark" },
   { type: "section", label: "Students" },
   { label: "Students", icon: <PeopleOutlinedIcon />, path: "/students" },
   { type: "section", label: "Examinations" },
-  { label: "My Examinations", icon: <QuizOutlinedIcon />, path: "/exams/mine" },
+  { label: "Enter Exam Marks", icon: <EditNoteOutlinedIcon />, path: "/exams/mine", isNew: true },
   { label: "Report Cards", icon: <QuizOutlinedIcon />, path: "/exams/mine/report-cards" },
   { type: "section", label: "Reports" },
   { label: "Daily", icon: <TodayOutlinedIcon />, path: "/reports/daily" },
@@ -129,6 +129,8 @@ const teacherNav = [
   { type: "section", label: "Info" },
   { label: "Holidays", icon: <BeachAccessOutlinedIcon />, path: "/holidays" },
 ];
+
+import NewBadge from "../common/NewBadge";
 
 const SidebarContent = ({ collapsed }) => {
   const navigate = useNavigate();
@@ -279,6 +281,9 @@ const SidebarContent = ({ collapsed }) => {
                         color: "inherit",
                       }}
                     />
+                  )}
+                  {item.isNew && (
+                    <NewBadge corner={collapsed} sx={collapsed ? undefined : { ml: 0.75, flexShrink: 0 }} />
                   )}
                 </ListItemButton>
               </Tooltip>

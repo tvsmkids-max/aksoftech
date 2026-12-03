@@ -352,7 +352,7 @@ const ExamMarksEntryPage = () => {
               action={
                 att?.date ? (
                   <Button color="inherit" size="small" onClick={() => navigate("/attendance/mark")}>
-                    Mark attendance
+                    Take class attendance
                   </Button>
                 ) : null
               }

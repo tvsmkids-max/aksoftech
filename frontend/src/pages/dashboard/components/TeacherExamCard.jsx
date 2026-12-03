@@ -1,4 +1,5 @@
 import { Box, Button, Chip, Paper, Skeleton, Stack, Typography } from "@mui/material";
+import NewBadge from "../../../components/common/NewBadge";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import examApi from "../../../api/examApi";
@@ -22,7 +23,7 @@ export default function TeacherExamCard() {
 
   const action = (e) => {
     if (e.status === "results_published" || e.classResultsPublished) return { label: "View results", path: `/exams/mine/${e._id}/results` };
-    if (ENTRY_OPEN.includes(e.status)) return { label: "Enter marks", path: `/exams/mine/${e._id}/marks`, primary: true };
+    if (ENTRY_OPEN.includes(e.status)) return { label: "Enter exam marks", path: `/exams/mine/${e._id}/marks`, primary: true };
     if (["marks_submitted", "results_prepared"].includes(e.status)) return { label: "View marks", path: `/exams/mine/${e._id}/marks` };
     return { label: "Details", path: "/exams/mine" };
   };
@@ -30,7 +31,10 @@ export default function TeacherExamCard() {
   return (
     <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, mb: 3, borderRadius: 1.5 }}>
       <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 1 }}>
-        <Typography sx={{ fontWeight: 700, fontSize: "0.95rem" }}>Examinations</Typography>
+        <Stack direction="row" spacing={0.75} sx={{ alignItems: "center" }}>
+          <Typography sx={{ fontWeight: 700, fontSize: "0.95rem" }}>Exam Marks</Typography>
+          <NewBadge />
+        </Stack>
         <Button size="small" onClick={() => navigate("/exams/mine")}>
           All
         </Button>

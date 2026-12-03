@@ -45,6 +45,8 @@ import ListAltOutlinedIcon from "@mui/icons-material/ListAltOutlined";
 import EventBusyOutlinedIcon from "@mui/icons-material/EventBusyOutlined";
 import useAuth from "../../hooks/useAuth";
 
+import NewBadge from "../common/NewBadge";
+
 const MobileBottomNav = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -263,7 +265,7 @@ const MobileBottomNav = () => {
             icon={<HomeOutlinedIcon sx={{ fontSize: 22 }} />}
           />
           <BottomNavigationAction
-            label={isAdmin ? "Mark" : "Attendance"}
+            label="Attendance"
             value="mark"
             icon={<EventNoteOutlinedIcon sx={{ fontSize: 22 }} />}
           />
@@ -275,9 +277,14 @@ const MobileBottomNav = () => {
             />
           ) : (
             <BottomNavigationAction
-              label="Marks"
+              label="Exam Marks"
               value="marks"
-              icon={<EditNoteOutlinedIcon sx={{ fontSize: 22 }} />}
+              icon={
+                <Box sx={{ position: "relative", display: "inline-flex" }}>
+                  <EditNoteOutlinedIcon sx={{ fontSize: 22 }} />
+                  <NewBadge corner />
+                </Box>
+              }
             />
           )}
           {/* ✅ Students icon active on mobile bottom bar */}
