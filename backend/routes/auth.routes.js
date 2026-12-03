@@ -9,7 +9,7 @@ const { continueInLoginSchool, requireSchoolCode } = require("../middlewares/ten
 // Public routes (no auth required)
 router.get("/school", authController.getSchoolInfo); // School name/logo for the login page
 router.get("/login-options", requireSchoolCode, continueInLoginSchool, authController.getLoginOptions); // Powers the dropdown
-router.post("/login", continueInLoginSchool, authController.login);
+router.post("/login", requireSchoolCode, continueInLoginSchool, authController.login);
 router.post("/refresh", authController.refreshToken);
 
 // Protected routes (auth required)
