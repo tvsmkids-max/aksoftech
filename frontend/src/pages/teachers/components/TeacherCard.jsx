@@ -281,7 +281,7 @@ const TeacherCard = ({ teacher, onEdit, onResetPassword, onDelete }) => {
                   label={`${cls.name}-${cls.section}`}
                   size="small"
                   sx={{
-                    (t) => alpha(t.palette.info.main, 0.14),
+                    bgcolor: (t) => alpha(t.palette.info.main, 0.14),
                     color: "#1E4D98",
                     fontSize: "0.65rem",
                     height: 20,

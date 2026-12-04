@@ -24,10 +24,12 @@ const userRoutes = require("./user.routes");
 const examRoutes = require("./exam.routes");
 const ownerRoutes = require("./owner.routes");
 const platformRoutes = require("./platform.routes");
+const schoolRoutes = require("./school.routes");
 
 router.use("/auth", authRoutes);
 router.use("/sessions", sessionRoutes);
 router.use("/settings", settingsRoutes);
+router.use("/school", schoolRoutes);
 router.use("/classes", classRoutes);
 router.use("/teachers", teacherRoutes);
 router.use("/students", studentRoutes);

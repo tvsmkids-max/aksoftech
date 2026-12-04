@@ -47,34 +47,41 @@ const readCode = () => {
 const CODE_RE = /^[A-Z0-9]{2,12}$/;
 const APP_VERSION = import.meta.env.VITE_APP_VERSION || "1.0.0";
 
+const CONTACTS = [
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/abhishekwani18/", Icon: LinkedInIcon, external: true },
+  { label: "GitHub", href: "https://github.com/Abhishek8827/", Icon: GitHubIcon, external: true },
+  { label: "Email 01abhishekwani@gmail.com", href: "mailto:01abhishekwani@gmail.com", Icon: EmailOutlinedIcon },
+  { label: "Call +91 8827587252", href: "tel:+918827587252", Icon: CallOutlinedIcon },
+];
+
 const ContactLinks = ({ color }) => {
-  const isOnDarkBackground = color === "#fff";
+  const onDark = color === "#fff";
+  const glow = onDark ? "rgba(255,255,255,0.18)" : "rgba(29,78,216,0.18)";
   const iconSx = {
     color,
     transition: "transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease",
     "&:hover": {
       transform: "translateY(-2px) scale(1.05)",
-      bgcolor: isOnDarkBackground ? "rgba(255,255,255,0.12)" : "rgba(29,78,216,0.07)",
-      boxShadow: isOnDarkBackground
-        ? "0 0 8px rgba(255,255,255,0.18)"
-        : "0 0 8px rgba(29,78,216,0.18)",
+      bgcolor: onDark ? "rgba(255,255,255,0.12)" : "rgba(29,78,216,0.07)",
+      boxShadow: `0 0 8px ${glow}`,
     },
   };
 
   return (
     <Stack direction="row" spacing={0.25} sx={{ alignItems: "center" }} aria-label="Contact Absoftech">
-      <IconButton component="a" href="https://www.linkedin.com/in/abhishekwani18/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" size="small" sx={iconSx}>
-        <LinkedInIcon fontSize="small" />
-      </IconButton>
-      <IconButton component="a" href="https://github.com/Abhishek8827/" target="_blank" rel="noopener noreferrer" aria-label="GitHub" size="small" sx={iconSx}>
-        <GitHubIcon fontSize="small" />
-      </IconButton>
-      <IconButton component="a" href="mailto:01abhishekwani@gmail.com" aria-label="Email 01abhishekwani@gmail.com" size="small" sx={iconSx}>
-        <EmailOutlinedIcon fontSize="small" />
-      </IconButton>
-      <IconButton component="a" href="tel:+918827587252" aria-label="Call +91 8827587252" size="small" sx={iconSx}>
-        <CallOutlinedIcon fontSize="small" />
-      </IconButton>
+      {CONTACTS.map(({ label, href, Icon, external }) => (
+        <IconButton
+          key={label}
+          component="a"
+          href={href}
+          aria-label={label}
+          size="small"
+          sx={iconSx}
+          {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        >
+          <Icon fontSize="small" />
+        </IconButton>
+      ))}
     </Stack>
   );
 };
@@ -210,7 +217,7 @@ const LoginPage = () => {
 
   const accent = brand.primaryColor || "#1D4ED8";
   const deep = "#173B82";
-  const logoSrc = "/SOFTECH-logo-minimal.png";
+  const logoSrc = "/absoftech-logo.png";
   const selectedUserObj = loginOptions.find((o) => o._id === selectedUserId);
   const isAdminLogin = selectedUserObj?.role === "admin";
   const isClassLogin = selectedUserObj?.role === "class";
@@ -312,15 +319,15 @@ const LoginPage = () => {
       bgcolor: "background.paper",
       "&.Mui-focused fieldset": { borderColor: accent, borderWidth: 1.5 },
     },
-    "& .MuiInputBase-input": { py: 1.5, fontSize: "0.92rem" },
+    "& .MuiInputBase-input": { py: { xs: 1, md: 1.5 }, fontSize: { xs: "0.84rem", md: "0.92rem" } },
   };
-  const labelSx = { color: "text.primary", fontWeight: 600, mb: 0.75, display: "block", fontSize: "0.8rem" };
+  const labelSx = { color: "text.primary", fontWeight: 600, display: "block", mb: { xs: 0.35, md: 0.75 }, fontSize: { xs: "0.72rem", md: "0.8rem" } };
   const codeOk = loginOptions.length > 0 && !codeError;
   const canSubmit =
     !!selectedUserId && !submitting && (isAdminLogin ? !!password : isClassLogin ? classPin.length === 5 : false);
 
   return (
-    <Box sx={{ height: "100vh", height: "100dvh", minHeight: 0, display: "flex", flexDirection: { xs: "column", md: "row" }, overflow: "hidden", bgcolor: "background.default" }}>
+    <Box sx={{ height: "100dvh", minHeight: 0, display: "flex", flexDirection: { xs: "column", md: "row" }, overflow: "hidden", bgcolor: "background.default" }}>
       {/* ───── Brand panel ───── */}
       <Box
         sx={{
@@ -417,7 +424,7 @@ const LoginPage = () => {
               )}
 
               <Box component="form" onSubmit={handleSubmit} noValidate>
-                <Typography sx={{ ...labelSx, mb: { xs: 0.35, md: 0.75 }, fontSize: { xs: "0.72rem", md: "0.8rem" } }}>School code</Typography>
+                <Typography sx={labelSx}>School code</Typography>
                 <TextField
                   fullWidth
                   value={codeInput}
@@ -428,12 +435,12 @@ const LoginPage = () => {
                   inputProps={{ "aria-label": "School code", style: { fontWeight: 700, letterSpacing: "0.08em" } }}
                   FormHelperTextProps={{ sx: { color: codeError ? "error.main" : "success.main" } }}
                   InputProps={{ endAdornment: loadingOptions ? <InputAdornment position="end"><CircularProgress size={18} /></InputAdornment> : codeOk ? <InputAdornment position="end"><CheckCircleOutlineIcon color="success" /></InputAdornment> : null }}
-                  sx={{ mb: { xs: 0.5, md: 1 }, ...fieldSx, "& .MuiInputBase-input": { py: { xs: 1, md: 1.5 }, fontSize: { xs: "0.84rem", md: "0.92rem" } } }}
+                  sx={{ mb: { xs: 0.5, md: 1 }, ...fieldSx }}
                 />
 
                 {loginOptions.length > 0 && (
                   <>
-                    <Typography sx={{ ...labelSx, mb: { xs: 0.35, md: 0.75 }, fontSize: { xs: "0.72rem", md: "0.8rem" } }}>Select account</Typography>
+                    <Typography sx={labelSx}>Select account</Typography>
                     <FormControl fullWidth sx={{ mb: { xs: 1, md: 2.25 } }}>
                       <Select
                         value={selectedUserId}
@@ -457,14 +464,14 @@ const LoginPage = () => {
                     <Box sx={{ height: { xs: 74, md: 86 }, mb: { xs: 1.5, md: 2 } }}>
                     {isAdminLogin && (
                       <>
-                        <Typography sx={{ ...labelSx, mb: { xs: 0.35, md: 0.75 }, fontSize: { xs: "0.72rem", md: "0.8rem" } }}>Password</Typography>
+                        <Typography sx={labelSx}>Password</Typography>
                         <TextField
                           placeholder="Enter your password"
                           type={showPassword ? "text" : "password"}
                           fullWidth
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
-                          sx={{ ...fieldSx, "& .MuiInputBase-input": { py: { xs: 1, md: 1.5 }, fontSize: { xs: "0.84rem", md: "0.92rem" } } }}
+                          sx={fieldSx}
                           InputProps={{
                             startAdornment: <InputAdornment position="start"><LockOutlinedIcon sx={{ color: "text.secondary", fontSize: 20 }} /></InputAdornment>,
                             endAdornment: (
@@ -482,7 +489,7 @@ const LoginPage = () => {
                     {isClassLogin && (
                       <>
                         <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
-                          <Typography sx={{ ...labelSx, mb: { xs: 0.35, md: 0.75 }, fontSize: { xs: "0.72rem", md: "0.8rem" } }}>5-digit PIN</Typography>
+                          <Typography sx={labelSx}>5-digit PIN</Typography>
                           <Button size="small" onClick={() => setShowPassword((p) => !p)} sx={{ py: 0, minHeight: 22, minWidth: 0, textTransform: "none", color: accent }}>
                             {showPassword ? "Hide PIN" : "Show PIN"}
                           </Button>

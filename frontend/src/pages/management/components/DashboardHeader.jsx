@@ -12,10 +12,11 @@ import {
 import RefreshOutlinedIcon from "@mui/icons-material/RefreshOutlined";
 import PrintOutlinedIcon from "@mui/icons-material/PrintOutlined";
 
-const SCHOOL_LOGO = import.meta.env.VITE_SCHOOL_LOGO || "/logo.png";
-const SCHOOL_SHORT_NAME = "TVSM H. SEC. SCHOOL";
 
+import useSchoolProfile from "../../../hooks/useSchoolProfile";
 const DashboardHeader = ({ label, isRefetching, onRefresh, onPrint }) => {
+  const { logo: SCHOOL_LOGO, schoolName } = useSchoolProfile();
+  const SCHOOL_SHORT_NAME = (schoolName || "").toUpperCase();
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
 
@@ -68,7 +69,7 @@ const DashboardHeader = ({ label, isRefetching, onRefresh, onPrint }) => {
                 color: "text.primary",
                 letterSpacing: "0.02em",
               }}
-              title="Thakur Virendra Singh Memorial H. Sec. School"
+              title={schoolName}
             >
               {SCHOOL_SHORT_NAME}
             </Typography>

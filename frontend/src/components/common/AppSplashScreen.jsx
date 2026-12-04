@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { Box, Typography, Avatar, useTheme } from "@mui/material";
 import FormatQuoteRoundedIcon from "@mui/icons-material/FormatQuoteRounded";
+import useSchoolProfile from "../../hooks/useSchoolProfile";
 import { getDailyQuoteForUser } from "../../utils/quoteUtils";
 
-const SCHOOL_LOGO = import.meta.env.VITE_SCHOOL_LOGO || "/logo.png";
+const BRAND_LOGO = "/absoftech-logo.png";
 
 const greetingText = () => {
   const hour = new Date().getHours();
@@ -30,6 +31,7 @@ const getTeacherSalutation = (user) => {
  */
 const AppSplashScreen = ({ user, onComplete }) => {
   const theme = useTheme();
+  const { logo: schoolLogo } = useSchoolProfile();
   const isDark = theme.palette.mode === "dark";
   const [isFadingOut, setIsFadingOut] = useState(false);
 
@@ -83,7 +85,7 @@ const AppSplashScreen = ({ user, onComplete }) => {
         }}
       >
         <Avatar
-          src={SCHOOL_LOGO}
+          src={schoolLogo || BRAND_LOGO}
           sx={{
             width: 80,
             height: 80,

@@ -4,8 +4,6 @@ import { applyPlugin } from "jspdf-autotable";
 
 applyPlugin(jsPDF);
 
-const SCHOOL_NAME =
-  import.meta.env.VITE_SCHOOL_NAME || "Thakur Virendra Singh Memorial School";
 
 const COLORS = {
   primary: [13, 27, 62],
@@ -61,7 +59,7 @@ const createPdf = (options = {}) => {
   const pageWidth = doc.internal.pageSize.width;
   const pageHeight = doc.internal.pageSize.height;
 
-  const name = schoolName || SCHOOL_NAME;
+  const name = schoolName || "";
   const address = schoolAddress || "";
   const phone = schoolPhone || "";
   const email = schoolEmail || "";
