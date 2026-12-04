@@ -14,7 +14,7 @@ import { EXAM_STATUS_LABELS, EXAM_STATUS_COLORS, examTypeLabel } from "./examCon
 const apiMsg = (err, fb) =>
   err.response?.data?.errors?.[0]?.message || err.response?.data?.message || fb;
 
-const GRADES = ["A+", "A", "B", "C", "D"];
+const GRADES = ["A+", "A", "B+", "B", "C+", "C", "D"];
 const NUMBER = /^\d+(\.\d{1,2})?$/;
 const round2 = (n) => Math.round(n * 100) / 100;
 const txt = (v) => (v === null || v === undefined ? "" : String(v));

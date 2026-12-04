@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo, memo } from "react";
+import { useState, useEffect, useCallback, useMemo, memo } from "react";
 import {
   Box,
   Paper,
@@ -41,9 +41,7 @@ import PictureAsPdfOutlinedIcon from "@mui/icons-material/PictureAsPdfOutlined";
 import PeopleOutlinedIcon from "@mui/icons-material/PeopleOutlined";
 import TrendingUpOutlinedIcon from "@mui/icons-material/TrendingUpOutlined";
 import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
-import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import HourglassBottomOutlinedIcon from "@mui/icons-material/HourglassBottomOutlined";
-import PrintOutlinedIcon from "@mui/icons-material/PrintOutlined";
 import ClearIcon from "@mui/icons-material/Clear";
 import PageHeader from "../../components/common/PageHeader";
 import EmptyState from "../../components/common/EmptyState";
@@ -91,15 +89,6 @@ const STATUS_CONFIG = {
   },
 };
 
-const SORT_OPTIONS = [
-  { value: "class", label: "Class (Nursery → 12th)" },
-  { value: "percentage-desc", label: "Attendance % (High → Low)" },
-  { value: "percentage-asc", label: "Attendance % (Low → High)" },
-  { value: "absent-desc", label: "Most Absentees" },
-  { value: "unmarked-desc", label: "Most Unmarked" },
-  { value: "status", label: "Status" },
-];
-
 const STUDENT_STATUS_COLORS = {
   Present: {
     color: "#16A34A",
@@ -131,7 +120,7 @@ const DailyReportPage = () => {
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const isXs = useMediaQuery(theme.breakpoints.down("sm"));
 
-  const { user, isAdmin, isTeacher } = useAuth();
+  const { user, isTeacher } = useAuth();
   const { settings } = useSettings();
 
   const [classes, setClasses] = useState([]);
@@ -142,9 +131,9 @@ const DailyReportPage = () => {
   const [refreshKey, setRefreshKey] = useState(0);
 
   const [search, setSearch] = useState("");
-  const [sortBy, setSortBy] = useState("class");
+  const [sortBy] = useState("class");
   const [statusFilter, setStatusFilter] = useState("all");
-  const [hideEmpty, setHideEmpty] = useState(true);
+  const [hideEmpty] = useState(true);
   const [exportAnchor, setExportAnchor] = useState(null);
   const exportOpen = Boolean(exportAnchor);
   const [selectedClassDetail, setSelectedClassDetail] = useState(null);

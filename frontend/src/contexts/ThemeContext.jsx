@@ -1,15 +1,9 @@
-import React, {
-  createContext,
-  useState,
-  useEffect,
-  useCallback,
-  useMemo,
-} from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { ThemeProvider as MuiThemeProvider, CssBaseline } from "@mui/material";
 import { lightTheme, darkTheme } from "../themes/theme";
 import { storage } from "../utils/storageUtils";
+import { ThemeContext } from "./contexts";
 
-export const ThemeContext = createContext(null);
 
 const THEME_MODES = {
   LIGHT: "light",

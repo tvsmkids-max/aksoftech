@@ -298,9 +298,6 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
 
   // ── Footer on every page ───────────────────────────────────────────────
   const pages = doc.internal.getNumberOfPages();
-  const stamp = new Date().toLocaleString("en-IN", {
-    day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: true,
-  });
   for (let p = 1; p <= pages; p += 1) {
     doc.setPage(p);
     const fy = PH - M + 1;

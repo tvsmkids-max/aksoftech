@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent,
   DialogTitle, IconButton, Paper, Stack, Table, TableBody, TableCell,
@@ -49,7 +49,7 @@ const UserManagementPage = () => {
     classApi.list({ limit: 100 }).then((response) => {
       setClasses(response.data?.data?.classes || response.data?.data || []);
     }).catch(() => {});
-  }, []);
+  }, [enqueueSnackbar]);
 
   const toggleStatus = async (user) => {
     try {

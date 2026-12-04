@@ -1,4 +1,3 @@
-import React from "react";
 import { SnackbarProvider } from "notistack";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import AppRouter from "./routes/AppRouter";

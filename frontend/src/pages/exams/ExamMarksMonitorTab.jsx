@@ -36,7 +36,7 @@ const SUB_LABEL = {
 };
 
 const pct = (v) => `${v}%`;
-const GRADES = ["A+", "A", "B", "C", "D"];
+const GRADES = ["A+", "A", "B+", "B", "C+", "C", "D"];
 const baseOf = (r, parts) => ({
   attendance: r.attendance,
   marks: parts ? r.writtenMarks : r.marks,

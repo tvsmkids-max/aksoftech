@@ -1,9 +1,8 @@
-import React from "react";
 import { Box } from "@mui/material";
 
 // Shown on newly released features. Remove the `isNew` flag (or let the date pass) to hide it.
 const NEW_UNTIL = new Date("2027-02-28");
-export const isStillNew = () => Date.now() < NEW_UNTIL.getTime();
+const isStillNew = () => Date.now() < NEW_UNTIL.getTime();
 
 /**
  * Small red ribbon that says NEW. Inline by default; with `corner` it sits

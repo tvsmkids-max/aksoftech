@@ -85,7 +85,7 @@ const usePWA = () => {
             }
           });
         });
-      } catch (err) {
+      } catch {
         // Silent fail for non-PWA environments
       }
     };

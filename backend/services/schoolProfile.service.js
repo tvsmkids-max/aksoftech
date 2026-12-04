@@ -3,6 +3,8 @@
 const fallback = require("../constants/schoolProfile");
 const tenantContext = require("../utils/tenantContext");
 const tenantService = require("./tenant.service");
+const School = require("../models/School.model");
+const { checkImageDataUrl } = require("../utils/imageData");
 
 /**
  * The school identity printed on official documents. It comes from the
@@ -37,4 +39,27 @@ const forRequest = async (opts) => {
   }
 };
 
-module.exports = { forRequest, merge };
+/**
+ * An admin replaces their own school's logo and/or principal signature.
+ * Only these two images can be changed here; "" removes one.
+ */
+const updateImages = async (body, userId) => {
+  const ctx = tenantContext.current();
+  const { school } = await tenantService.resolveForSchoolId(ctx && ctx.schoolId);
+  if (!school || !school._id) {
+    throw Object.assign(new Error("No school record found to save the images on"), { statusCode: 409 });
+  }
+  const set = {};
+  if (body.logo !== undefined) set.logo = checkImageDataUrl(body.logo, "Logo");
+  if (body.principalSignature !== undefined) {
+    set.principalSignature = checkImageDataUrl(body.principalSignature, "Signature");
+  }
+  if (!Object.keys(set).length) {
+    throw Object.assign(new Error("Nothing to update"), { statusCode: 400 });
+  }
+  set.updatedBy = userId;
+  await School.updateOne({ _id: school._id }, { $set: set });
+  return forRequest({ withSignature: true });
+};
+
+module.exports = { forRequest, merge, updateImages };

@@ -1,20 +1,5 @@
-import React, { useState, useMemo } from "react";
-import {
-  Box,
-  Paper,
-  TextField,
-  InputAdornment,
-  Stack,
-  Avatar,
-  Typography,
-  Checkbox,
-  Button,
-  Chip,
-  CircularProgress,
-  Divider,
-  IconButton,
-  Tooltip,
-} from "@mui/material";
+import { useState, useMemo } from "react";
+import { Box, Paper, TextField, InputAdornment, Stack, Avatar, Typography, Checkbox, Button, Chip, CircularProgress, IconButton } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import ClearIcon from "@mui/icons-material/Clear";
 import CheckBoxIcon from "@mui/icons-material/CheckBox";

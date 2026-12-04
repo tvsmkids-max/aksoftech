@@ -1,14 +1,5 @@
-import React, { useState, useCallback, useMemo } from "react";
-import {
-  Box,
-  Paper,
-  Grid,
-  CircularProgress,
-  Typography,
-  useMediaQuery,
-  useTheme,
-  Stack,
-} from "@mui/material";
+import { useState, useCallback, useMemo } from "react";
+import { Box, Paper, Grid, CircularProgress, Typography, useMediaQuery, useTheme } from "@mui/material";
 import PersonIcon from "@mui/icons-material/Person";
 
 import TeacherHeader from "./components/TeacherHeader";
@@ -70,7 +61,7 @@ const TeacherListPage = () => {
     refetch,
   } = useTeacherList(queryParams);
 
-  const allTeachers = teachersData?.data || [];
+  const allTeachers = useMemo(() => teachersData?.data || [], [teachersData]);
 
   // ─── ADVANCED MULTI-COLUMN SORTING & FILTERING ───
   const sortedAndFilteredTeachers = useMemo(() => {

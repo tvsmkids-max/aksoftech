@@ -1,16 +1,9 @@
-import React, {
-  createContext,
-  useReducer,
-  useEffect,
-  useCallback,
-  useRef,
-  useState,
-} from "react";
+import { useReducer, useEffect, useCallback, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import authApi from "../api/authApi";
 import { storage } from "../utils/storageUtils";
+import { AuthContext } from "./contexts";
 
-export const AuthContext = createContext(null);
 
 const initialState = {
   user: null,

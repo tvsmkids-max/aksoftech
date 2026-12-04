@@ -131,7 +131,7 @@ const saveMarksSchema = Joi.object({
         marks: Joi.number().min(0).max(1000).precision(2).allow(null),
         internalMarks: Joi.number().min(0).max(1000).precision(2).allow(null),
         oralMarks: Joi.number().min(0).max(1000).precision(2).allow(null),
-        grade: Joi.string().valid("A+", "A", "B", "C", "D").allow(null),
+        grade: Joi.string().valid("A+", "A", "B+", "B", "C+", "C", "D").allow(null),
         remarks: Joi.string().trim().max(200).allow(""),
       }),
     )
@@ -153,7 +153,7 @@ const correctMarksSchema = Joi.object({
         marks: Joi.number().min(0).max(1000).precision(2).allow(null),
         internalMarks: Joi.number().min(0).max(1000).precision(2).allow(null),
         oralMarks: Joi.number().min(0).max(1000).precision(2).allow(null),
-        grade: Joi.string().valid("A+", "A", "B", "C", "D").allow(null),
+        grade: Joi.string().valid("A+", "A", "B+", "B", "C+", "C", "D").allow(null),
         remarks: Joi.string().trim().max(200).allow(""),
       }),
     )

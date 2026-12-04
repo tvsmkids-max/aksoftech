@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
   Box,
   Paper,
@@ -35,6 +35,7 @@ import sessionApi from "../../api/sessionApi";
 // ✅ NEW: Import Management Access Section
 import ManagementAccessSection from "./components/ManagementAccessSection";
 import ExternalApiSection from "./components/ExternalApiSection";
+import SchoolImagesSection from "./components/SchoolImagesSection";
 
 const TIMEZONES = [
   "Asia/Kolkata",
@@ -547,6 +548,7 @@ const SettingsPage = () => {
               ✅ NEW: MANAGEMENT DASHBOARD ACCESS
               (Positioned at the end, before save panel)
           ═══════════════════════════════════════════════════════ */}
+          <SchoolImagesSection />
           <ManagementAccessSection />
           <ExternalApiSection />
         </Grid>

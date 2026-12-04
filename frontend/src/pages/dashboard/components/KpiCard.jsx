@@ -1,5 +1,5 @@
 import React from "react";
-import { Card, CardContent, Box, Typography, Stack, Chip } from "@mui/material";
+import { Card, CardContent, Box, Typography, Stack } from "@mui/material";
 import TrendingUpOutlinedIcon from "@mui/icons-material/TrendingUpOutlined";
 import TrendingDownOutlinedIcon from "@mui/icons-material/TrendingDownOutlined";
 import TrendingFlatOutlinedIcon from "@mui/icons-material/TrendingFlatOutlined";

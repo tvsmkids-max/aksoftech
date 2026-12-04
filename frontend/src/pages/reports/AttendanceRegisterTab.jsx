@@ -1,25 +1,5 @@
 ﻿import React, { useState, useEffect, useCallback, useMemo } from "react";
-import {
-  Box,
-  Paper,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  TextField,
-  Button,
-  Typography,
-  Stack,
-  Chip,
-  CircularProgress,
-  IconButton,
-  Tooltip,
-  Alert,
-  Divider,
-  Grid,
-  useTheme,
-  useMediaQuery,
-} from "@mui/material";
+import { Box, Paper, FormControl, InputLabel, Select, MenuItem, TextField, Button, Typography, Stack, Chip, CircularProgress, IconButton, Tooltip, Grid, useTheme } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import { useSnackbar } from "notistack";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
@@ -59,7 +39,6 @@ const AttendanceRegisterTab = () => {
   const { settings } = useSettings();
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
   const defaultRange = useMemo(() => getMonthRange(), []);
 

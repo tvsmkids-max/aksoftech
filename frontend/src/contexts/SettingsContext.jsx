@@ -1,15 +1,6 @@
-import React, {
-  createContext,
-  useState,
-  useEffect,
-  useRef,
-  useContext,
-  useCallback,
-} from "react";
+import { useState, useEffect, useRef, useContext, useCallback } from "react";
 import axiosInstance from "../api/axiosInstance";
-import { AuthContext } from "./AuthContext";
-
-export const SettingsContext = createContext(null);
+import { AuthContext, SettingsContext } from "./contexts";
 
 const defaults = {
   schoolName: "School",

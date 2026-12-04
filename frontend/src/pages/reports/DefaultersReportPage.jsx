@@ -44,7 +44,6 @@ const DefaultersReportPage = () => {
   const { enqueueSnackbar } = useSnackbar();
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const isXs = useMediaQuery(theme.breakpoints.down("sm"));
 
   const [classes, setClasses] = useState([]);

@@ -1,5 +1,5 @@
 import PageHeader from "../../components/common/PageHeader";
-import React, { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback } from "react";
 import {
   Box,
   Paper,
@@ -22,9 +22,7 @@ import {
   useTheme,
   alpha,
 } from "@mui/material";
-import { useNavigate } from "react-router-dom";
 import { useSnackbar } from "notistack";
-import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 import SearchIcon from "@mui/icons-material/Search";
 
 import { useClasses, useStudentList } from "../../hooks/useStudents";
@@ -36,7 +34,6 @@ import { formatScholarNo } from "../../utils/formatters";
 // ═══════════════════════════════════════════════════════════════════
 
 const ShiftPage = () => {
-  const navigate = useNavigate();
   const { enqueueSnackbar } = useSnackbar();
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
@@ -54,7 +51,7 @@ const ShiftPage = () => {
     limit: 5000,
     status: "Active",
   });
-  const allStudents = studentsData?.data || [];
+  const allStudents = useMemo(() => studentsData?.data || [], [studentsData]);
 
   // ─── Filter States ───
   const [filterGrade, setFilterGrade] = useState("");
