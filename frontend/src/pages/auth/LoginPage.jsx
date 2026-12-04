@@ -66,7 +66,7 @@ const ContactLinks = ({ color }) => {
       <IconButton component="a" href="https://www.linkedin.com/in/abhishekwani18/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" size="small" sx={iconSx}>
         <LinkedInIcon fontSize="small" />
       </IconButton>
-      <IconButton component="a" href="https://github.com/" target="_blank" rel="noopener noreferrer" aria-label="GitHub" size="small" sx={iconSx}>
+      <IconButton component="a" href="https://github.com/Abhishek8827/" target="_blank" rel="noopener noreferrer" aria-label="GitHub" size="small" sx={iconSx}>
         <GitHubIcon fontSize="small" />
       </IconButton>
       <IconButton component="a" href="mailto:01abhishekwani@gmail.com" aria-label="Email 01abhishekwani@gmail.com" size="small" sx={iconSx}>
