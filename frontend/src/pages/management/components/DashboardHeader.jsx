@@ -1,4 +1,3 @@
-import React from "react";
 import {
   Box,
   Stack,
@@ -14,9 +13,12 @@ import PrintOutlinedIcon from "@mui/icons-material/PrintOutlined";
 
 
 import useSchoolProfile from "../../../hooks/useSchoolProfile";
-const DashboardHeader = ({ label, isRefetching, onRefresh, onPrint }) => {
-  const { logo: SCHOOL_LOGO, schoolName } = useSchoolProfile();
-  const SCHOOL_SHORT_NAME = (schoolName || "").toUpperCase();
+import useSettings from "../../../hooks/useSettings";
+const DashboardHeader = ({ isRefetching, onRefresh, onPrint }) => {
+  const { schoolName: profileName } = useSchoolProfile();
+  const { settings } = useSettings();
+  const schoolName = profileName || settings?.schoolName || "";
+  const SCHOOL_SHORT_NAME = schoolName.toUpperCase();
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
 
@@ -33,31 +35,6 @@ const DashboardHeader = ({ label, isRefetching, onRefresh, onPrint }) => {
     >
       <Box sx={{ px: { xs: 1.5, sm: 2.5, md: 4 }, py: { xs: 1, sm: 1.25 } }}>
         <Stack direction="row" alignItems="center" spacing={1.5}>
-          {/* Logo */}
-          <Box
-            sx={{
-              width: { xs: 36, sm: 42 },
-              height: { xs: 36, sm: 42 },
-              borderRadius: 1.5,
-              bgcolor: isDark ? "#1E293B" : "#F1F5F9",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              overflow: "hidden",
-              flexShrink: 0,
-            }}
-          >
-            <Box
-              component="img"
-              src={SCHOOL_LOGO}
-              alt="Logo"
-              sx={{ width: "82%", height: "82%", objectFit: "contain" }}
-              onError={(e) => {
-                e.currentTarget.style.display = "none";
-              }}
-            />
-          </Box>
-
           {/* School Name */}
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography

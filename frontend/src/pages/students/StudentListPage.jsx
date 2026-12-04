@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo, useEffect } from "react";
+import { useState, useCallback, useMemo } from "react";
 import {
   Box,
   Paper,
@@ -36,7 +36,6 @@ import {
   useDeleteStudent,
   useUpdateStudentStatus,
 } from "../../hooks/useStudents";
-import studentApi from "../../api/studentApi";
 import { exportStudentsToExcel } from "../../utils/exportUtils";
 import { downloadStudentListPdf } from "../../utils/studentListPdf";
 
@@ -128,7 +127,7 @@ const StudentListPage = () => {
   const deleteMutation = useDeleteStudent();
   const updateStatusMutation = useUpdateStudentStatus();
 
-  const allStudents = studentsData?.data || [];
+  const allStudents = useMemo(() => studentsData?.data || [], [studentsData]);
   const paginationTotal = studentsData?.pagination?.total || 0;
 
   const sortedStudents = useMemo(() => {
@@ -386,7 +385,7 @@ const StudentListPage = () => {
       enqueueSnackbar(`✅ Exported ${sortedStudents.length} students`, {
         variant: "success",
       });
-    } catch (err) {
+    } catch {
       enqueueSnackbar("Export failed", { variant: "error" });
     } finally {
       setExporting(false);
@@ -424,7 +423,7 @@ const StudentListPage = () => {
         },
       });
       setConfirmQuickToggle(null);
-    } catch (err) {
+    } catch {
       enqueueSnackbar(
         err.response?.data?.message || "Failed to update status",
         { variant: "error" },

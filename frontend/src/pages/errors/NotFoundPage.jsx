@@ -1,4 +1,3 @@
-import React from "react";
 import { Box, Typography, Button, Paper, alpha } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import SearchOffOutlinedIcon from "@mui/icons-material/SearchOffOutlined";

@@ -7,7 +7,7 @@
 //                         Total = sum of the parts the subject has.
 //  - Grade-only subject:  no marks; a grade from GRADES. Never counted in
 //                         totals/percentage and has no pass/fail.
-const GRADES = Object.freeze(["A+", "A", "B", "C", "D"]);
+const GRADES = Object.freeze(["A+", "A", "B+", "B", "C+", "C", "D"]);
 
 const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 const has = (v) => v !== null && v !== undefined;

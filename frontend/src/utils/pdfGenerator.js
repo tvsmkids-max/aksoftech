@@ -521,7 +521,7 @@ export const generateStudentCertificatePdf = (
   settings,
   userName,
 ) => {
-  const { doc, startY, pageWidth, pageHeight } = createPdf({
+  const { doc, startY, pageWidth } = createPdf({
     title: "Student Attendance Report",
     subtitle: `For the period: ${dateRange.from} to ${dateRange.to}`,
     schoolName: settings?.schoolName,
@@ -676,7 +676,7 @@ export const generateRegisterPdf = (register, settings, userName) => {
     throw new Error("No data to generate PDF");
   }
 
-  const { students, dates, monthGroups, class: classInfo, summary } = register;
+  const { students, dates, class: classInfo, summary } = register;
 
   const fromStr = new Date(summary.dateFrom).toLocaleDateString("en-IN", {
     day: "numeric",

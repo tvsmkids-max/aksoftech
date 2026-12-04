@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import {
   Paper,
   Stack,
@@ -16,8 +16,6 @@ import {
   Collapse,
   Divider,
   Typography,
-  useMediaQuery,
-  useTheme,
 } from "@mui/material";
 import SearchIcon from "@mui/icons-material/Search";
 import ClearIcon from "@mui/icons-material/Clear";
@@ -37,8 +35,6 @@ const StudentFilterBar = ({
   classes = [],
   sections = [],
 }) => {
-  const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const { user } = useAuth();
   const isTeacher = user?.role !== "admin";
   const [showAdvanced, setShowAdvanced] = useState(false);

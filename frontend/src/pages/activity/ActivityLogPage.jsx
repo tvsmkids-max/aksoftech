@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   Box,
   Paper,
@@ -136,7 +136,7 @@ const ActivityLogPage = () => {
   const debouncedSearch = useDebounce(search, 400);
   const [filterModule, setFilterModule] = useState("");
   const [filterAction, setFilterAction] = useState("");
-  const [filterStatus, setFilterStatus] = useState("");
+  const [filterStatus] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
 

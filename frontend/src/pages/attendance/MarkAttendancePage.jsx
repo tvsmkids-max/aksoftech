@@ -216,6 +216,9 @@ const MarkAttendancePage = () => {
     return () => {
       cancelled = true;
     };
+    // selectedClass is only read to avoid overriding a choice; listing it would
+    // reload the class list every time a class is picked.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     settings?.activeSession,
     enqueueSnackbar,

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import {
   Box,
   Paper,
@@ -161,7 +161,6 @@ const PasswordResetDialog = ({ open, cls, onClose }) => {
 //  MAIN PAGE COMPONENT
 // ═══════════════════════════════════════════════════════════════════
 const ClassListPage = () => {
-  const { enqueueSnackbar } = useSnackbar();
   const navigate = useNavigate();
   const { isAdmin } = useAuth();
   const { sessions, activeSession } = useSessions();
@@ -197,7 +196,7 @@ const ClassListPage = () => {
     enabled: !!filters.session,
   });
 
-  const allClasses = classesData?.data || [];
+  const allClasses = useMemo(() => classesData?.data || [], [classesData]);
 
   const filteredClasses = useMemo(() => {
     if (!debouncedSearch) return allClasses;

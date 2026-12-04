@@ -1,4 +1,3 @@
-import React from "react";
 import PageHeader from "../../../components/common/PageHeader";
 
 const ClassHeader = ({ total, isAdmin, onAdd }) => (

@@ -1,4 +1,3 @@
-import React from "react";
 import { Paper, Box, Typography, useTheme, alpha } from "@mui/material";
 
 const StatCard = ({

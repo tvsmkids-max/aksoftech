@@ -15,7 +15,7 @@ const subjectSchema = new mongoose.Schema(
     internalMax: { type: Number, default: 0, min: 0 },
     // Oral/practical part of maxMarks (0 = none). Written = max - internal - oral.
     oralMax: { type: Number, default: 0, min: 0 },
-    // Grade-only subject (e.g. Computer): grade A+..D, no marks/pass-fail.
+    // Grade-only subject (e.g. Computer): grade A+..D (A+, A, B+, B, C+, C, D), no marks/pass-fail.
     gradeOnly: { type: Boolean, default: false },
     displayOrder: { type: Number, default: 0 },
   },

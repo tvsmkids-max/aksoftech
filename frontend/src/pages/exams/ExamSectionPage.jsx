@@ -23,7 +23,7 @@ import { getLastExam } from "../../utils/lastExam";
 import { EXAM_STATUS_COLORS, EXAM_STATUS_LABELS } from "./examConstants";
 
 // Menu pages: pick an examination, open that one section of it (its own page).
-export const SECTIONS = {
+const SECTIONS = {
   classes: { title: "Classes & Subjects", path: "classes", button: "Open classes & subjects" },
   timetable: { title: "Exam Timetable", path: "timetable", button: "Open timetable" },
   "admit-cards": { title: "Admit Cards", path: "admit-cards", button: "Open admit cards" },

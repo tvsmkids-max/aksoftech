@@ -1,31 +1,5 @@
-import React, { useState, useCallback } from "react";
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Typography,
-  Box,
-  Stack,
-  Stepper,
-  Step,
-  StepLabel,
-  CircularProgress,
-  Alert,
-  IconButton,
-  Chip,
-  Avatar,
-  Divider,
-  Table,
-  TableHead,
-  TableBody,
-  TableRow,
-  TableCell,
-  TableContainer,
-  Paper,
-  LinearProgress,
-} from "@mui/material";
+import { useState, useCallback } from "react";
+import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Typography, Box, Stack, Stepper, Step, StepLabel, CircularProgress, Alert, IconButton, Chip, Avatar, Table, TableHead, TableBody, TableRow, TableCell, TableContainer, Paper, LinearProgress } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import { useSnackbar } from "notistack";
 import { useDropzone } from "react-dropzone";
@@ -87,7 +61,7 @@ const StudentImportDialog = ({ open, onClose, onImported }) => {
       enqueueSnackbar("Template downloaded successfully", {
         variant: "success",
       });
-    } catch (err) {
+    } catch {
       enqueueSnackbar("Failed to download template", { variant: "error" });
     } finally {
       setDownloading(false);
@@ -150,7 +124,7 @@ const StudentImportDialog = ({ open, onClose, onImported }) => {
         `Validation complete: ${res.data?.data?.valid || 0} valid rows found`,
         { variant: "info" },
       );
-    } catch (err) {
+    } catch {
       enqueueSnackbar(err.response?.data?.message || "Validation failed", {
         variant: "error",
       });
@@ -171,7 +145,7 @@ const StudentImportDialog = ({ open, onClose, onImported }) => {
         variant: "success",
       });
       if (onImported) onImported();
-    } catch (err) {
+    } catch {
       enqueueSnackbar(err.response?.data?.message || "Import failed", {
         variant: "error",
       });
@@ -200,7 +174,7 @@ const StudentImportDialog = ({ open, onClose, onImported }) => {
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
       enqueueSnackbar("Error report downloaded", { variant: "success" });
-    } catch (err) {
+    } catch {
       enqueueSnackbar("Failed to download error report", { variant: "error" });
     }
   };

@@ -1,4 +1,3 @@
-import React from "react";
 import { Box, Typography, Button, Paper, Stack, alpha } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";

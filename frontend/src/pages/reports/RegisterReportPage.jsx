@@ -1,4 +1,3 @@
-import React from "react";
 import { Box } from "@mui/material";
 import PageHeader from "../../components/common/PageHeader";
 import AttendanceRegisterTab from "./AttendanceRegisterTab";

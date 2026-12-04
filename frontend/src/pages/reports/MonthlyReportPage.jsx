@@ -1,26 +1,5 @@
-import React, { useState, useEffect, useCallback, useMemo, memo } from "react";
-import {
-  Box,
-  Paper,
-  Grid,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
-  Button,
-  Typography,
-  Stack,
-  Card,
-  CardContent,
-  Divider,
-  LinearProgress,
-  IconButton,
-  Tooltip,
-  InputAdornment,
-  TextField,
-  useMediaQuery,
-  useTheme,
-} from "@mui/material";
+import { useState, useEffect, useCallback, useMemo, memo } from "react";
+import { Box, Paper, Grid, FormControl, InputLabel, Select, MenuItem, Button, Typography, Stack, Card, CardContent, LinearProgress, IconButton, Tooltip, InputAdornment, TextField, useMediaQuery, useTheme } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import { useSnackbar } from "notistack";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
@@ -107,7 +86,7 @@ const MonthlyReportPage = () => {
 
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("class");
-  const [hideEmpty, setHideEmpty] = useState(true);
+  const [hideEmpty] = useState(true);
 
   const [selectedClassDetail, setSelectedClassDetail] = useState(null);
 
