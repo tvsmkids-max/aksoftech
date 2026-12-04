@@ -324,30 +324,26 @@ const LoginPage = () => {
       {/* ───── Brand panel ───── */}
       <Box
         sx={{
-          flex: { xs: "0 0 26%", md: "0 0 49%" },
+          flex: { xs: "0 0 auto", md: "0 0 49%" },
           color: "#fff",
-          px: { xs: 2, md: 8 },
-          py: { xs: 1.5, md: 6 },
+          px: { xs: 2.5, md: 8 },
+          py: { xs: 1.75, md: 6 },
           display: "flex",
           flexDirection: "column",
           justifyContent: { xs: "flex-start", md: "space-between" },
-          "@media (max-height: 700px)": {
-            flex: { xs: "0 0 25%", md: "0 0 49%" },
-            py: { xs: 1, md: 6 },
-          },
           position: "relative",
           overflow: "hidden",
           background: `linear-gradient(160deg, rgba(7, 24, 58, 0.86) 0%, rgba(13, 54, 112, 0.78) 100%), url("/login-tech-background.png") center / cover no-repeat`,
         }}
       >
-        <Stack direction="row" spacing={{ xs: 1.25, md: 1.75 }} sx={{ alignItems: "center", minHeight: { xs: 54, md: 68 } }}>
+        <Stack direction="row" spacing={{ xs: 1.25, md: 1.75 }} sx={{ alignItems: "center", minHeight: { xs: 48, md: 68 } }}>
           <Box
             component="img"
             src={logoSrc}
             alt="Absoftech monogram"
             sx={{
-              width: { xs: 54, md: 68 },
-              height: { xs: 54, md: 68 },
+              width: { xs: 46, md: 68 },
+              height: { xs: 46, md: 68 },
               objectFit: "contain",
               bgcolor: "#fff",
               borderRadius: 2,
@@ -369,7 +365,7 @@ const LoginPage = () => {
           </Box>
         </Stack>
 
-        <Box sx={{ my: { xs: 1.75, md: 6 }, position: "relative", zIndex: 1, "@media (max-height: 700px)": { my: { xs: 0.75, md: 6 } } }}>
+        <Box sx={{ my: { xs: 0, md: 6 }, display: { xs: "none", md: "block" }, position: "relative", zIndex: 1 }}>
           <Typography sx={{ display: { xs: "none", md: "block" }, letterSpacing: "0.2em", fontSize: "0.7rem", fontWeight: 700, color: "#67e8f9", mb: 2 }}>
             ATTENDANCE MANAGEMENT SYSTEM
           </Typography>
@@ -393,37 +389,23 @@ const LoginPage = () => {
       </Box>
 
       {/* ───── Sign-in panel ───── */}
-      <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", px: { xs: 2, md: 8 }, py: { xs: 0.5, md: 4 }, mt: { xs: -2.5, md: 0 }, position: "relative", zIndex: 1, bgcolor: { xs: "background.default", md: "transparent" }, borderTopLeftRadius: { xs: 3, md: 0 }, borderTopRightRadius: { xs: 3, md: 0 } }}>
+      <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", px: { xs: 2.5, md: 8 }, py: { xs: 1, md: 4 }, position: "relative", zIndex: 1 }}>
         <Stack direction="row" sx={{ display: { xs: "none", md: "flex" }, justifyContent: "flex-end", alignItems: "center", gap: 0.75, color: "text.secondary", fontSize: "0.75rem" }}>
           <VerifiedUserOutlinedIcon sx={{ fontSize: 16, color: accent }} /> Secure school portal
         </Stack>
 
-        <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "center", width: "100%", maxWidth: 440, mx: "auto", py: { xs: 0, md: 3 } }}>
-          <Box
-            sx={{
-              width: "100%",
-              px: { xs: 2, md: 0 },
-              py: { xs: 2.25, md: 0 },
-              border: { xs: "1px solid", md: "none" },
-              borderColor: "divider",
-              borderRadius: { xs: 3, md: 0 },
-              bgcolor: { xs: "background.paper", md: "transparent" },
-              boxShadow: { xs: "0 12px 32px rgba(15, 23, 42, 0.08)", md: "none" },
-              "@media (max-height: 700px)": {
-                py: { xs: 1.25, md: 0 },
-              },
-            }}
-          >
+        <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "center", width: "100%", maxWidth: 440, mx: "auto", py: { xs: 0, md: 3 }, overflowY: "auto", "&::-webkit-scrollbar": { display: "none" }, scrollbarWidth: "none" }}>
+          <Box sx={{ width: "100%" }}>
             {isLoading ? (
               <Box sx={{ textAlign: "center" }}><CircularProgress size={28} /></Box>
             ) : (
               <>
-              <Box sx={{ display: { xs: "none", md: "block" } }}>
-                <Typography sx={{ color: accent, letterSpacing: "0.16em", fontSize: "0.7rem", fontWeight: 700 }}>WELCOME BACK</Typography>
-                <Typography component="h1" sx={{ fontWeight: 800, fontSize: "2rem", letterSpacing: "-0.02em", mt: 0.5, lineHeight: 1.15 }}>
+              <Box sx={{ mb: { xs: 1.5, md: 0 } }}>
+                <Typography sx={{ color: accent, letterSpacing: "0.16em", fontSize: { xs: "0.62rem", md: "0.7rem" }, fontWeight: 700 }}>WELCOME BACK</Typography>
+                <Typography component="h1" sx={{ fontWeight: 800, fontSize: { xs: "1.4rem", md: "2rem" }, letterSpacing: "-0.02em", mt: 0.5, lineHeight: 1.15 }}>
                   Sign in to your account
                 </Typography>
-                <Typography sx={{ color: "text.secondary", mt: 1, mb: 3, fontSize: "0.9rem" }}>
+                <Typography sx={{ color: "text.secondary", mt: { xs: 0.5, md: 1 }, mb: { xs: 0, md: 3 }, fontSize: { xs: "0.82rem", md: "0.9rem" } }}>
                   Choose your account to get started.
                 </Typography>
               </Box>
@@ -471,6 +453,8 @@ const LoginPage = () => {
                       </Select>
                     </FormControl>
 
+                    {/* Same height for password and PIN so the page never jumps */}
+                    <Box sx={{ height: { xs: 74, md: 86 }, mb: { xs: 1.5, md: 2 } }}>
                     {isAdminLogin && (
                       <>
                         <Typography sx={{ ...labelSx, mb: { xs: 0.35, md: 0.75 }, fontSize: { xs: "0.72rem", md: "0.8rem" } }}>Password</Typography>
@@ -480,7 +464,7 @@ const LoginPage = () => {
                           fullWidth
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
-                          sx={{ mb: { xs: 1, md: 2.5 }, ...fieldSx, "& .MuiInputBase-input": { py: { xs: 1, md: 1.5 }, fontSize: { xs: "0.84rem", md: "0.92rem" } } }}
+                          sx={{ ...fieldSx, "& .MuiInputBase-input": { py: { xs: 1, md: 1.5 }, fontSize: { xs: "0.84rem", md: "0.92rem" } } }}
                           InputProps={{
                             startAdornment: <InputAdornment position="start"><LockOutlinedIcon sx={{ color: "text.secondary", fontSize: 20 }} /></InputAdornment>,
                             endAdornment: (
@@ -497,8 +481,13 @@ const LoginPage = () => {
 
                     {isClassLogin && (
                       <>
-                        <Typography sx={{ ...labelSx, mb: { xs: 0.35, md: 0.75 }, fontSize: { xs: "0.72rem", md: "0.8rem" } }}>5-digit PIN</Typography>
-                        <Stack direction="row" spacing={{ xs: 0.75, md: 1 }} sx={{ mb: { xs: 0.5, md: 1 }, justifyContent: "space-between" }}>
+                        <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
+                          <Typography sx={{ ...labelSx, mb: { xs: 0.35, md: 0.75 }, fontSize: { xs: "0.72rem", md: "0.8rem" } }}>5-digit PIN</Typography>
+                          <Button size="small" onClick={() => setShowPassword((p) => !p)} sx={{ py: 0, minHeight: 22, minWidth: 0, textTransform: "none", color: accent }}>
+                            {showPassword ? "Hide PIN" : "Show PIN"}
+                          </Button>
+                        </Stack>
+                        <Stack direction="row" spacing={{ xs: 0.75, md: 1 }} sx={{ justifyContent: "space-between" }}>
                           {pinDigits.map((d, i) => (
                             <TextField
                               key={i}
@@ -508,16 +497,14 @@ const LoginPage = () => {
                               onPaste={handlePinPaste}
                               inputRef={(el) => (pinRefs.current[i] = el)}
                               type={showPassword ? "text" : "password"}
-                              inputProps={{ inputMode: "numeric", maxLength: 1, "aria-label": `PIN digit ${i + 1}`, style: { textAlign: "center", fontWeight: 800, fontSize: "1.1rem", padding: "9px 0" } }}
+                              inputProps={{ inputMode: "numeric", maxLength: 1, "aria-label": `PIN digit ${i + 1}`, style: { textAlign: "center", fontWeight: 800, fontSize: "1.1rem", padding: "10px 0" } }}
                               sx={{ flex: 1, ...fieldSx }}
                             />
                           ))}
                         </Stack>
-                        <Button size="small" onClick={() => setShowPassword((p) => !p)} sx={{ mb: { xs: 1, md: 2 }, py: 0, minHeight: 28, textTransform: "none", color: accent }}>
-                          {showPassword ? "Hide PIN" : "Show PIN"}
-                        </Button>
                       </>
                     )}
+                    </Box>
 
                     <Button
                       type="submit"
@@ -534,11 +521,11 @@ const LoginPage = () => {
                 )}
               </Box>
 
-              <Stack direction="row" spacing={1.25} sx={{ display: { xs: "none", md: "flex" }, mt: 3, p: 1.75, borderRadius: 2, bgcolor: "action.hover", alignItems: "center" }}>
+              <Stack direction="row" spacing={1.25} sx={{ display: "flex", mt: { xs: 1.5, md: 3 }, p: { xs: 1.1, md: 1.75 }, borderRadius: 2, bgcolor: "action.hover", alignItems: "center" }}>
                 <LockOutlinedIcon sx={{ color: accent, fontSize: 20 }} />
                 <Box>
                   <Typography sx={{ fontWeight: 700, fontSize: "0.8rem" }}>Need help signing in?</Typography>
-                  <Typography sx={{ fontSize: "0.75rem", color: "text.secondary" }}>Contact the school administrator for account details.</Typography>
+                  <Typography sx={{ fontSize: { xs: "0.7rem", md: "0.75rem" }, color: "text.secondary", lineHeight: 1.35 }}>Contact the school administrator for account details.</Typography>
                 </Box>
               </Stack>
 
