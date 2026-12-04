@@ -23,3 +23,10 @@ test("empty record falls back so the header never goes blank", () => {
 test("name is used when nameLines is empty", () => {
   assert.deepStrictEqual(merge({ name: "Only Name", nameLines: [] }).nameLines, ["Only Name"]);
 });
+
+test("principal signature is only included when asked for", () => {
+  const school = { name: "X", principalSignature: "data:image/png;base64,AAA", logo: "data:image/png;base64,BBB" };
+  assert.strictEqual(merge(school).principalSignature, undefined);
+  assert.strictEqual(merge(school, { withSignature: true }).principalSignature, "data:image/png;base64,AAA");
+  assert.strictEqual(merge(school).logo, "data:image/png;base64,BBB");
+});

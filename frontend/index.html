@@ -2,8 +2,8 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/SOFTECH-logo-minimal.png" type="image/png" />
-    <link rel="apple-touch-icon" href="/SOFTECH-logo-minimal.png" />
+    <link rel="icon" href="/favicon-64.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover"
@@ -27,7 +27,7 @@
     <meta property="og:title" content="Absoftech Attendance Management System" />
     <meta property="og:description" content="Attendance Management System" />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/logo.png" />
+    <meta property="og:image" content="/absoftech-logo.png" />
 
     <!-- 🌟 NEW: Premium SaaS Font (Inter) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -83,6 +83,35 @@
         transition: opacity 0.4s ease;
       }
 
+      .boot-mark {
+        position: relative;
+        width: 92px;
+        height: 92px;
+        display: grid;
+        place-items: center;
+        border-radius: 22px;
+        background: #fff;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+      }
+      .boot-mark img {
+        width: 64px;
+        height: 64px;
+        object-fit: contain;
+      }
+      .boot-ring {
+        position: absolute;
+        inset: -10px;
+        border-radius: 30px;
+        border: 3px solid rgba(29, 78, 216, 0.15);
+        border-top-color: #1d4ed8;
+        animation: boot-spin 0.9s linear infinite;
+      }
+      @keyframes boot-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
       #root-loader.hidden {
         opacity: 0;
         pointer-events: none;
@@ -100,13 +129,10 @@
     <div id="root"></div>
 
     <div id="root-loader">
-      <img
-        src="/loader.svg"
-        alt=""
-        width="90"
-        height="90"
-        style="object-fit: contain"
-      />
+      <div class="boot-mark">
+        <span class="boot-ring"></span>
+        <img src="/absoftech-logo.png" alt="Absoftech" width="64" height="64" />
+      </div>
     </div>
 
     <script type="module" src="/src/main.jsx"></script>

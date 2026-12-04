@@ -2,12 +2,10 @@ import { jsPDF } from "jspdf";
 import { stampPowered } from "./pdfFooter";
 import { downloadPdf, printPdf } from "./pdfGenerator"; // also registers autotable
 import { loadLogo } from "./examAdmitCardPdf";
+import { schoolNameFromProfile } from "./schoolAssets";
 
 const imgType = (img) => (img.dataUrl.startsWith("data:image/jpeg") ? "JPEG" : "PNG");
 
-const SCHOOL_NAME =
-  import.meta.env.VITE_SCHOOL_NAME ||
-  "Thakur Virendra Singh Memorial Higher Secondary School, Nepanagar";
 
 const longDate = (key) =>
   new Date(`${key}T00:00:00Z`).toLocaleDateString("en-GB", {
@@ -36,7 +34,7 @@ const instructionLines = (text) =>
  * One page per level (Pre-Primary / Primary / Higher), laid out like the school's printed timetable.
  * `logo` ({dataUrl,w,h}) is optional.
  */
-export const buildTimetablePdf = ({ exam, groups, logo }) => {
+export const buildTimetablePdf = ({ exam, groups, logo, schoolName = "" }) => {
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   const W = doc.internal.pageSize.getWidth();
   const lines = instructionLines(exam.instructions);
@@ -50,7 +48,7 @@ export const buildTimetablePdf = ({ exam, groups, logo }) => {
     doc.setFont("times", "bold");
     doc.setFontSize(18);
     doc.setTextColor(110);
-    const nameLines = doc.splitTextToSize(SCHOOL_NAME.toUpperCase(), W - 60);
+    const nameLines = doc.splitTextToSize((schoolName || "").toUpperCase(), W - 60);
     doc.text(nameLines, W / 2, 16, { align: "center" });
     doc.setTextColor(0);
     let y = 16 + nameLines.length * 7 + 4;
@@ -111,6 +109,6 @@ export const buildTimetablePdf = ({ exam, groups, logo }) => {
 };
 
 export const downloadTimetablePdf = async (args, filename) =>
-  downloadPdf(buildTimetablePdf({ ...args, logo: await loadLogo() }), filename);
+  downloadPdf(buildTimetablePdf({ ...args, logo: await loadLogo(), schoolName: args.schoolName || (await schoolNameFromProfile()) }), filename);
 export const printTimetablePdf = async (args) =>
-  printPdf(buildTimetablePdf({ ...args, logo: await loadLogo() }));
+  printPdf(buildTimetablePdf({ ...args, logo: await loadLogo(), schoolName: args.schoolName || (await schoolNameFromProfile()) }));

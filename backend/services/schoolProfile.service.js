@@ -10,7 +10,7 @@ const tenantService = require("./tenant.service");
  * codes, logo); anything the record leaves empty falls back to the built-in
  * profile so documents never lose their header.
  */
-const merge = (school) => {
+const merge = (school, { withSignature = false } = {}) => {
   const s = school || {};
   const lines = Array.isArray(s.nameLines) && s.nameLines.length ? s.nameLines : s.name ? [s.name] : fallback.nameLines;
   return {
@@ -23,16 +23,17 @@ const merge = (school) => {
     phone: s.phone || "",
     email: s.email || "",
     logo: s.logo || null,
+    ...(withSignature ? { principalSignature: s.principalSignature || null } : {}),
   };
 };
 
-const forRequest = async () => {
+const forRequest = async (opts) => {
   try {
     const ctx = tenantContext.current();
     const { school } = await tenantService.resolveForSchoolId(ctx && ctx.schoolId);
-    return merge(school);
+    return merge(school, opts);
   } catch {
-    return merge(null);
+    return merge(null, opts);
   }
 };
 

@@ -2,9 +2,8 @@ import { jsPDF } from "jspdf";
 import { stampPowered } from "./pdfFooter";
 import { downloadPdf } from "./pdfGenerator"; // also registers autotable
 import { loadLogo } from "./examAdmitCardPdf";
+import { schoolNameFromProfile } from "./schoolAssets";
 
-const SCHOOL_NAME =
-  import.meta.env.VITE_SCHOOL_NAME || "Thakur Virendra Singh Memorial School";
 const UP = (v) => String(v || "").toUpperCase();
 const imgType = (img) => (img.dataUrl.startsWith("data:image/jpeg") ? "JPEG" : "PNG");
 
@@ -20,7 +19,7 @@ const fmtDob = (d) => {
  * Student list as a PDF: S.No, Scholar No., Name, Father's name, DOB, Mobile.
  * `title` e.g. "Class 4TH - A". Students are listed in the order given.
  */
-export const buildStudentListPdf = ({ students, title, logo }) => {
+export const buildStudentListPdf = ({ students, title, logo, schoolName = "" }) => {
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   const W = doc.internal.pageSize.getWidth();
   if (logo) {
@@ -29,7 +28,7 @@ export const buildStudentListPdf = ({ students, title, logo }) => {
   }
   doc.setFont("helvetica", "bold");
   doc.setFontSize(14);
-  doc.text(SCHOOL_NAME.toUpperCase(), W / 2, 15, { align: "center" });
+  doc.text(schoolName.toUpperCase(), W / 2, 15, { align: "center" });
   doc.setFontSize(11);
   doc.text(`STUDENT LIST${title ? ` - ${title}` : ""}`, W / 2, 22, { align: "center" });
   doc.setFont("helvetica", "normal");
@@ -66,4 +65,4 @@ export const buildStudentListPdf = ({ students, title, logo }) => {
 };
 
 export const downloadStudentListPdf = async (args, filename) =>
-  downloadPdf(buildStudentListPdf({ ...args, logo: await loadLogo() }), filename);
+  downloadPdf(buildStudentListPdf({ ...args, logo: await loadLogo(), schoolName: args.schoolName || (await schoolNameFromProfile()) }), filename);

@@ -142,7 +142,7 @@ class ExamAdmitCardService {
         endDate: exam.endDate,
         instructions: exam.instructions || "",
       },
-      school: await schoolProfile.forRequest(),
+      school: await schoolProfile.forRequest({ withSignature: true }),
       examWarnings,
       classes,
       cards,

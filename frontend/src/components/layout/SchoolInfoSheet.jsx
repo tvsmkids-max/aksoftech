@@ -21,9 +21,9 @@ import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import ArrowForwardOutlinedIcon from "@mui/icons-material/ArrowForwardOutlined";
 import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import { useNavigate } from "react-router-dom";
+import useSchoolProfile from "../../hooks/useSchoolProfile";
 import useAuth from "../../hooks/useAuth";
 
-const SCHOOL_LOGO = import.meta.env.VITE_SCHOOL_LOGO || "/logo.png";
 
 const InfoRow = ({ icon, label, value }) => {
   const theme = useTheme();
@@ -82,8 +82,9 @@ const InfoRow = ({ icon, label, value }) => {
 const SchoolInfoSheet = ({ open, onClose, settings }) => {
   const navigate = useNavigate();
   const { isAdmin } = useAuth();
+  const { logo: SCHOOL_LOGO, schoolName: profileSchoolName } = useSchoolProfile();
 
-  const schoolName = settings?.schoolName || "School";
+  const schoolName = settings?.schoolName || profileSchoolName || "School";
   const sessionName =
     settings?.activeSession && typeof settings.activeSession === "object"
       ? settings.activeSession.name

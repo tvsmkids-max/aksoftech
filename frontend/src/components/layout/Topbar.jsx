@@ -21,14 +21,12 @@ import useAuth from "../../hooks/useAuth";
 import useSettings from "../../hooks/useSettings";
 import useThemeMode from "../../hooks/useThemeMode";
 import usePlatformBrand from "../../hooks/usePlatformBrand";
+import useSchoolProfile from "../../hooks/useSchoolProfile";
 import SchoolInfoSheet from "./SchoolInfoSheet";
 
 // ✅ Correct quote import
 import { getDailyQuoteForUser } from "../../utils/quoteUtils";
 
-const SCHOOL_LOGO = import.meta.env.VITE_SCHOOL_LOGO || "/logo.png";
-const DEFAULT_SCHOOL_NAME =
-  import.meta.env.VITE_SCHOOL_NAME || "Thakur Virendra Singh Memorial School";
 
 const getShortName = (fullName) => {
   if (!fullName) return "SCHOOL";
@@ -44,6 +42,7 @@ const getShortName = (fullName) => {
 const Topbar = ({ onMenuClick }) => {
   const navigate = useNavigate();
   const { user, logout, isAdmin } = useAuth();
+  const { logo: SCHOOL_LOGO, schoolName: profileSchoolName } = useSchoolProfile();
   const { settings } = useSettings();
   const { brand } = usePlatformBrand();
   const { isDark, toggleTheme } = useThemeMode();
@@ -67,7 +66,7 @@ const Topbar = ({ onMenuClick }) => {
   const fullSchoolName =
     settings?.schoolName && settings.schoolName !== "Setup Required"
       ? settings.schoolName
-      : DEFAULT_SCHOOL_NAME;
+      : profileSchoolName || "";
 
   const displayName = isMobile ? getShortName(fullSchoolName) : fullSchoolName;
   const classLabel = isClassUser
@@ -153,12 +152,14 @@ const Topbar = ({ onMenuClick }) => {
                 p: 0.4,
               }}
             >
-              <Box
-                component="img"
-                src={SCHOOL_LOGO}
-                alt=""
-                sx={{ width: "100%", height: "100%", objectFit: "contain" }}
-              />
+              {SCHOOL_LOGO && (
+                <Box
+                  component="img"
+                  src={SCHOOL_LOGO}
+                  alt=""
+                  sx={{ width: "100%", height: "100%", objectFit: "contain" }}
+                />
+              )}
             </Box>
 
             <Box sx={{ minWidth: 0, flex: { xs: 1, md: "none" } }}>

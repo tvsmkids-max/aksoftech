@@ -1,6 +1,7 @@
 import { jsPDF } from "jspdf";
 import { downloadPdf, printPdf } from "./pdfGenerator"; // also registers autotable
 import { POWERED_TEXT } from "./pdfFooter";
+import { getSchoolProfile, imageFromDataUrl } from "./schoolAssets";
 
 // Simple admit card: 6 cards per landscape A4 page (2 columns x 3 rows), a new page for
 // every class. No fee information is ever shown or used. No photo, no timetable.
@@ -24,38 +25,14 @@ const CARD_H = 60;
 const GAP_Y = 3;
 const PER_PAGE = COLS * ROWS;
 
-// Existing application assets in /public. A missing file never blocks a card.
-// (A host's SPA fallback can answer 200 with HTML, so the type must be an image.)
-const loadImage = async (url) => {
-  try {
-    const res = await fetch(url);
-    if (!res.ok) return null;
-    const blob = await res.blob();
-    if (!blob.type.startsWith("image/")) return null;
-    const dataUrl = await new Promise((resolve, reject) => {
-      const fr = new FileReader();
-      fr.onload = () => resolve(fr.result);
-      fr.onerror = reject;
-      fr.readAsDataURL(blob);
-    });
-    const size = await new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () => resolve({ w: img.naturalWidth, h: img.naturalHeight });
-      img.onerror = () => resolve(null);
-      img.src = dataUrl;
-    });
-    return size ? { dataUrl, ...size } : null;
-  } catch {
-    return null;
-  }
-};
-export const loadLogo = () => loadImage("/logo.png");
-// Faint background logo: the white-background JPG, falling back to the PNG.
-export const loadWatermark = async () => (await loadImage("/logo.jpg")) || loadImage("/logo.png");
+// The school's own uploaded logo (a document never blocks if there is none).
+export const loadLogo = async () => imageFromDataUrl((await getSchoolProfile())?.logo);
+// Faint background logo: the same uploaded logo.
+export const loadWatermark = loadLogo;
 // The signature is darkened (alpha kept) so a light-coloured pen still prints
 // clearly on a black-and-white printer.
 export const loadSignature = async () => {
-  const img = await loadImage("/principal-signature.png");
+  const img = await imageFromDataUrl((await getSchoolProfile())?.principalSignature);
   if (!img || typeof document === "undefined") return img;
   try {
     const el = await new Promise((resolve, reject) => {

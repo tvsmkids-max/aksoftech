@@ -246,7 +246,7 @@ const TeacherResetPasswordDialog = ({ open, onClose, teacher, onSuccess }) => {
                     mt: 2,
                     p: 1.5,
                     borderRadius: 2,
-                    (t) => alpha(t.palette.success.main, 0.14),
+                    bgcolor: (t) => alpha(t.palette.success.main, 0.14),
                     border: "1px solid",
                     borderColor: "success.light",
                   }}
