@@ -433,8 +433,17 @@ export default function ExamMarksMonitorTab({ exam, onChanged }) {
       if (type === "lock") await examApi.lockMarks(exam._id, cls.class._id);
       if (type === "submit") await examApi.adminSubmitMarks(exam._id, cls.class._id);
       if (type === "unlock") await examApi.unlockMarks(exam._id, cls.class._id, reason);
+      if (type === "close") await examApi.closeClassResults(exam._id, cls.class._id);
+      if (type === "open") await examApi.publishClassResults(exam._id, cls.class._id);
       enqueueSnackbar(
-        { reopen: "Marks reopened", lock: "Marks locked", unlock: "Marks unlocked", submit: "Marks submitted" }[type],
+        {
+          reopen: "Marks reopened",
+          lock: "Marks locked, result calculated and published",
+          unlock: "Marks unlocked, result withdrawn",
+          submit: "Marks submitted",
+          close: "Result closed",
+          open: "Result opened",
+        }[type],
         { variant: "success" },
       );
       setAction(null);
@@ -448,6 +457,8 @@ export default function ExamMarksMonitorTab({ exam, onChanged }) {
   if (!data) return null;
 
   const reviewable = ["marks_entry_in_progress", "marks_submitted"].includes(data.exam.status);
+  // Locked classes can be unlocked, and their result opened or closed, until the exam moves on.
+  const resultsLive = ["marks_entry_in_progress", "marks_submitted", "results_prepared", "results_published"].includes(data.exam.status);
   const entryOpen = ["ongoing", "completed", "marks_entry_in_progress"].includes(data.exam.status);
   const s = data.summary;
 
@@ -496,7 +507,25 @@ export default function ExamMarksMonitorTab({ exam, onChanged }) {
                   </Button>
                 </>
               )}
-              {reviewable && st === "locked" && (
+              {st === "locked" && (
+                <Chip
+                  size="small"
+                  color={c.result === "open" ? "success" : "default"}
+                  variant={c.result === "open" ? "filled" : "outlined"}
+                  label={c.result === "open" ? "Result open" : c.result === "closed" ? "Result closed" : "No result"}
+                />
+              )}
+              {resultsLive && st === "locked" && c.result === "open" && (
+                <Button size="small" onClick={() => setAction({ type: "close", cls: c })}>
+                  Close result
+                </Button>
+              )}
+              {resultsLive && st === "locked" && c.result === "closed" && (
+                <Button size="small" variant="outlined" onClick={() => setAction({ type: "open", cls: c })}>
+                  Open result
+                </Button>
+              )}
+              {resultsLive && st === "locked" && (
                 <Button size="small" onClick={() => setAction({ type: "unlock", cls: c })}>
                   Unlock
                 </Button>
@@ -559,17 +588,19 @@ export default function ExamMarksMonitorTab({ exam, onChanged }) {
       {action && (
         <ReasonDialog
           title={
-            { reopen: "Reopen marks entry", lock: "Approve and lock marks", unlock: "Unlock marks", submit: "Submit marks on behalf of the class" }[action.type]
+            { reopen: "Reopen marks entry", lock: "Approve and lock marks", unlock: "Unlock marks", submit: "Submit marks on behalf of the class", close: "Close result", open: "Open result" }[action.type]
           }
           text={
             {
               reopen: "The class teacher will be able to edit and resubmit. All current marks are kept in the audit history.",
-              lock: "Locked marks cannot be edited, corrected or reopened until you unlock them.",
-              unlock: "Marks return to Submitted status so they can be corrected or reopened.",
+              lock: "The class result is calculated and published automatically. Locked marks cannot be edited, corrected or reopened until you unlock them.",
+              unlock: "This class's result is withdrawn and the marks return to Submitted status so they can be corrected. Approve and lock again to publish the new result.",
+              close: "The result is hidden from the class teacher and from report cards. Nothing is recalculated; you can open it again at any time.",
+              open: "The result becomes visible to the class teacher and on report cards again.",
               submit: "Every subject must be complete. After submitting, the class teacher can no longer edit these marks unless you reopen them.",
             }[action.type]
           }
-          confirmLabel={{ reopen: "Reopen", lock: "Lock", unlock: "Unlock", submit: "Submit" }[action.type]}
+          confirmLabel={{ reopen: "Reopen", lock: "Approve & lock", unlock: "Unlock", submit: "Submit", close: "Close", open: "Open" }[action.type]}
           requireReason={["reopen", "unlock"].includes(action.type)}
           onCancel={() => setAction(null)}
           onConfirm={runAction}

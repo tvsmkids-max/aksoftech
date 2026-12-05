@@ -391,6 +391,11 @@ const publishClassResults = [
   }),
 ];
 
+const closeClassResults = asyncHandler(async (req, res) => {
+  const data = await examResult.closeClass(req.params.id, req.params.classId, req.user, req);
+  return sendResponse(res).success({ message: "Class results closed", data });
+});
+
 const withdrawClassResults = [
   validateBody(withdrawResultsSchema),
   asyncHandler(async (req, res) => {
@@ -443,6 +448,11 @@ const renameSubject = [
 const removeSubject = asyncHandler(async (req, res) =>
   sendResponse(res).success({ message: "Subject removed", data: await examSubject.remove(req.params.subjectId, req.user, req) }),
 );
+
+const exportMarks = asyncHandler(async (req, res) => {
+  const data = await examReport.marksExport(req.params.id);
+  return sendResponse(res).success({ message: "Marks export ready", data });
+});
 
 const runReport = [
   validateQuery(reportQuerySchema),
@@ -520,6 +530,8 @@ module.exports = {
   calculateClassResults,
   publishClassSummary,
   publishClassResults,
+  closeClassResults,
+  exportMarks,
   withdrawClassResults,
   listResults,
   publishSummary,

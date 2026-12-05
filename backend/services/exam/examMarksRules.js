@@ -18,6 +18,17 @@ const componentMax = (s) => {
   return { written: round2((s.maxMarks || 0) - internal - oral), internal, oral };
 };
 
+/**
+ * Pass/Fail of one subject. It depends on the WRITTEN marks only, compared with the
+ * passing marks set for the subject (internal and oral marks never help a student
+ * pass). A subject without parts has a single mark, which is its written mark.
+ */
+const subjectResult = (subject, m) => {
+  const { internal, oral } = componentMax(subject);
+  const written = internal > 0 || oral > 0 ? m.writtenMarks : m.marks;
+  return written >= subject.passingMarks ? "pass" : "fail";
+};
+
 // A row counts as entered once it can be scored: absent, graded, or complete.
 const isEntered = (d) => d.attendance === "absent" || has(d.marks) || has(d.grade);
 
@@ -113,4 +124,4 @@ const sameSnapshot = (a, b) =>
   a.grade === b.grade &&
   a.remarks === b.remarks;
 
-module.exports = { GRADES, round2, componentMax, isEntered, normalizeEntry, snapshot, sameSnapshot };
+module.exports = { GRADES, round2, componentMax, subjectResult, isEntered, normalizeEntry, snapshot, sameSnapshot };

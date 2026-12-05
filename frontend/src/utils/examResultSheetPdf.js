@@ -2,6 +2,7 @@ import { jsPDF } from "jspdf";
 import { applyPlugin } from "jspdf-autotable";
 import { downloadPdf, printPdf } from "./pdfGenerator";
 import { POWERED_TEXT } from "./pdfFooter";
+import { MAX_RANK } from "./examRank";
 
 applyPlugin(jsPDF);
 
@@ -65,11 +66,12 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   const maxTotal = plan.reduce((a, g) => a + g.max, 0);
   const multi = plan.some((g) => g.cols.length > 1); // needs a W/I/T sub-header row
 
-  const NAVY = [0, 0, 0]; // black & white printers: no colour, light greys only
-  const HEAD_FILL = [228, 228, 228];
-  const INFO_FILL = [244, 244, 244];
-  const LINE = [140, 140, 140];
-  const ZEBRA = [250, 250, 250];
+  // Black & white printers: pure black on white, no grey fills (grey prints as dark dots).
+  const NAVY = [0, 0, 0];
+  const HEAD_FILL = [255, 255, 255];
+  const INFO_FILL = [255, 255, 255];
+  const LINE = [0, 0, 0];
+  const ZEBRA = [255, 255, 255];
   const SF = "helvetica";
 
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
@@ -96,7 +98,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   ]
     .filter(Boolean)
     .join("  |  ");
-  const PAGE_BG = [251, 251, 251];
+  const PAGE_BG = [255, 255, 255];
   const paintBg = () => {
     doc.setFillColor(...PAGE_BG);
     doc.rect(0, 0, PW, PH, "F");
@@ -131,7 +133,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
     hy += 5;
     doc.setFont(SF, "normal");
     doc.setFontSize(8);
-    doc.setTextColor(70, 70, 70);
+    doc.setTextColor(0, 0, 0);
     doc.text(sch.address, PW / 2 + (logo ? (logoW + 4) / 2 : 0), hy, { align: "center" });
   }
   if (idLine) {
@@ -144,10 +146,10 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   hy = Math.max(hy, M + 1 + logoH) + 6.5;
   doc.setFont(SF, "bold");
   doc.setFontSize(11);
-  doc.setTextColor(70, 70, 70);
+  doc.setTextColor(0, 0, 0);
   doc.text(title, PW / 2, hy, { align: "center" });
   doc.setDrawColor(...NAVY);
-  doc.setLineWidth(0.8);
+  doc.setLineWidth(0.5);
   doc.line(M, hy + 3, PW - M, hy + 3);
 
   // Info boxes: class | examination | maximum marks.
@@ -226,7 +228,8 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   }
 
   // Rank: by percentage among students with a complete result; equal
-  // percentages share a rank (1, 1, 3 ...). Incomplete results are not ranked.
+  // percentages share a rank (1, 1, 3 ...). Incomplete results are not ranked and
+  // only positions 1 to 10 are printed.
   const rankOf = new Map();
   if (!blank) {
     const scored = students
@@ -235,7 +238,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
     let r = 0;
     scored.forEach((s, i) => {
       if (i === 0 || s.totals[type].percentage !== scored[i - 1].totals[type].percentage) r = i + 1;
-      rankOf.set(s, r);
+      if (r <= MAX_RANK) rankOf.set(s, r);
     });
   }
   const rows = students.map((s, i) => {
@@ -264,8 +267,8 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
     theme: "grid",
     tableWidth: TW,
     margin: { left: M, right: M, top: M, bottom: footH + 2 },
-    styles: { font: SF, fontSize: bodyFs, cellPadding: { top: 1, bottom: 1, left: 2, right: 2 }, lineColor: LINE, lineWidth: 0.25, textColor: [0, 0, 0], valign: "middle", overflow: "linebreak" },
-    headStyles: { fillColor: HEAD_FILL, textColor: NAVY, fontStyle: "bold", halign: "center", valign: "middle", lineColor: LINE, lineWidth: 0.25 },
+    styles: { font: SF, fontSize: bodyFs, cellPadding: { top: 1, bottom: 1, left: 2, right: 2 }, lineColor: LINE, lineWidth: 0.2, textColor: [0, 0, 0], valign: "middle", overflow: "linebreak" },
+    headStyles: { fillColor: HEAD_FILL, textColor: NAVY, fontStyle: "bold", halign: "center", valign: "middle", lineColor: LINE, lineWidth: 0.2 },
     alternateRowStyles: { fillColor: ZEBRA },
     columnStyles: cs,
     didAddPage: paintBg,
@@ -306,7 +309,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
     doc.line(M, fy - 3.8, PW - M, fy - 3.8);
     doc.setFont(SF, "italic");
     doc.setFontSize(7);
-    doc.setTextColor(115, 115, 115);
+    doc.setTextColor(0, 0, 0);
     doc.text(POWERED_TEXT, M, fy);
     doc.text(`Page ${p} of ${pages}`, PW - M, fy, { align: "right" });
   }

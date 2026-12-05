@@ -43,6 +43,7 @@ router.post("/subjects", examController.addSubject);
 router.put("/subjects/:subjectId", examController.renameSubject);
 router.delete("/subjects/:subjectId", examController.removeSubject);
 router.get("/reports/:type", examController.runReport);
+router.get("/:id/marks-export", examController.exportMarks);
 
 // Report cards (registered before "/:id" so "report-cards" is not read as an ID).
 router.get("/report-cards", examController.reportCardData);
@@ -63,6 +64,7 @@ router.post("/:id/results/calculate", examController.calculateResults);
 router.post("/:id/results/class/:classId/calculate", examController.calculateClassResults);
 router.get("/:id/results/class/:classId/publish-summary", examController.publishClassSummary);
 router.post("/:id/results/class/:classId/publish", examController.publishClassResults);
+router.post("/:id/results/class/:classId/close", examController.closeClassResults);
 router.post("/:id/results/class/:classId/withdraw", examController.withdrawClassResults);
 router.get("/:id/results/publish-summary", examController.publishSummary);
 router.post("/:id/results/publish", examController.publishResults);

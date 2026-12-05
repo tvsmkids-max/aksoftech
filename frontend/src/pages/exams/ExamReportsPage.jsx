@@ -8,7 +8,7 @@ import { useSnackbar } from "notistack";
 import PageHeader from "../../components/common/PageHeader";
 import examApi from "../../api/examApi";
 import useSessionSelection from "../../hooks/useSessionSelection";
-import { exportReportExcel, downloadReportPdf, printReportPdf } from "../../utils/examReportExport";
+import { exportReportExcel, exportMarksBackupExcel, downloadReportPdf, printReportPdf } from "../../utils/examReportExport";
 
 const errMsg = (err, fb) =>
   err.response?.data?.errors?.[0]?.message || err.response?.data?.message || fb;
@@ -22,6 +22,7 @@ const REPORTS = [
   { type: "absent", label: "Absent students", needs: ["exam", "class?", "subject?"], published: true },
   { type: "student-history", label: "Student examination history", needs: ["scholar"], published: true },
   { type: "marks-pending", label: "Marks entry pending", needs: ["exam", "class?", "subject?"], published: false },
+  { type: "all-classes", label: "All classes status (completed / remaining)", needs: ["exam"], published: false },
   { type: "marks-completion", label: "Marks entry completion", needs: ["exam", "class?", "subject?"], published: false },
 ];
 
@@ -183,6 +184,25 @@ export default function ExamReportsPage({ embedded = false }) {
           <Button variant="contained" disabled={!ready || loading} onClick={() => setRunKey((k) => k + 1)}>
             Generate
           </Button>
+          {type !== "student-history" && (
+            <Button
+              variant="outlined"
+              disabled={!examId || busy}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  const res = await examApi.marksExport(examId);
+                  await exportMarksBackupExcel(res.data.data);
+                } catch (err) {
+                  enqueueSnackbar(errMsg(err, "Export failed"), { variant: "error" });
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              Export all marks (Excel)
+            </Button>
+          )}
         </Stack>
         <Box sx={{ mt: 1 }}>
           <Chip size="small" label={def.published ? "Published results only" : "Live marks"} />

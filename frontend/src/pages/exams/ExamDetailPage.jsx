@@ -375,7 +375,7 @@ const ExamDetailPage = () => {
                   <TextField size="small" label="Internal" type="number" value={s.internalMax} disabled={s.gradeOnly} onChange={setSubject(i, "internalMax")} sx={{ width: 88 }} />
                   <TextField size="small" label="Oral" type="number" value={s.oralMax} disabled={s.gradeOnly} onChange={setSubject(i, "oralMax")} sx={{ width: 88 }} />
                   <TextField size="small" label="Total" value={s.gradeOnly ? "—" : totalOf(s)} disabled sx={{ width: 80 }} />
-                  <TextField size="small" label="Passing" type="number" value={s.passingMarks} disabled={s.gradeOnly} onChange={setSubject(i, "passingMarks")} sx={{ width: 96 }} />
+                  <TextField size="small" label="Passing (written)" type="number" value={s.passingMarks} disabled={s.gradeOnly} onChange={setSubject(i, "passingMarks")} sx={{ width: 150 }} />
                 </Stack>
                 <FormControlLabel
                   control={

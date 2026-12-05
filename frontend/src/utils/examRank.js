@@ -1,6 +1,10 @@
+// Only the first 10 rank positions are ever given.
+export const MAX_RANK = 10;
+
 // Automatic class rank for a single exam: by percentage, among students whose
 // result is complete. Equal percentages share a rank (1, 1, 3 ...) and are
-// flagged as a tie. Incomplete results are not ranked.
+// flagged as a tie. Incomplete results are not ranked, and nobody below
+// position 10 gets a rank.
 export const rankStudents = (students, type) => {
   const scored = (students || [])
     .filter((s) => s.totals?.[type]?.complete && s.totals[type].percentage != null)
@@ -9,7 +13,7 @@ export const rankStudents = (students, type) => {
   let r = 0;
   scored.forEach((s, i) => {
     if (i === 0 || s.totals[type].percentage !== scored[i - 1].totals[type].percentage) r = i + 1;
-    out.set(s, { rank: r, tie: false });
+    if (r <= MAX_RANK) out.set(s, { rank: r, tie: false });
   });
   const count = new Map();
   out.forEach((v) => count.set(v.rank, (count.get(v.rank) || 0) + 1));

@@ -49,3 +49,15 @@ test("isEntered counts absent, graded or marked rows only", () => {
   assert.ok(isEntered({ attendance: "present", marks: 0 }));
   assert.ok(!isEntered({ attendance: "present" }));
 });
+
+test("pass/fail depends on written marks only", () => {
+  const { subjectResult } = require("../services/exam/examMarksRules");
+  const parts = { maxMarks: 100, internalMax: 20, oralMax: 0, passingMarks: 33 };
+  // Total 50 would pass, but written 30 < 33 fails.
+  assert.equal(subjectResult(parts, { marks: 50, writtenMarks: 30, internalMarks: 20 }), "fail");
+  assert.equal(subjectResult(parts, { marks: 53, writtenMarks: 33, internalMarks: 20 }), "pass");
+  // A subject without parts uses its single mark.
+  const plain = { maxMarks: 50, internalMax: 0, oralMax: 0, passingMarks: 17 };
+  assert.equal(subjectResult(plain, { marks: 16 }), "fail");
+  assert.equal(subjectResult(plain, { marks: 17 }), "pass");
+});
