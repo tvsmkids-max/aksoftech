@@ -537,7 +537,7 @@ const LoginPage = () => {
               height: 144,
               flexShrink: 0,
               mx: "auto",
-              mt: "8px",
+              mt: 0,
               borderRadius: "50%",
               bgcolor: "#FFFFFF",
               border: "1px solid rgba(229,231,235,0.8)",
