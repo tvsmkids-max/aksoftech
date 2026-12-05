@@ -5,12 +5,15 @@ import { useSnackbar } from "notistack";
 import PageHeader from "../../components/common/PageHeader";
 import examApi from "../../api/examApi";
 import ResultsTable from "./ResultsTable";
+import ResultClosedNotice from "./ResultClosedNotice";
+import { isResultClosedError } from "../../utils/examErrors";
 
 export default function ExamMyResultsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { enqueueSnackbar } = useSnackbar();
   const [data, setData] = useState(null);
+  const [closed, setClosed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -19,7 +22,9 @@ export default function ExamMyResultsPage() {
         const res = await examApi.myResults(id);
         if (!cancelled) setData(res.data.data);
       } catch (err) {
-        if (!cancelled) {
+        if (cancelled) return;
+        if (isResultClosedError(err)) setClosed(true);
+        else {
           enqueueSnackbar(err.response?.data?.message || "Failed to load results", { variant: "error" });
           navigate("/exams/mine");
         }
@@ -31,6 +36,7 @@ export default function ExamMyResultsPage() {
     };
   }, [id, navigate, enqueueSnackbar]);
 
+  if (closed) return <ResultClosedNotice onBack={() => navigate("/exams/mine")} />;
   if (!data) return <LinearProgress />;
   return (
     <>

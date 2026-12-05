@@ -29,7 +29,8 @@ const examApi = {
   submitMarks: (id) => axiosInstance.post(`/exams/mine/${id}/marks/submit`),
   reopenMarks: (id, classId, reason) =>
     axiosInstance.post(`/exams/${id}/marks/${classId}/reopen`, { reason }),
-  monitorMarks: (id) => axiosInstance.get(`/exams/${id}/marks/monitor`),
+  // The timestamp stops any cached copy being served after an action.
+  monitorMarks: (id) => axiosInstance.get(`/exams/${id}/marks/monitor`, { params: { _t: Date.now() } }),
   adminMarksSheet: (id, classId, subjectKey) =>
     axiosInstance.get(`/exams/${id}/marks/${classId}/${encodeURIComponent(subjectKey)}`),
   correctMarks: (id, classId, subjectKey, entries, reason) =>

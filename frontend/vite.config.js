@@ -97,7 +97,6 @@ export default defineConfig({
             handler: "NetworkFirst",
             options: {
               cacheName: "api-cache",
-              networkTimeoutSeconds: 10,
               expiration: {
                 maxEntries: 50,
                 maxAgeSeconds: 60 * 5,
@@ -110,7 +109,6 @@ export default defineConfig({
             handler: "NetworkFirst",
             options: {
               cacheName: "local-api-cache",
-              networkTimeoutSeconds: 10,
               expiration: {
                 maxEntries: 50,
                 maxAgeSeconds: 60 * 5,
