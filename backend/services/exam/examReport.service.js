@@ -9,7 +9,7 @@ const ExamRollNumber = require("../../models/exam/ExamRollNumber.model");
 const Student = require("../../models/Student.model");
 const { STUDENT_STATUS } = require("../../constants/studentStatus");
 const { EXAM_STATUS, EXAM_STATUS_LABELS } = require("../../constants/examStatus");
-const { isEntered } = require("./examMarksRules");
+const { isEntered, componentMax } = require("./examMarksRules");
 const examMarks = require("./examMarks.service");
 const { rollCode } = require("../../utils/rollCode");
 
@@ -26,6 +26,7 @@ const REPORT_TYPES = Object.freeze([
   "student-history",
   "marks-pending",
   "marks-completion",
+  "all-classes",
 ]);
 
 const classLabel = (c) => (c ? `${c.name}${c.section ? ` - ${c.section}` : ""}` : "");
@@ -439,6 +440,136 @@ class ExamReportService {
     };
   }
 
+  // One row per class: how far marks entry has got and where the result stands.
+  async allClasses(q) {
+    const exam = await this._exam(q.examId);
+    const m = await examMarks.monitor(q.examId);
+    const marksLabel = { not_started: "Not started", draft: "In progress", submitted: "Submitted", locked: "Approved & locked" };
+    const resultLabel = { none: "Not calculated", closed: "Closed", open: "Open (published)" };
+    const rows = m.classes.map((c) => {
+      const done = c.subjects.filter((s) => s.pending === 0).length;
+      const entered = c.subjects.reduce((a, s) => a + s.entered, 0);
+      const pending = c.subjects.reduce((a, s) => a + s.pending, 0);
+      return {
+        class: classLabel(c.class),
+        students: c.totalStudents,
+        subjects: c.subjects.length,
+        subjectsDone: `${done}/${c.subjects.length}`,
+        entered,
+        pending,
+        completion: c.completion,
+        marksStatus: marksLabel[c.submission.status] || c.submission.status,
+        resultStatus: resultLabel[c.result] || c.result,
+      };
+    });
+    return {
+      ...this._head(exam, "All classes status report", EXAM_STATUS_LABELS[exam.status]),
+      columns: [
+        { key: "class", label: "Class" },
+        { key: "students", label: "Students", align: "right" },
+        { key: "subjects", label: "Subjects", align: "right" },
+        { key: "subjectsDone", label: "Subjects done", align: "right" },
+        { key: "entered", label: "Entries done", align: "right" },
+        { key: "pending", label: "Remaining", align: "right" },
+        { key: "completion", label: "Complete %", align: "right" },
+        { key: "marksStatus", label: "Marks status" },
+        { key: "resultStatus", label: "Result" },
+      ],
+      rows,
+      summary: [
+        { label: "Classes", value: rows.length },
+        { label: "Completed", value: rows.filter((r) => r.pending === 0 && r.students > 0).length },
+        { label: "Remaining", value: rows.filter((r) => r.pending > 0 || r.students === 0).length },
+        { label: "Result open", value: rows.filter((r) => r.resultStatus.startsWith("Open")).length },
+      ],
+    };
+  }
+
+  /**
+   * Every marks entry of the examination, class by class, for a safety copy.
+   * One sheet per class: a row per student, and for each subject its parts
+   * (Written / Internal / Oral / Total, or Grade). Absent shows AB.
+   */
+  async marksExport(examId) {
+    const exam = await this._exam(examId);
+    const configs = (
+      await ExamClassConfig.find({ exam: exam._id }).populate("class", "name section displayOrder").lean()
+    )
+      .filter((c) => c.class)
+      .sort(
+        (a, b) =>
+          (a.class.displayOrder ?? 0) - (b.class.displayOrder ?? 0) ||
+          classLabel(a.class).localeCompare(classLabel(b.class)),
+      );
+    const classIds = configs.map((c) => c.class._id);
+    const sessionId = exam.session?._id || exam.session;
+    const [rolls, active, marks] = await Promise.all([
+      ExamRollNumber.find({ session: sessionId, class: { $in: classIds } }).select("class student rollNumber scholarNumber studentName").lean(),
+      Student.find({ class: { $in: classIds }, session: sessionId, status: STUDENT_STATUS.ACTIVE }).select("class").lean(),
+      ExamMarks.find({ exam: exam._id, class: { $in: classIds } }).lean(),
+    ]);
+    const used = new Set();
+    const sheets = configs.map((c) => {
+      const cid = String(c.class._id);
+      const activeIds = new Set(active.filter((s) => String(s.class) === cid).map((s) => String(s._id)));
+      const people = new Map();
+      for (const r of rolls) {
+        if (String(r.class) === cid && activeIds.has(String(r.student))) {
+          people.set(String(r.student), { roll: r.rollNumber, scholar: r.scholarNumber, name: r.studentName });
+        }
+      }
+      const mine = marks.filter((m) => String(m.class) === cid);
+      for (const m of mine) {
+        if (!people.has(String(m.student))) people.set(String(m.student), { roll: m.rollNumber, scholar: m.scholarNumber, name: m.studentName });
+      }
+      const columns = [
+        { key: "roll", label: "Roll" },
+        { key: "scholar", label: "Scholar No." },
+        { key: "student", label: "Student" },
+      ];
+      for (const s of c.subjects) {
+        const { written, internal, oral } = componentMax(s);
+        const parts = internal > 0 || oral > 0;
+        if (s.gradeOnly) columns.push({ key: `${s.nameKey}|grade`, label: `${s.name} (Grade)` });
+        else if (parts) {
+          columns.push({ key: `${s.nameKey}|w`, label: `${s.name} Written /${written}` });
+          if (internal > 0) columns.push({ key: `${s.nameKey}|i`, label: `${s.name} Internal /${internal}` });
+          if (oral > 0) columns.push({ key: `${s.nameKey}|o`, label: `${s.name} Oral /${oral}` });
+          columns.push({ key: `${s.nameKey}|t`, label: `${s.name} Total /${s.maxMarks}` });
+        } else columns.push({ key: `${s.nameKey}|t`, label: `${s.name} /${s.maxMarks}` });
+      }
+      const cell = (v) => (v === null || v === undefined ? "" : v);
+      const rows = [...people.entries()]
+        .sort((a, b) => a[1].roll - b[1].roll)
+        .map(([sid, p]) => {
+          const row = { roll: p.roll, scholar: p.scholar || "", student: p.name || "" };
+          for (const s of c.subjects) {
+            const m = mine.find((x) => String(x.student) === sid && x.subjectKey === s.nameKey);
+            const ab = m?.attendance === "absent";
+            const set = (suffix, v) => { row[`${s.nameKey}|${suffix}`] = ab ? "AB" : cell(v); };
+            if (s.gradeOnly) set("grade", m?.grade);
+            else {
+              const { internal, oral } = componentMax(s);
+              if (internal > 0 || oral > 0) {
+                set("w", m?.writtenMarks);
+                if (internal > 0) set("i", m?.internalMarks);
+                if (oral > 0) set("o", m?.oralMarks);
+              }
+              set("t", m?.marks);
+            }
+          }
+          return row;
+        });
+      // Excel sheet names: max 31 characters, no \ / ? * [ ] :, unique.
+      let name = classLabel(c.class).replace(/[\\/?*[\]:]/g, " ").slice(0, 31) || "Class";
+      let n = 2;
+      while (used.has(name.toLowerCase())) name = `${name.slice(0, 28)} ${n++}`;
+      used.add(name.toLowerCase());
+      return { name, columns, rows };
+    });
+    return { exam: { name: exam.name, session: exam.session?.name || "" }, sheets };
+  }
+
   async run(type, q) {
     if (!REPORT_TYPES.includes(type)) throwError("Unknown report", 404);
     if (type !== "student-history" && !q.examId) throwError("Select an examination", 422);
@@ -450,6 +581,7 @@ class ExamReportService {
       case "percentage": return this.percentage(q);
       case "student-history": return this.studentHistory(q);
       case "marks-pending": return this.marksPending(q);
+      case "all-classes": return this.allClasses(q);
       default: return this.marksCompletion(q);
     }
   }

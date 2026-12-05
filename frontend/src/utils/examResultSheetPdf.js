@@ -2,6 +2,7 @@ import { jsPDF } from "jspdf";
 import { applyPlugin } from "jspdf-autotable";
 import { downloadPdf, printPdf } from "./pdfGenerator";
 import { POWERED_TEXT } from "./pdfFooter";
+import { MAX_RANK } from "./examRank";
 
 applyPlugin(jsPDF);
 
@@ -226,7 +227,8 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   }
 
   // Rank: by percentage among students with a complete result; equal
-  // percentages share a rank (1, 1, 3 ...). Incomplete results are not ranked.
+  // percentages share a rank (1, 1, 3 ...). Incomplete results are not ranked and
+  // only positions 1 to 10 are printed.
   const rankOf = new Map();
   if (!blank) {
     const scored = students
@@ -235,7 +237,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
     let r = 0;
     scored.forEach((s, i) => {
       if (i === 0 || s.totals[type].percentage !== scored[i - 1].totals[type].percentage) r = i + 1;
-      rankOf.set(s, r);
+      if (r <= MAX_RANK) rankOf.set(s, r);
     });
   }
   const rows = students.map((s, i) => {

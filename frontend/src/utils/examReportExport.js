@@ -1,7 +1,7 @@
 import { jsPDF } from "jspdf";
 import { stampPowered } from "./pdfFooter";
 import { applyPlugin } from "jspdf-autotable";
-import { exportToExcel } from "./exportUtils";
+import { exportMultiSheet, exportToExcel } from "./exportUtils";
 import { downloadPdf, printPdf } from "./pdfGenerator";
 import { loadLogo } from "./examAdmitCardPdf";
 
@@ -19,6 +19,16 @@ export const exportReportExcel = async (report) => {
   await exportToExcel(data, reportFileName(report), "Report");
 };
 
+// Safety copy of every marks entry: one sheet per class, a row per student.
+export const exportMarksBackupExcel = async (backup) => {
+  const sheets = backup.sheets.map((s) => ({
+    name: s.name,
+    data: s.rows.map((r) => Object.fromEntries(s.columns.map((c) => [c.label, r[c.key] ?? ""]))),
+  }));
+  if (sheets.length === 0) throw new Error("This examination has no classes");
+  await exportMultiSheet(sheets, slug(`Marks_backup_${backup.exam.name}_${backup.exam.session}`).slice(0, 80));
+};
+
 export const buildReportPdf = (report, logo) => {
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
   const tx = logo ? 14 + 14 * (logo.w / logo.h) + 4 : 14;
@@ -33,7 +43,7 @@ export const buildReportPdf = (report, logo) => {
     startY: 25,
     head: [report.columns.map((c) => c.label)],
     body: report.rows.map((r) => report.columns.map((c) => text(r[c.key]))),
-    styles: { font: "times", fontSize: 8, cellPadding: 1.6, lineColor: [120, 120, 120], lineWidth: 0.1 },
+    styles: { font: "times", fontSize: 8, cellPadding: 1.6, lineColor: [0, 0, 0], lineWidth: 0.1 },
     headStyles: { fillColor: [225, 225, 225], textColor: 0, fontStyle: "bold" },
     columnStyles: Object.fromEntries(
       report.columns.map((c, i) => [i, { halign: c.align === "right" ? "right" : c.align === "center" ? "center" : "left" }]),

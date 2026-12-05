@@ -51,6 +51,8 @@ const examApi = {
   classPublishSummary: (id, classId) => axiosInstance.get(`/exams/${id}/results/class/${classId}/publish-summary`),
   publishClassResults: (id, classId) =>
     axiosInstance.post(`/exams/${id}/results/class/${classId}/publish`, { confirm: true }),
+  closeClassResults: (id, classId) => axiosInstance.post(`/exams/${id}/results/class/${classId}/close`, {}),
+  marksExport: (id) => axiosInstance.get(`/exams/${id}/marks-export`),
   withdrawClassResults: (id, classId, reason) =>
     axiosInstance.post(`/exams/${id}/results/class/${classId}/withdraw`, { reason }),
   publishResults: (id) => axiosInstance.post(`/exams/${id}/results/publish`, { confirm: true }),

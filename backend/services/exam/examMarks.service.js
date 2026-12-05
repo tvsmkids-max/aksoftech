@@ -17,6 +17,7 @@ const Student = require("../../models/Student.model");
 const { STUDENT_STATUS } = require("../../constants/studentStatus");
 const { EXAM_STATUS, EXAM_STATUS_LABELS } = require("../../constants/examStatus");
 const { logExamAudit } = require("./examAudit.service");
+const examResult = require("./examResult.service");
 const { componentMax, isEntered, normalizeEntry, snapshot, sameSnapshot } = require("./examMarksRules");
 const {
   assertExamClassAccess,
@@ -785,6 +786,12 @@ class ExamMarksService {
         .select("class subjectKey student attendance marks grade status")
         .lean(),
     ]);
+    // none | closed (calculated, hidden) | open (published) per class
+    const resultRows = await ExamResult.aggregate([
+      { $match: { exam: exam._id, status: { $in: ["prepared", "published"] } } },
+      { $group: { _id: "$class", students: { $sum: 1 }, published: { $sum: { $cond: [{ $eq: ["$status", "published"] }, 1, 0] } } } },
+    ]);
+    const resultByClass = new Map(resultRows.map((r) => [String(r._id), r.published >= r.students ? "open" : "closed"]));
 
     const subByClass = new Map(subs.map((x) => [String(x.class), x]));
     const classes = configs
@@ -839,6 +846,7 @@ class ExamMarksService {
             lockedAt: sub?.lockedAt || null,
             reopenCount: sub?.reopenCount || 0,
           },
+          result: resultByClass.get(cid) || "none",
           totalStudents: total,
           missingRoll: active.size - total,
           subjects,
@@ -1011,6 +1019,30 @@ class ExamMarksService {
     );
     if (!locked) throwError("Only submitted marks can be locked", 409);
 
+    // Approving a class calculates and publishes its result straight away. If the
+    // marks are not complete enough to calculate, the lock is undone so nothing is
+    // left half done, and the Admin is told what to fix.
+    let resultInfo;
+    try {
+      await examResult.calculateClass(exam._id, classId, user, req);
+      resultInfo = await examResult.publishClass(exam._id, classId, user, req);
+    } catch (err) {
+      await ExamResult.deleteMany({ exam: exam._id, class: classId, status: "prepared" });
+      await ExamMarksSubmission.updateOne(
+        { exam: exam._id, class: classId, status: "locked" },
+        {
+          $set: { status: "submitted", lockedAt: null, lockedBy: null },
+          $push: { history: { action: "unlocked", at: new Date(), by: user._id, byName: user.name, reason: "Automatic: result could not be calculated" } },
+        },
+      );
+      await examResult._syncExam(exam._id, user, "Lock undone: result could not be calculated");
+      const detail = await examResult.validate(exam._id).then((v) => v.classes.find((c) => String(c.class._id) === String(classId))?.issues || []).catch(() => []);
+      throw Object.assign(
+        new Error(`Marks were not locked because the result could not be calculated. ${detail.slice(0, 5).join("; ") || err.message}`),
+        { statusCode: err.statusCode || 409 },
+      );
+    }
+
     await logExamAudit({
       exam: exam._id,
       classId,
@@ -1018,20 +1050,26 @@ class ExamMarksService {
       user,
       req,
       before: { submissionStatus: "submitted" },
-      after: { submissionStatus: "locked" },
+      after: { submissionStatus: "locked", resultsPublished: resultInfo.students },
     });
-    return { status: "locked" };
+    return { status: "locked", resultsPublished: resultInfo.students };
   }
 
   async unlock(examId, classId, { reason }, user, req) {
-    const { exam } = await this._adminContext(examId, classId);
+    let { exam } = await this._adminContext(examId, classId);
+    // Unlocking withdraws this class's result first; it is recalculated and
+    // published again when the corrected marks are approved and locked.
+    const live = await ExamResult.exists({ exam: exam._id, class: classId, status: { $in: ["prepared", "published"] } });
+    if (live) {
+      await examResult.withdrawClass(exam._id, classId, { reason: `Marks unlocked: ${reason.trim()}` }, user, req);
+      exam = (await this._adminContext(examId, classId)).exam;
+    }
     if (!ADMIN_REVIEW_STATUSES.includes(exam.status)) {
       throwError(
         `Marks cannot be unlocked while the examination is ${EXAM_STATUS_LABELS[exam.status]}`,
         409,
       );
     }
-    await assertNoLiveResults(exam, classId);
     const unlocked = await ExamMarksSubmission.findOneAndUpdate(
       { exam: exam._id, class: classId, status: "locked" },
       {

@@ -12,7 +12,7 @@ const { STUDENT_STATUS } = require("../../constants/studentStatus");
 const { EXAM_STATUS, EXAM_STATUS_LABELS } = require("../../constants/examStatus");
 const { logExamAudit } = require("./examAudit.service");
 const { getTeacherClassId } = require("./examAccess.service");
-const { GRADES, componentMax } = require("./examMarksRules");
+const { GRADES, componentMax, subjectResult } = require("./examMarksRules");
 
 const throwError = (message, statusCode = 400) => {
   throw Object.assign(new Error(message), { statusCode });
@@ -23,7 +23,8 @@ const isNum = (v) => typeof v === "number" && Number.isFinite(v);
 
 /**
  * Results.
- *  - Subject-wise Pass/Fail against the configured passing marks.
+ *  - Subject-wise Pass/Fail: the WRITTEN marks against the subject's passing marks
+ *    (internal/oral marks do not count towards passing).
  *  - Absent is shown as Absent (never zero, never Fail).
  *  - Percentage = obtained / maximum * 100.
  *  - Overall total/percentage exist only when the student is present in every
@@ -191,7 +192,7 @@ class ExamResultService {
           return {
             ...base, attendance: "present", marks: m.marks,
             writtenMarks: m.writtenMarks ?? null, internalMarks: m.internalMarks ?? null, oralMarks: m.oralMarks ?? null,
-            result: m.marks >= s.passingMarks ? "pass" : "fail",
+            result: subjectResult(s, m),
             percentage: s.maxMarks ? round2((m.marks / s.maxMarks) * 100) : null,
           };
         });
@@ -394,6 +395,28 @@ class ExamResultService {
       after: { students: res.modifiedCount ?? res.nModified ?? 0 },
     });
     const examStatus = await this._syncExam(exam._id, user, "Class results published");
+    return { students: res.modifiedCount ?? res.nModified ?? 0, examStatus };
+  }
+
+  // Close = hide a class's published results from the class teacher (and report
+  // cards) without recalculating. Opening again is publishClass.
+  async closeClass(examId, classId, user, req) {
+    const exam = await this._exam(examId);
+    this._classIdOf(exam, classId);
+    this._requireOpen(exam);
+    const states = await this._states(exam);
+    if (states.get(String(classId))?.state !== "published") {
+      throwError("This class has no open (published) results to close", 409);
+    }
+    const res = await ExamResult.updateMany(
+      { exam: exam._id, class: classId, status: "published" },
+      { $set: { status: "prepared", publishedAt: null } },
+    );
+    await logExamAudit({
+      exam: exam._id, classId, action: "RESULTS_CLOSED", user, req,
+      after: { students: res.modifiedCount ?? res.nModified ?? 0 },
+    });
+    const examStatus = await this._syncExam(exam._id, user, "Class results closed");
     return { students: res.modifiedCount ?? res.nModified ?? 0, examStatus };
   }
 
