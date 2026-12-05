@@ -59,6 +59,8 @@ const updateImages = async (body, userId) => {
   }
   set.updatedBy = userId;
   await School.updateOne({ _id: school._id }, { $set: set });
+  // The tenant lookup is cached; drop it so the new image is served straight away.
+  tenantService.clearCache();
   return forRequest({ withSignature: true });
 };
 

@@ -42,6 +42,14 @@ const readCode = () => {
 };
 const CODE_RE = /^[A-Z0-9]{2,12}$/;
 
+const BouncingDots = () => (
+  <Box aria-hidden sx={{ display: "flex", gap: "4px", height: 6, alignItems: "center", "@keyframes dotBounce": { "0%,80%,100%": { transform: "translateY(0)" }, "40%": { transform: "translateY(-3px)" } } }}>
+    {[0, 1, 2].map((i) => (
+      <Box key={i} component="span" sx={{ width: 5, height: 5, borderRadius: "50%", bgcolor: "#FFFFFF", animation: "dotBounce 1s infinite ease-in-out", animationDelay: `${i * 0.15}s` }} />
+    ))}
+  </Box>
+);
+
 const LoginPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -268,6 +276,7 @@ const LoginPage = () => {
   };
 
   const codeOk = loginOptions.length > 0 && !codeError;
+  const busy = submitting || isLoading;
   const canSubmit =
     !!selectedUserId && !submitting && (isAdminLogin ? !!password : isClassLogin ? classPin.length === 5 : false);
 
@@ -323,6 +332,7 @@ const LoginPage = () => {
         <TextField
           fullWidth
           value={codeInput}
+          disabled={busy}
           onChange={(e) => setCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12))}
           error={!!codeError}
           helperText={codeError || (codeOk ? "School code accepted" : " ")}
@@ -340,7 +350,7 @@ const LoginPage = () => {
         />
       </Box>
 
-      {loginOptions.length > 0 && (
+      {(
         <>
           <Box>
             <Typography sx={labelSx}>Select account</Typography>
@@ -348,7 +358,12 @@ const LoginPage = () => {
               <Select
                 value={selectedUserId}
                 onChange={handleAccountChange}
+                disabled={!codeOk || busy}
                 displayEmpty
+                renderValue={(v) => {
+                  const o = loginOptions.find((x) => x._id === v);
+                  return o ? o.displayName : <Box component="span" sx={{ color: "#6B7280" }}>Select account</Box>;
+                }}
                 IconComponent={KeyboardArrowDownIcon}
                 startAdornment={
                   <InputAdornment position="start" sx={{ mr: "10px" }}>
@@ -364,6 +379,7 @@ const LoginPage = () => {
                   "& fieldset": { borderColor: "#C7CCD1", borderWidth: 1 },
                   "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "#C7CCD1" },
                   "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: BLUE, borderWidth: 1 },
+                  "&.Mui-disabled": { bgcolor: "#FFFFFF" },
                   "& .MuiSelect-select": { height: "100% !important", boxSizing: "border-box", p: "0 28px 0 0 !important", display: "flex", alignItems: "center", fontSize: 14 },
                   "& .MuiSelect-icon": { fontSize: 16, color: ICON, right: 14 },
                 }}
@@ -379,7 +395,7 @@ const LoginPage = () => {
 
           {/* Password and PIN share one height so the card never changes size */}
           <Box sx={{ height: 68 }}>
-            {isAdminLogin && (
+            {!isClassLogin && (
               <>
                 <Typography sx={labelSx}>Password</Typography>
                 <TextField
@@ -387,6 +403,7 @@ const LoginPage = () => {
                   type={showPassword ? "text" : "password"}
                   fullWidth
                   value={password}
+                  disabled={!isAdminLogin || busy}
                   onChange={(e) => setPassword(e.target.value)}
                   sx={fieldSx}
                   InputProps={{
@@ -421,6 +438,7 @@ const LoginPage = () => {
                       onChange={(e) => handlePinChange(i, e.target.value)}
                       onKeyDown={(e) => handlePinKeyDown(i, e)}
                       onPaste={handlePinPaste}
+                      disabled={busy}
                       inputRef={(el) => (pinRefs.current[i] = el)}
                       type={showPassword ? "text" : "password"}
                       inputProps={{ inputMode: "numeric", maxLength: 1, "aria-label": `PIN digit ${i + 1}`, style: { textAlign: "center", fontWeight: 600, fontSize: 16, padding: 0 } }}
@@ -454,14 +472,17 @@ const LoginPage = () => {
               gap: "8px",
               transition: "background-color 150ms ease",
               "&:hover": { bgcolor: "#0073E6" },
-              "&.Mui-disabled": { bgcolor: BLUE, color: "#FFFFFF", opacity: 0.6 },
+              "&.Mui-disabled": { bgcolor: BLUE, color: "#FFFFFF", opacity: busy ? 1 : 0.6 },
             }}
           >
-            {submitting ? (
-              <CircularProgress size={20} sx={{ color: "#FFFFFF" }} />
+            {busy ? (
+              <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
+                <Box component="span" sx={{ lineHeight: "16px" }}>{isClassLogin ? "Enter Class" : "Sign in"}</Box>
+                <BouncingDots />
+              </Box>
             ) : (
               <>
-                {isAdminLogin ? "Sign in" : "Enter Class"}
+                {isClassLogin ? "Enter Class" : "Sign in"}
                 <ArrowForwardIcon sx={{ fontSize: 16 }} />
               </>
             )}
@@ -479,15 +500,15 @@ const LoginPage = () => {
           {error}
         </Alert>
       )}
-      {isLoading ? <Box sx={{ textAlign: "center", py: 3 }}><CircularProgress size={26} /></Box> : form}
+      {form}
     </>
   );
 
   const footerLink = { color: "inherit", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "6px" };
   const footerBar = (
-    <Box component="footer" sx={{ position: "relative", zIndex: 1, width: "100%", boxSizing: "border-box", bgcolor: "#F8F9FA", borderTop: "1px solid #D1D5DB", py: "12px", px: "16px", textAlign: "center", color: "#6B7280" }}>
-      <Typography sx={{ fontSize: isMobile ? 11 : 13, color: "#6B7280", lineHeight: 1.4 }}>Powered by ABSOFTECH - Software Solutions</Typography>
-      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", columnGap: "12px", rowGap: "4px", mt: "4px", fontSize: isMobile ? 11 : 12 }}>
+    <Box component="footer" sx={{ position: "relative", zIndex: 1, width: "100%", boxSizing: "border-box", bgcolor: "#F8F9FA", borderTop: "1px solid #D1D5DB", py: isMobile ? "8px" : "12px", px: "16px", textAlign: "center", color: "#6B7280", flexShrink: 0 }}>
+      <Typography sx={{ fontSize: isMobile ? 11 : 13, color: "#6B7280", lineHeight: 1.3 }}>Powered by ABSOFTECH - Software Solutions</Typography>
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", columnGap: "12px", rowGap: "2px", mt: isMobile ? "2px" : "4px", fontSize: isMobile ? 11 : 12 }}>
         <Box component="a" href="mailto:01abhishekwani@gmail.com" sx={footerLink}>
           <MailOutlineIcon sx={{ fontSize: 14 }} /> 01abhishekwani@gmail.com
         </Box>
@@ -505,16 +526,16 @@ const LoginPage = () => {
   // ───────────── Phones (< 768px) ─────────────
   if (isMobile) {
     return (
-      <Box sx={{ position: "relative", minHeight: "100dvh", width: "100%", boxSizing: "border-box", bgcolor: "#FFFFFF", overflow: "hidden", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+      <Box sx={{ position: "relative", height: "100dvh", width: "100%", boxSizing: "border-box", bgcolor: "#FFFFFF", overflow: "hidden", display: "flex", flexDirection: "column" }}>
         {circle(176, { top: -40, right: -48 })}
         {circle(176, { top: "14%", left: -64 })}
-        {circle(176, { bottom: "11%", right: -56 })}
 
-        <Box sx={{ position: "relative", zIndex: 1 }}>
+        <Box sx={{ position: "relative", zIndex: 1, flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "space-evenly" }}>
           <Box
             sx={{
               width: 144,
               height: 144,
+              flexShrink: 0,
               mx: "auto",
               mt: "8px",
               borderRadius: "50%",
@@ -523,17 +544,22 @@ const LoginPage = () => {
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              "@media (max-height:720px)": { width: 96, height: 96 },
+              "@media (max-height:800px)": { width: 112, height: 112 },
+              "@media (max-height:720px)": { width: 92, height: 92, mt: "4px" },
             }}
           >
-            <Box component="img" src="/absoftech-logo-full-black.png" alt="Absoftech Software Solutions" sx={{ height: 100, width: "auto", "@media (max-height:720px)": { height: 68 } }} />
+            <Box component="img" src="/absoftech-logo-full-black.png" alt="Absoftech Software Solutions" sx={{ height: 100, width: "auto", "@media (max-height:800px)": { height: 78 }, "@media (max-height:720px)": { height: 64 } }} />
           </Box>
 
-          <Box sx={{ width: "82%", maxWidth: 330, mx: "auto", mt: "12px", boxSizing: "border-box", bgcolor: "#F2F2F2", borderRadius: "32px", px: "24px", py: "28px", boxShadow: "0 14px 34px rgba(0,0,0,0.12)", "@media (max-height:720px)": { py: "18px", mt: "8px" } }}>
-            {cardBody}
+          {/* The third circle sits on the card's lower-right edge */}
+          <Box sx={{ position: "relative", width: "82%", maxWidth: 330, mx: "auto", flexShrink: 0 }}>
+            {circle(176, { bottom: 24, right: -56 })}
+            <Box sx={{ position: "relative", zIndex: 1, boxSizing: "border-box", bgcolor: "#F2F2F2", borderRadius: "32px", px: "24px", py: "28px", boxShadow: "0 14px 34px rgba(0,0,0,0.12)", "@media (max-height:800px)": { py: "22px" }, "@media (max-height:720px)": { py: "16px" } }}>
+              {cardBody}
+            </Box>
           </Box>
 
-          {helpBlock({ mt: "20px", mb: "16px", px: "16px", "@media (max-height:720px)": { mt: "10px", mb: "8px" } })}
+          {helpBlock({ px: "16px", flexShrink: 0, position: "relative", zIndex: 1 })}
         </Box>
 
         {footerBar}
