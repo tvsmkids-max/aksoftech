@@ -274,8 +274,6 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
     didParseCell: (h) => {
       if (h.section === "body") h.cell.styles.minCellHeight = rowH;
       if (h.section === "body" && h.column.index === 1) h.cell.styles.fontSize = nameFs;
-      // Marks, total, percentage and rank in bold so they stay readable on a black & white printer.
-      if (h.section === "body" && h.column.index >= 2) h.cell.styles.fontStyle = "bold";
     },
   });
 
