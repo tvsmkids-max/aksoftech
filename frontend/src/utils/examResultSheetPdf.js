@@ -107,18 +107,24 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   // ── Header block: logo + school identity above the table, not in it ──
   doc.setTextColor(...NAVY);
   doc.setFont(SF, "bold");
-  let schoolFs = 18;
-  const logoH = 15;
+  // The name and detail lines grow to fill the width (up to a limit), so a short
+  // or a long school name both use the header space well.
+  const logoH = 20;
   const logoW = logo ? (logo.w / logo.h) * logoH : 0;
-  const maxNameW = TW - (logo ? logoW + 6 : 0) - 10;
-  doc.setFontSize(schoolFs);
-  while (doc.getTextWidth(schoolName) > maxNameW && schoolFs > 11) {
-    schoolFs -= 0.5;
-    doc.setFontSize(schoolFs);
-  }
+  const logoGap = logo ? logoW + 5 : 0;
+  const fitSize = (text, start, min, maxW) => {
+    let fs = start;
+    doc.setFontSize(fs);
+    while (doc.getTextWidth(text) > maxW && fs > min) {
+      fs -= 0.5;
+      doc.setFontSize(fs);
+    }
+    return fs;
+  };
+  const schoolFs = fitSize(schoolName, 30, 12, TW - logoGap - 12);
   const nameW0 = doc.getTextWidth(schoolName);
-  const groupW0 = (logo ? logoW + 4 : 0) + nameW0;
-  const gx = (PW - groupW0) / 2;
+  const gx = (PW - (logoGap + nameW0)) / 2;
+  const cxText = gx + logoGap + nameW0 / 2; // centre of the name; details line up under it
   if (logo) {
     try {
       doc.addImage(logo.dataUrl, logo.dataUrl.includes("image/jpeg") ? "JPEG" : "PNG", gx, M + 1, logoW, logoH);
@@ -126,21 +132,23 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
       /* a bad logo never blocks the sheet */
     }
   }
-  doc.text(schoolName, gx + (logo ? logoW + 4 : 0), M + 9.5);
-  let hy = M + 9.5;
+  const nameY = M + 1 + logoH / 2 + schoolFs * 0.09 - 1.5;
+  doc.text(schoolName, gx + logoGap, nameY);
+  let hy = nameY;
+  const detailW = Math.max(nameW0, TW * 0.6);
   if (sch.address) {
-    hy += 5;
     doc.setFont(SF, "normal");
-    doc.setFontSize(8);
+    const fs = fitSize(sch.address, 11, 7, detailW);
+    hy += fs * 0.35 + 2.2;
     doc.setTextColor(70, 70, 70);
-    doc.text(sch.address, PW / 2 + (logo ? (logoW + 4) / 2 : 0), hy, { align: "center" });
+    doc.text(sch.address, cxText, hy, { align: "center" });
   }
   if (idLine) {
-    hy += 4.5;
     doc.setFont(SF, "bold");
-    doc.setFontSize(8.5);
+    const fs = fitSize(idLine, 11, 7, detailW);
+    hy += fs * 0.35 + 2.2;
     doc.setTextColor(...NAVY);
-    doc.text(idLine, PW / 2 + (logo ? (logoW + 4) / 2 : 0), hy, { align: "center" });
+    doc.text(idLine, cxText, hy, { align: "center" });
   }
   hy = Math.max(hy, M + 1 + logoH) + 6.5;
   doc.setFont(SF, "bold");

@@ -11,7 +11,7 @@ const Student = require("../../models/Student.model");
 const { STUDENT_STATUS } = require("../../constants/studentStatus");
 const { EXAM_STATUS, EXAM_STATUS_LABELS } = require("../../constants/examStatus");
 const { logExamAudit } = require("./examAudit.service");
-const { getTeacherClassId } = require("./examAccess.service");
+const { getTeacherClassId, assertResultNotClosed } = require("./examAccess.service");
 const { GRADES, componentMax, subjectResult } = require("./examMarksRules");
 
 const throwError = (message, statusCode = 400) => {
@@ -530,6 +530,7 @@ class ExamResultService {
   async mine(user, examId) {
     const classId = await getTeacherClassId(user);
     const exam = await this._exam(examId);
+    await assertResultNotClosed(exam._id, classId);
     const docs = await ExamResult.find({ exam: exam._id, class: classId, status: "published" })
       .sort({ rollNumber: 1 })
       .lean();

@@ -21,6 +21,7 @@ const examResult = require("./examResult.service");
 const { componentMax, isEntered, normalizeEntry, snapshot, sameSnapshot } = require("./examMarksRules");
 const {
   assertExamClassAccess,
+  assertResultNotClosed,
   getTeacherClassId,
 } = require("./examAccess.service");
 
@@ -63,6 +64,7 @@ class ExamMarksService {
     }
     const classId = await getTeacherClassId(user);
     const { exam, config } = await assertExamClassAccess(user, examId, classId);
+    await assertResultNotClosed(exam._id, classId);
     return { exam, config, classId };
   }
 
@@ -1070,35 +1072,36 @@ class ExamMarksService {
         409,
       );
     }
-    const unlocked = await ExamMarksSubmission.findOneAndUpdate(
-      { exam: exam._id, class: classId, status: "locked" },
-      {
-        $set: { status: "submitted", lockedAt: null },
-        $push: {
-          history: {
-            action: "unlocked",
-            at: new Date(),
-            by: user._id,
-            byName: user.name,
-            reason: reason.trim(),
+    const current = await ExamMarksSubmission.findOne({ exam: exam._id, class: classId }).select("status").lean();
+    if (!current || !["locked", "submitted"].includes(current.status)) {
+      throwError("There are no submitted or locked marks to unlock", 409);
+    }
+    if (current.status === "locked") {
+      const unlocked = await ExamMarksSubmission.findOneAndUpdate(
+        { exam: exam._id, class: classId, status: "locked" },
+        {
+          $set: { status: "submitted", lockedAt: null },
+          $push: {
+            history: { action: "unlocked", at: new Date(), by: user._id, byName: user.name, reason: reason.trim() },
           },
         },
-      },
-      { new: true },
-    );
-    if (!unlocked) throwError("These marks are not locked", 409);
-
-    await logExamAudit({
-      exam: exam._id,
-      classId,
-      action: "MARKS_UNLOCKED",
-      user,
-      req,
-      reason: reason.trim(),
-      before: { submissionStatus: "locked" },
-      after: { submissionStatus: "submitted" },
-    });
-    return { status: "submitted" };
+        { new: true },
+      );
+      if (!unlocked) throwError("These marks were unlocked by someone else. Refresh.", 409);
+      await logExamAudit({
+        exam: exam._id,
+        classId,
+        action: "MARKS_UNLOCKED",
+        user,
+        req,
+        reason: reason.trim(),
+        before: { submissionStatus: "locked" },
+        after: { submissionStatus: "submitted" },
+      });
+    }
+    // Unlock always reopens marks entry, so the class teacher (or Admin) can edit again.
+    await this.reopen(examId, classId, { reason }, user, req);
+    return { status: "draft" };
   }
 }
 

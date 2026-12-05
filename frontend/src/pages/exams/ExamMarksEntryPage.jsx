@@ -9,6 +9,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useSnackbar } from "notistack";
 import PageHeader from "../../components/common/PageHeader";
 import examApi from "../../api/examApi";
+import ResultClosedNotice from "./ResultClosedNotice";
+import { isResultClosedError } from "../../utils/examErrors";
 import { EXAM_STATUS_LABELS, EXAM_STATUS_COLORS, examTypeLabel } from "./examConstants";
 
 const apiMsg = (err, fb) =>
@@ -74,6 +76,7 @@ const ExamMarksEntryPage = () => {
   const [rows, setRows] = useState([]);
   const [baseline, setBaseline] = useState("[]");
   const [loading, setLoading] = useState(true);
+  const [closed, setClosed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [submitOpen, setSubmitOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -93,6 +96,10 @@ const ExamMarksEntryPage = () => {
         setSubjectKey((k) => k || data.subjects[0]?.key || "");
       } catch (err) {
         if (cancelled) return;
+        if (isResultClosedError(err)) {
+          setClosed(true);
+          return;
+        }
         enqueueSnackbar(apiMsg(err, "Failed to load marks entry"), { variant: "error" });
         navigate("/exams/mine");
       }
@@ -115,7 +122,9 @@ const ExamMarksEntryPage = () => {
         setRows(r);
         setBaseline(JSON.stringify(r));
       } catch (err) {
-        if (!cancelled) enqueueSnackbar(apiMsg(err, "Failed to load marks"), { variant: "error" });
+        if (cancelled) return;
+        if (isResultClosedError(err)) setClosed(true);
+        else enqueueSnackbar(apiMsg(err, "Failed to load marks"), { variant: "error" });
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -191,7 +200,8 @@ const ExamMarksEntryPage = () => {
       reload();
       return true;
     } catch (err) {
-      enqueueSnackbar(apiMsg(err, "Failed to save marks"), { variant: "error" });
+      if (isResultClosedError(err)) setClosed(true);
+      else enqueueSnackbar(apiMsg(err, "Failed to save marks"), { variant: "error" });
       return false;
     } finally {
       setSaving(false);
@@ -204,7 +214,8 @@ const ExamMarksEntryPage = () => {
       await examApi.submitMarks(id);
       enqueueSnackbar("Marks submitted to Admin", { variant: "success" });
     } catch (err) {
-      enqueueSnackbar(apiMsg(err, "Submission failed"), { variant: "error" });
+      if (isResultClosedError(err)) setClosed(true);
+      else enqueueSnackbar(apiMsg(err, "Submission failed"), { variant: "error" });
     } finally {
       setSubmitOpen(false);
       setSubmitting(false);
@@ -212,6 +223,7 @@ const ExamMarksEntryPage = () => {
     }
   };
 
+  if (closed) return <ResultClosedNotice onBack={() => navigate("/exams/mine")} />;
   if (loading || !overview || !sheet) return <LinearProgress />;
 
   const { exam } = overview;

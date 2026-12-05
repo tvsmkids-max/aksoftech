@@ -76,6 +76,25 @@ const assertExamClassAccess = async (user, examId, classId) => {
   return { exam, config };
 };
 
+const RESULT_CLOSED_MESSAGE =
+  "The result for your class is closed by the Admin. Please contact the Admin.";
+
+/**
+ * A class's result is "closed" when the Admin has calculated it but hidden it
+ * (Marks Monitoring > Close result). Class teachers then cannot open the marks
+ * entry or the result sheets until the Admin opens the result again.
+ */
+const isResultClosed = async (examId, classId) => {
+  const hidden = await ExamResult.exists({ exam: examId, class: classId, status: "prepared" });
+  if (!hidden) return false;
+  const open = await ExamResult.exists({ exam: examId, class: classId, status: "published" });
+  return !open;
+};
+
+const assertResultNotClosed = async (examId, classId) => {
+  if (await isResultClosed(examId, classId)) throwError(RESULT_CLOSED_MESSAGE, 403);
+};
+
 class ExamAccessService {
   // Exams for the logged-in class teacher's own class (class id is never taken
   // from the request).
@@ -176,6 +195,7 @@ class ExamAccessService {
       endDate: exam.endDate,
       instructions: exam.instructions,
       class: classId,
+      resultClosed: await isResultClosed(exam._id, classId),
       subjects: config.subjects,
       timetable,
     };
@@ -185,4 +205,7 @@ class ExamAccessService {
 module.exports = new ExamAccessService();
 module.exports.assertExamClassAccess = assertExamClassAccess;
 module.exports.getTeacherClassId = getTeacherClassId;
+module.exports.assertResultNotClosed = assertResultNotClosed;
+module.exports.isResultClosed = isResultClosed;
+module.exports.RESULT_CLOSED_MESSAGE = RESULT_CLOSED_MESSAGE;
 module.exports.TEACHER_VISIBLE_STATUSES = TEACHER_VISIBLE_STATUSES;
