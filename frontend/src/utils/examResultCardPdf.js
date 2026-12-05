@@ -25,13 +25,13 @@ const EXAM_TITLE = { quarterly: "QUARTERLY EXAMINATION", half_yearly: "HALF-YEAR
 // Black & white printers: black ink and light greys only. The result is told
 // apart by its word (PASS / FAIL / INCOMPLETE) and a heavier box, not by colour.
 const NAVY = [0, 0, 0];
-const SLATE = [90, 90, 90];
+const SLATE = [0, 0, 0];
 const EDGE = [120, 120, 120];
 const BAND = [232, 232, 232];
 const BOX = [246, 246, 246];
 const ZEBRA = [255, 255, 255];
-const GRID = [190, 190, 190];
-const HEAD = [0, 0, 0]; // dark table header with white text, as before
+const GRID = [110, 110, 110];
+const HEAD = [225, 225, 225]; // light header: a dark fill prints solid black on a B/W printer
 const RESULT_STYLE = {
   PASS: { fill: [240, 240, 240], edge: [0, 0, 0], text: [0, 0, 0] },
   FAIL: { fill: [255, 255, 255], edge: [0, 0, 0], text: [0, 0, 0] },
@@ -168,7 +168,7 @@ const drawCard = (doc, x, y, card, ctx) => {
 
   doc.setFillColor(...HEAD);
   doc.roundedRect(ix, ty0, iw, headH, 0.8, 0.8, "F");
-  doc.setTextColor(255, 255, 255);
+  doc.setTextColor(0, 0, 0);
   doc.setFont(SF, "bold");
   doc.setFontSize(6.4);
   cols.forEach((c, i) => {
@@ -202,7 +202,7 @@ const drawCard = (doc, x, y, card, ctx) => {
     doc.text(label, xs[0] + 2, ry + rowH / 2 + 1);
     cols.forEach((c2, i) => {
       if (i === 0) return;
-      doc.setFont(SF, c2.id === "T" ? "bold" : "normal");
+      doc.setFont(SF, "bold");
       doc.setFontSize(6.8);
       doc.text(vals[c2.id], xs[i] + widthOf(i) / 2, ry + rowH / 2 + 1, { align: "center" });
     });
@@ -239,7 +239,7 @@ const drawCard = (doc, x, y, card, ctx) => {
   // Credit line inside every slip: small, italic, centred.
   doc.setFont(SF, "italic");
   doc.setFontSize(5.2);
-  doc.setTextColor(115, 115, 115);
+  doc.setTextColor(0, 0, 0);
   doc.text(POWERED_TEXT, cx + w / 2, cy + h - 2.2, { align: "center" });
 };
 

@@ -166,6 +166,10 @@ const drawCard = (doc, card, ctx) => {
     headStyles: { textColor: 0, lineColor: 0, fillColor: [248, 248, 248] },
     styles: { ...base.styles, minCellHeight: rowH },
     columnStyles: { 0: { cellWidth: 28 } },
+    didParseCell: (h) => {
+      // Marks in bold so they stay readable on a black & white printer.
+      if (h.section === "body" && h.column.index >= 1) h.cell.styles.fontStyle = "bold";
+    },
   });
 
   // Totals.
