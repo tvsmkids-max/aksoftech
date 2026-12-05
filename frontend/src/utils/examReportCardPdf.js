@@ -61,13 +61,20 @@ const subjectHeaderLabels = (data, type) => {
 };
 
 const drawCard = (doc, card, ctx) => {
-  const { data, logo, sessionName } = ctx;
+  const { data, logo, watermark, sessionName } = ctx;
   const school = data.school;
 
-  // Border first, so the tables sit on top of it. (No faint watermark: on a black & white printer it prints as grey specks.)
+  // Border + faint watermark first, so the tables sit on top of it.
   doc.setDrawColor(0);
   doc.setLineWidth(0.6);
   doc.rect(M, M, PAGE_W - 2 * M, PAGE_H - 2 * M);
+  if (watermark || logo) {
+    const wm = watermark || logo;
+    const size = 120;
+    doc.setGState(new doc.GState({ opacity: 0.07 }));
+    doc.addImage(wm.dataUrl, imgType(wm), (PAGE_W - size) / 2, 118, size, size * (wm.h / wm.w), undefined, "FAST");
+    doc.setGState(new doc.GState({ opacity: 1 }));
+  }
 
   // Header.
   if (logo) {
@@ -103,7 +110,7 @@ const drawCard = (doc, card, ctx) => {
   doc.autoTable({
     ...base,
     startY: 55,
-    head: [[{ content: "STUDENT PROFILE", colSpan: 4, styles: { halign: "center", fontStyle: "bold", fontSize: 10, fillColor: false } }]],
+    head: [[{ content: "STUDENT PROFILE", colSpan: 4, styles: { halign: "center", fontStyle: "bold", fontSize: 10, fillColor: [225, 225, 225] } }]],
     body: [
       ["STUDENT NAME:", card.name.toUpperCase(), "SCHOLAR NO.:", card.scholarNumber || ""],
       ["CLASS:", { content: `${data.class.name}${data.class.section ? ` - ${data.class.section}` : ""}`, colSpan: 3 }],
@@ -148,7 +155,7 @@ const drawCard = (doc, card, ctx) => {
     ...base,
     startY: doc.lastAutoTable.finalY + 6,
     head: [
-      [{ content: "ACADEMIC PERFORMANCE", colSpan: 10, styles: { halign: "center", fontStyle: "bold", fontSize: 10, fillColor: [255, 255, 255] } }],
+      [{ content: "ACADEMIC PERFORMANCE", colSpan: 10, styles: { halign: "center", fontStyle: "bold", fontSize: 10, fillColor: [225, 225, 225] } }],
       [
         { content: "SUBJECTS", rowSpan: 2, styles: { halign: "center", fontStyle: "bold", fontSize: 9 } },
         ...EXAMS.map(([, label]) => ({ content: label, colSpan: 3, styles: { halign: "center", fontStyle: "bold", fontSize: 9.5 } })),
@@ -156,7 +163,7 @@ const drawCard = (doc, card, ctx) => {
       sub.map((c) => ({ content: c, styles: sh })),
     ],
     body,
-    headStyles: { textColor: 0, lineColor: 0, fillColor: [255, 255, 255] },
+    headStyles: { textColor: 0, lineColor: 0, fillColor: [248, 248, 248] },
     styles: { ...base.styles, minCellHeight: rowH },
     columnStyles: { 0: { cellWidth: 28 } },
   });
@@ -171,7 +178,7 @@ const drawCard = (doc, card, ctx) => {
       totalText(card.totals[t]),
       pctText(card.totals[t]),
     ]),
-    headStyles: { textColor: 0, lineColor: 0, fillColor: [255, 255, 255], halign: "center", fontStyle: "bold" },
+    headStyles: { textColor: 0, lineColor: 0, fillColor: [225, 225, 225], halign: "center", fontStyle: "bold" },
     columnStyles: { 0: { halign: "center", cellWidth: 62 }, 1: { halign: "center", cellWidth: 64 }, 2: { halign: "center", cellWidth: 64 } },
     styles: { ...base.styles, minCellHeight: 6.8 },
   });
@@ -183,7 +190,7 @@ const drawCard = (doc, card, ctx) => {
     doc.setLineWidth(0.3);
     doc.rect(x, y0, w, bh);
     doc.line(x + labelW, y0, x + labelW, y0 + bh);
-    doc.setFillColor(255, 255, 255);
+    doc.setFillColor(225, 225, 225);
     doc.rect(x, y0, labelW, bh, "FD");
     doc.setFont(FONT, "bold");
     doc.setFontSize(9);
@@ -200,7 +207,7 @@ const drawCard = (doc, card, ctx) => {
 
   const y1 = y0 + bh + 4;
   doc.setLineWidth(0.3);
-  doc.setFillColor(255, 255, 255);
+  doc.setFillColor(225, 225, 225);
   doc.rect(L + 120, y1, 32, 7.5, "FD");
   doc.rect(L + 152, y1, 38, 7.5);
   doc.setFont(FONT, "bold");
@@ -232,11 +239,11 @@ const drawCard = (doc, card, ctx) => {
 };
 
 /** data = GET /exams/report-cards response; cards = the students to print. */
-export const buildReportCardPdf = ({ data, cards, logo, sessionName }) => {
+export const buildReportCardPdf = ({ data, cards, logo, watermark, sessionName }) => {
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   cards.forEach((card, i) => {
     if (i > 0) doc.addPage();
-    drawCard(doc, card, { data, logo, sessionName });
+    drawCard(doc, card, { data, logo, watermark, sessionName });
   });
   stampPowered(doc);
   return doc;

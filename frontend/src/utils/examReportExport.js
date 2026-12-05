@@ -44,7 +44,7 @@ export const buildReportPdf = (report, logo) => {
     head: [report.columns.map((c) => c.label)],
     body: report.rows.map((r) => report.columns.map((c) => text(r[c.key]))),
     styles: { font: "times", fontSize: 8, cellPadding: 1.6, lineColor: [0, 0, 0], lineWidth: 0.1 },
-    headStyles: { fillColor: [255, 255, 255], textColor: 0, fontStyle: "bold" },
+    headStyles: { fillColor: [225, 225, 225], textColor: 0, fontStyle: "bold" },
     columnStyles: Object.fromEntries(
       report.columns.map((c, i) => [i, { halign: c.align === "right" ? "right" : c.align === "center" ? "center" : "left" }]),
     ),

@@ -22,18 +22,18 @@ const CH = (PAGE_H - 2 * PM - FOOT) / ROWS; // slot height
 const GAP = 2.2; // gap between slots
 const SF = "helvetica";
 const EXAM_TITLE = { quarterly: "QUARTERLY EXAMINATION", half_yearly: "HALF-YEARLY EXAMINATION" };
-// Black & white printers: pure black on white (grey fills print as dark dots). The result is told
+// Black & white printers: black ink and light greys only. The result is told
 // apart by its word (PASS / FAIL / INCOMPLETE) and a heavier box, not by colour.
 const NAVY = [0, 0, 0];
-const SLATE = [0, 0, 0];
-const EDGE = [0, 0, 0];
-const BAND = [255, 255, 255];
-const BOX = [255, 255, 255];
+const SLATE = [90, 90, 90];
+const EDGE = [120, 120, 120];
+const BAND = [232, 232, 232];
+const BOX = [246, 246, 246];
 const ZEBRA = [255, 255, 255];
-const GRID = [0, 0, 0];
-const HEAD = [255, 255, 255];
+const GRID = [190, 190, 190];
+const HEAD = [0, 0, 0]; // dark table header with white text, as before
 const RESULT_STYLE = {
-  PASS: { fill: [255, 255, 255], edge: [0, 0, 0], text: [0, 0, 0] },
+  PASS: { fill: [240, 240, 240], edge: [0, 0, 0], text: [0, 0, 0] },
   FAIL: { fill: [255, 255, 255], edge: [0, 0, 0], text: [0, 0, 0] },
   INCOMPLETE: { fill: [255, 255, 255], edge: [0, 0, 0], text: [0, 0, 0] },
 };
@@ -63,7 +63,7 @@ const partColumns = (data, type, subjects) => {
 };
 
 const drawCard = (doc, x, y, card, ctx) => {
-  const { data, type, sessionName, subjects, rankInfo, parts } = ctx;
+  const { data, type, sessionName, subjects, rankInfo, parts, logo } = ctx;
   const w = CW - GAP;
   const h = CH - GAP;
   const cx = x + GAP / 2;
@@ -81,7 +81,19 @@ const drawCard = (doc, x, y, card, ctx) => {
   doc.setFillColor(255, 255, 255);
   doc.roundedRect(cx, cy, w, h, 2.2, 2.2, "FD");
 
-  // No faint background logo: on a black & white printer it prints as grey specks behind the text.
+  // Faint school logo in the background (drawn first so text stays crisp).
+  if (logo) {
+    const lh = Math.min(46, h * 0.5);
+    const lw = (logo.w / logo.h) * lh;
+    try {
+      doc.setGState(new doc.GState({ opacity: 0.07 }));
+      doc.addImage(logo.dataUrl, logo.dataUrl.includes("image/jpeg") ? "JPEG" : "PNG", cx + (w - lw) / 2, cy + (h - lh) / 2 + 5, lw, lh);
+    } catch {
+      /* optional */
+    } finally {
+      doc.setGState(new doc.GState({ opacity: 1 }));
+    }
+  }
 
   // School name (from the school record), two lines.
   doc.setTextColor(...NAVY);
@@ -156,7 +168,7 @@ const drawCard = (doc, x, y, card, ctx) => {
 
   doc.setFillColor(...HEAD);
   doc.roundedRect(ix, ty0, iw, headH, 0.8, 0.8, "F");
-  doc.setTextColor(0, 0, 0);
+  doc.setTextColor(255, 255, 255);
   doc.setFont(SF, "bold");
   doc.setFontSize(6.4);
   cols.forEach((c, i) => {

@@ -21,7 +21,7 @@ import { useSnackbar } from "notistack";
 import examApi from "../../api/examApi";
 import useSessionSelection from "../../hooks/useSessionSelection";
 import classApi from "../../api/classApi";
-import { downloadReportCardPdf, loadLogo, printReportCardPdf } from "../../utils/examReportCardPdf";
+import { downloadReportCardPdf, loadLogo, loadWatermark, printReportCardPdf } from "../../utils/examReportCardPdf";
 import { downloadResultSheetPdf, imageFromDataUrl, printResultSheetPdf, resultSheetStudents } from "../../utils/examResultSheetPdf";
 import { downloadResultCardPdf, printResultCardPdf, resultCardStudents } from "../../utils/examResultCardPdf";
 
@@ -145,6 +145,7 @@ export default function ReportCardsPanel({ mode }) {
     data,
     cards: cards.map((c) => ({ ...c, remark: val(c, "remark"), promotedTo: val(c, "promotedTo") })),
     logo: await loadLogo(),
+    watermark: await loadWatermark(),
     sessionName,
   });
   const run = async (fn, cards, name) => {

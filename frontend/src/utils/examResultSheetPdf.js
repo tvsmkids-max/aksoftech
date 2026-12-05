@@ -66,11 +66,11 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   const maxTotal = plan.reduce((a, g) => a + g.max, 0);
   const multi = plan.some((g) => g.cols.length > 1); // needs a W/I/T sub-header row
 
-  // Black & white printers: pure black on white, no grey fills (grey prints as dark dots).
-  const NAVY = [0, 0, 0];
-  const HEAD_FILL = [255, 255, 255];
-  const INFO_FILL = [255, 255, 255];
-  const LINE = [0, 0, 0];
+  const NAVY = [0, 0, 0]; // black & white printers: no colour, light greys only
+  const HEAD_FILL = [228, 228, 228];
+  const INFO_FILL = [244, 244, 244];
+  const LINE = [0, 0, 0]; // table grid
+  const HEAD_LINE = [140, 140, 140];
   const ZEBRA = [255, 255, 255];
   const SF = "helvetica";
 
@@ -133,7 +133,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
     hy += 5;
     doc.setFont(SF, "normal");
     doc.setFontSize(8);
-    doc.setTextColor(0, 0, 0);
+    doc.setTextColor(70, 70, 70);
     doc.text(sch.address, PW / 2 + (logo ? (logoW + 4) / 2 : 0), hy, { align: "center" });
   }
   if (idLine) {
@@ -146,10 +146,10 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   hy = Math.max(hy, M + 1 + logoH) + 6.5;
   doc.setFont(SF, "bold");
   doc.setFontSize(11);
-  doc.setTextColor(0, 0, 0);
+  doc.setTextColor(70, 70, 70);
   doc.text(title, PW / 2, hy, { align: "center" });
   doc.setDrawColor(...NAVY);
-  doc.setLineWidth(0.5);
+  doc.setLineWidth(0.8);
   doc.line(M, hy + 3, PW - M, hy + 3);
 
   // Info boxes: class | examination | maximum marks.
@@ -158,7 +158,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   const w1 = TW * 0.3;
   const w2 = TW * 0.4;
   const w3 = TW - w1 - w2;
-  doc.setDrawColor(...LINE);
+  doc.setDrawColor(...HEAD_LINE);
   doc.setLineWidth(0.3);
   doc.setFillColor(...INFO_FILL);
   [[M, w1], [M + w1, w2], [M + w1 + w2, w3]].forEach(([x, w]) => doc.rect(x, iy, w, ih, "FD"));
@@ -267,8 +267,8 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
     theme: "grid",
     tableWidth: TW,
     margin: { left: M, right: M, top: M, bottom: footH + 2 },
-    styles: { font: SF, fontSize: bodyFs, cellPadding: { top: 1, bottom: 1, left: 2, right: 2 }, lineColor: LINE, lineWidth: 0.2, textColor: [0, 0, 0], valign: "middle", overflow: "linebreak" },
-    headStyles: { fillColor: HEAD_FILL, textColor: NAVY, fontStyle: "bold", halign: "center", valign: "middle", lineColor: LINE, lineWidth: 0.2 },
+    styles: { font: SF, fontSize: bodyFs, cellPadding: { top: 1, bottom: 1, left: 2, right: 2 }, lineColor: LINE, lineWidth: 0.25, textColor: [0, 0, 0], valign: "middle", overflow: "linebreak" },
+    headStyles: { fillColor: HEAD_FILL, textColor: NAVY, fontStyle: "bold", halign: "center", valign: "middle", lineColor: HEAD_LINE, lineWidth: 0.25 },
     alternateRowStyles: { fillColor: ZEBRA },
     columnStyles: cs,
     didAddPage: paintBg,
