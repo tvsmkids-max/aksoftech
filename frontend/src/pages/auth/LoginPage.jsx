@@ -527,9 +527,10 @@ const LoginPage = () => {
   if (isMobile) {
     return (
       <Box sx={{ position: "relative", height: "100dvh", width: "100%", boxSizing: "border-box", bgcolor: "#FFFFFF", overflow: "hidden", display: "flex", flexDirection: "column" }}>
-        {circle(176, { top: -56, right: -48 })}
+        {circle(176, { top: -40, right: -48 })}
+        {circle(176, { top: "14%", left: -64 })}
 
-        <Box sx={{ position: "relative", zIndex: 1, flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "flex-start" }}>
+        <Box sx={{ position: "relative", zIndex: 1, flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "space-evenly" }}>
           <Box
             sx={{
               width: 144,
@@ -544,25 +545,21 @@ const LoginPage = () => {
               alignItems: "center",
               justifyContent: "center",
               "@media (max-height:800px)": { width: 112, height: 112 },
-              "@media (max-height:720px)": { width: 92, height: 92 },
+              "@media (max-height:720px)": { width: 92, height: 92, mt: "4px" },
             }}
           >
             <Box component="img" src="/absoftech-logo-full-black.png" alt="Absoftech Software Solutions" sx={{ height: 100, width: "auto", "@media (max-height:800px)": { height: 78 }, "@media (max-height:720px)": { height: 64 } }} />
           </Box>
 
           {/* The third circle sits on the card's lower-right edge */}
-          <Box sx={{ position: "relative", width: "82%", maxWidth: 330, mx: "auto", mt: "14px", flexShrink: 0 }}>
-            {circle(176, { top: -64, left: -56 })}
-            {circle(176, { bottom: -48, right: -48 })}
+          <Box sx={{ position: "relative", width: "82%", maxWidth: 330, mx: "auto", flexShrink: 0 }}>
+            {circle(176, { bottom: 24, right: -56 })}
             <Box sx={{ position: "relative", zIndex: 1, boxSizing: "border-box", bgcolor: "#F2F2F2", borderRadius: "32px", px: "24px", py: "28px", boxShadow: "0 14px 34px rgba(0,0,0,0.12)", "@media (max-height:800px)": { py: "22px" }, "@media (max-height:720px)": { py: "16px" } }}>
               {cardBody}
             </Box>
           </Box>
 
-          {/* min 52px of clear space so the card's bottom-right circle never sits under the text */}
-          <Box sx={{ flex: 1, minHeight: 0, display: "flex", alignItems: "center", justifyContent: "center", pt: "48px", position: "relative", zIndex: 1 }}>
-            {helpBlock({ px: "16px" })}
-          </Box>
+          {helpBlock({ px: "16px", flexShrink: 0, position: "relative", zIndex: 1 })}
         </Box>
 
         {footerBar}
