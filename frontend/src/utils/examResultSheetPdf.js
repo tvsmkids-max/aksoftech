@@ -69,9 +69,8 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   const NAVY = [0, 0, 0]; // black & white printers: no colour, light greys only
   const HEAD_FILL = [228, 228, 228];
   const INFO_FILL = [244, 244, 244];
-  const LINE = [0, 0, 0]; // table grid
-  const HEAD_LINE = [140, 140, 140];
-  const ZEBRA = [255, 255, 255];
+  const LINE = [140, 140, 140];
+  const ZEBRA = [250, 250, 250];
   const SF = "helvetica";
 
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
@@ -98,7 +97,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   ]
     .filter(Boolean)
     .join("  |  ");
-  const PAGE_BG = [255, 255, 255];
+  const PAGE_BG = [251, 251, 251];
   const paintBg = () => {
     doc.setFillColor(...PAGE_BG);
     doc.rect(0, 0, PW, PH, "F");
@@ -158,7 +157,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   const w1 = TW * 0.3;
   const w2 = TW * 0.4;
   const w3 = TW - w1 - w2;
-  doc.setDrawColor(...HEAD_LINE);
+  doc.setDrawColor(...LINE);
   doc.setLineWidth(0.3);
   doc.setFillColor(...INFO_FILL);
   [[M, w1], [M + w1, w2], [M + w1 + w2, w3]].forEach(([x, w]) => doc.rect(x, iy, w, ih, "FD"));
@@ -268,7 +267,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
     tableWidth: TW,
     margin: { left: M, right: M, top: M, bottom: footH + 2 },
     styles: { font: SF, fontSize: bodyFs, cellPadding: { top: 1, bottom: 1, left: 2, right: 2 }, lineColor: LINE, lineWidth: 0.25, textColor: [0, 0, 0], valign: "middle", overflow: "linebreak" },
-    headStyles: { fillColor: HEAD_FILL, textColor: NAVY, fontStyle: "bold", halign: "center", valign: "middle", lineColor: HEAD_LINE, lineWidth: 0.25 },
+    headStyles: { fillColor: HEAD_FILL, textColor: NAVY, fontStyle: "bold", halign: "center", valign: "middle", lineColor: LINE, lineWidth: 0.25 },
     alternateRowStyles: { fillColor: ZEBRA },
     columnStyles: cs,
     didAddPage: paintBg,
@@ -311,7 +310,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
     doc.line(M, fy - 3.8, PW - M, fy - 3.8);
     doc.setFont(SF, "italic");
     doc.setFontSize(7);
-    doc.setTextColor(0, 0, 0);
+    doc.setTextColor(115, 115, 115);
     doc.text(POWERED_TEXT, M, fy);
     doc.text(`Page ${p} of ${pages}`, PW - M, fy, { align: "right" });
   }
