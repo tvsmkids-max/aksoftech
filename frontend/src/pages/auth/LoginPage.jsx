@@ -13,25 +13,21 @@ import {
   FormControl,
   Select,
   MenuItem,
-  Chip,
+  useMediaQuery,
 } from "@mui/material";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
 import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import AdminPanelSettingsIcon from "@mui/icons-material/AdminPanelSettings";
+import CheckIcon from "@mui/icons-material/Check";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
-import ClassIcon from "@mui/icons-material/Class";
-import LinkedInIcon from "@mui/icons-material/LinkedIn";
-import GitHubIcon from "@mui/icons-material/GitHub";
-import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
+import MailOutlineIcon from "@mui/icons-material/MailOutline";
 import CallOutlinedIcon from "@mui/icons-material/CallOutlined";
 import { useSnackbar } from "notistack";
 import useAuth from "../../hooks/useAuth";
 import authApi from "../../api/authApi";
 import { canOpenPath } from "../../utils/routeAccess";
-import usePlatformBrand from "../../hooks/usePlatformBrand";
 
 // The login page belongs to the software (Absoftech), not to any school.
 // School details are shown only after sign-in.
@@ -45,53 +41,14 @@ const readCode = () => {
   }
 };
 const CODE_RE = /^[A-Z0-9]{2,12}$/;
-const APP_VERSION = import.meta.env.VITE_APP_VERSION || "1.0.0";
-
-const CONTACTS = [
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/abhishekwani18/", Icon: LinkedInIcon, external: true },
-  { label: "GitHub", href: "https://github.com/Abhishek8827/", Icon: GitHubIcon, external: true },
-  { label: "Email 01abhishekwani@gmail.com", href: "mailto:01abhishekwani@gmail.com", Icon: EmailOutlinedIcon },
-  { label: "Call +91 8827587252", href: "tel:+918827587252", Icon: CallOutlinedIcon },
-];
-
-const ContactLinks = ({ color }) => {
-  const onDark = color === "#fff";
-  const glow = onDark ? "rgba(255,255,255,0.18)" : "rgba(29,78,216,0.18)";
-  const iconSx = {
-    color,
-    transition: "transform 180ms ease, box-shadow 180ms ease, background-color 180ms ease",
-    "&:hover": {
-      transform: "translateY(-2px) scale(1.05)",
-      bgcolor: onDark ? "rgba(255,255,255,0.12)" : "rgba(29,78,216,0.07)",
-      boxShadow: `0 0 8px ${glow}`,
-    },
-  };
-
-  return (
-    <Stack direction="row" spacing={0.25} sx={{ alignItems: "center" }} aria-label="Contact Absoftech">
-      {CONTACTS.map(({ label, href, Icon, external }) => (
-        <IconButton
-          key={label}
-          component="a"
-          href={href}
-          aria-label={label}
-          size="small"
-          sx={iconSx}
-          {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-        >
-          <Icon fontSize="small" />
-        </IconButton>
-      ))}
-    </Stack>
-  );
-};
 
 const LoginPage = () => {
-  const { brand } = usePlatformBrand();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const { enqueueSnackbar } = useSnackbar();
+  // Phones (< 768px) and larger screens get their own layout; the form itself is shared.
+  const isMobile = useMediaQuery("(max-width:767px)");
   const { login, isAuthenticated, isLoading, error, clearError, user } =
     useAuth();
 
@@ -215,9 +172,6 @@ const LoginPage = () => {
 
   useEffect(() => () => clearError(), [clearError]);
 
-  const accent = brand.primaryColor || "#1D4ED8";
-  const deep = "#173B82";
-  const logoSrc = "/absoftech-logo.png";
   const selectedUserObj = loginOptions.find((o) => o._id === selectedUserId);
   const isAdminLogin = selectedUserObj?.role === "admin";
   const isClassLogin = selectedUserObj?.role === "class";
@@ -313,242 +267,301 @@ const LoginPage = () => {
     }
   };
 
-  const fieldSx = {
-    "& .MuiOutlinedInput-root": {
-      borderRadius: 2,
-      bgcolor: "background.paper",
-      "&.Mui-focused fieldset": { borderColor: accent, borderWidth: 1.5 },
-    },
-    "& .MuiInputBase-input": { py: { xs: 1, md: 1.5 }, fontSize: { xs: "0.84rem", md: "0.92rem" } },
-  };
-  const labelSx = { color: "text.primary", fontWeight: 600, display: "block", mb: { xs: 0.35, md: 0.75 }, fontSize: { xs: "0.72rem", md: "0.8rem" } };
   const codeOk = loginOptions.length > 0 && !codeError;
   const canSubmit =
     !!selectedUserId && !submitting && (isAdminLogin ? !!password : isClassLogin ? classPin.length === 5 : false);
 
-  return (
-    <Box sx={{ height: "100dvh", minHeight: 0, display: "flex", flexDirection: { xs: "column", md: "row" }, overflow: "hidden", bgcolor: "background.default" }}>
-      {/* ───── Brand panel ───── */}
-      <Box
-        sx={{
-          flex: { xs: "0 0 auto", md: "0 0 49%" },
-          color: "#fff",
-          px: { xs: 2.5, md: 8 },
-          py: { xs: 1.75, md: 6 },
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: { xs: "flex-start", md: "space-between" },
-          position: "relative",
-          overflow: "hidden",
-          background: `linear-gradient(160deg, rgba(7, 24, 58, 0.86) 0%, rgba(13, 54, 112, 0.78) 100%), url("/login-tech-background.png") center / cover no-repeat`,
-        }}
-      >
-        <Stack direction="row" spacing={{ xs: 1.25, md: 1.75 }} sx={{ alignItems: "center", minHeight: { xs: 48, md: 68 } }}>
-          <Box
-            component="img"
-            src={logoSrc}
-            alt="Absoftech monogram"
-            sx={{
-              width: { xs: 46, md: 68 },
-              height: { xs: 46, md: 68 },
-              objectFit: "contain",
-              bgcolor: "#fff",
-              borderRadius: 2,
-              p: 0.5,
-              transition: "transform 200ms ease, box-shadow 200ms ease",
-              "&:hover": {
-                transform: "translateY(-1px) scale(1.03)",
-                boxShadow: "0 0 12px rgba(59,130,246,0.28)",
-              },
-            }}
-          />
-          <Box>
-            <Typography sx={{ color: "#fff", fontWeight: 800, letterSpacing: { xs: "0.14em", md: "0.18em" }, fontSize: { xs: "0.95rem", md: "1.1rem" }, lineHeight: 1.2 }}>
-              ABSOFTECH
-            </Typography>
-            <Typography sx={{ color: "rgba(255,255,255,0.82)", letterSpacing: { xs: "0.12em", md: "0.16em" }, fontSize: { xs: "0.58rem", md: "0.62rem" } }}>
-              SOFTWARE SOLUTIONS
-            </Typography>
-          </Box>
-        </Stack>
+  // ── Flat design tokens (match the reference exactly) ──
+  const PURPLE = "#654EA3";
+  const BLUE = "#0084FF";
+  const GREEN = "#2E8B57";
+  const ICON = "#555555";
 
-        <Box sx={{ my: { xs: 0, md: 6 }, display: { xs: "none", md: "block" }, position: "relative", zIndex: 1 }}>
-          <Typography sx={{ display: { xs: "none", md: "block" }, letterSpacing: "0.2em", fontSize: "0.7rem", fontWeight: 700, color: "#67e8f9", mb: 2 }}>
-            ATTENDANCE MANAGEMENT SYSTEM
-          </Typography>
-          <Typography sx={{ display: { xs: "none", md: "block" }, color: "#fff", fontSize: { md: "2.8rem", lg: "3.3rem" }, fontWeight: 800, lineHeight: 1.08, letterSpacing: "-0.02em" }}>
-            School attendance,<br />made simple.
-          </Typography>
-          <Typography sx={{ display: { xs: "block", md: "none" }, color: "#fff", mt: 0.5, fontSize: "0.72rem", fontWeight: 600, letterSpacing: "0.04em", opacity: 0.92 }}>
-            Attendance Management System
-          </Typography>
-          <Typography sx={{ display: { xs: "none", md: "block" }, color: "rgba(255,255,255,0.92)", mt: 2.5, maxWidth: 520, lineHeight: 1.6, fontSize: "1rem" }}>
-            A secure, easy-to-use portal for administrators and classes. Less admin. More time for what matters.
-          </Typography>
-        </Box>
+  const labelSx = { display: "block", fontSize: 12, fontWeight: 600, color: "#111827", mb: "6px", lineHeight: "18px" };
+  const fieldSx = {
+    "& .MuiOutlinedInput-root": {
+      height: 44,
+      borderRadius: "8px",
+      bgcolor: "#FFFFFF",
+      px: "14px",
+      fontSize: 14,
+      color: "#374151",
+      "& fieldset": { borderColor: "#C7CCD1", borderWidth: 1 },
+      "&:hover fieldset": { borderColor: "#C7CCD1" },
+      "&.Mui-focused fieldset": { borderColor: BLUE, borderWidth: 1 },
+    },
+    "& .MuiInputBase-input": { p: 0, height: "100%", fontSize: 14, "&::placeholder": { color: "#6B7280", opacity: 1 } },
+    "& .MuiFormHelperText-root": { m: "6px 0 0", fontSize: 12, lineHeight: "16px" },
+    "& .MuiSvgIcon-root": { fontSize: 16, color: ICON },
+  };
 
-        <Box sx={{ display: { xs: "none", md: "flex" }, alignItems: "center", justifyContent: "space-between", gap: 1, position: "relative", zIndex: 1 }}>
-          <Typography sx={{ fontSize: "0.72rem", opacity: 0.85 }}>
-            Powered by ABSOFTECH · SOFTWARE SOLUTIONS | Version {APP_VERSION}
-          </Typography>
-          <ContactLinks color="#fff" />
-        </Box>
+  const heading = (
+    <Box sx={{ textAlign: "center", mb: isMobile ? "20px" : "32px", "@media (max-height:720px)": { mb: "12px" } }}>
+      <Typography sx={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: "#3B5984", lineHeight: 1.5 }}>
+        Welcome back
+      </Typography>
+      <Typography component="h1" sx={{ fontSize: isMobile ? 19 : 21, fontWeight: 700, color: "#111827", lineHeight: 1.3, mt: "2px" }}>
+        Sign in to your account
+      </Typography>
+    </Box>
+  );
+
+  const helpBlock = (sx) => (
+    <Stack direction="row" sx={{ alignItems: "center", justifyContent: "center", gap: "12px", ...sx }}>
+      <LockOutlinedIcon sx={{ fontSize: 16, color: "#3B6E9C", flexShrink: 0 }} />
+      <Box sx={{ textAlign: "center" }}>
+        <Typography sx={{ fontSize: 12, fontWeight: 700, color: "#111827", lineHeight: 1.25 }}>Need help signing in?</Typography>
+        <Typography sx={{ fontSize: 12, color: "#4B5563", mt: "2px", lineHeight: 1.3 }}>Contact the school for account details.</Typography>
+      </Box>
+    </Stack>
+  );
+
+  const form = (
+    <Box component="form" onSubmit={handleSubmit} noValidate sx={{ display: "flex", flexDirection: "column", gap: "16px", "@media (max-height:720px)": { gap: "10px" } }}>
+      <Box>
+        <Typography sx={labelSx}>School code</Typography>
+        <TextField
+          fullWidth
+          value={codeInput}
+          onChange={(e) => setCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12))}
+          error={!!codeError}
+          helperText={codeError || (codeOk ? "School code accepted" : " ")}
+          autoComplete="off"
+          inputProps={{ "aria-label": "School code" }}
+          FormHelperTextProps={{ sx: { color: codeError ? "#D32F2F" : GREEN } }}
+          InputProps={{
+            endAdornment: loadingOptions ? (
+              <InputAdornment position="end"><CircularProgress size={16} /></InputAdornment>
+            ) : codeOk ? (
+              <InputAdornment position="end"><CheckIcon sx={{ fontSize: 16, color: GREEN }} /></InputAdornment>
+            ) : null,
+          }}
+          sx={fieldSx}
+        />
       </Box>
 
-      {/* ───── Sign-in panel ───── */}
-      <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", px: { xs: 2.5, md: 8 }, py: { xs: 1, md: 4 }, position: "relative", zIndex: 1 }}>
-        <Stack direction="row" sx={{ display: { xs: "none", md: "flex" }, justifyContent: "flex-end", alignItems: "center", gap: 0.75, color: "text.secondary", fontSize: "0.75rem" }}>
-          <VerifiedUserOutlinedIcon sx={{ fontSize: 16, color: accent }} /> Secure school portal
-        </Stack>
+      {loginOptions.length > 0 && (
+        <>
+          <Box>
+            <Typography sx={labelSx}>Select account</Typography>
+            <FormControl fullWidth>
+              <Select
+                value={selectedUserId}
+                onChange={handleAccountChange}
+                displayEmpty
+                IconComponent={KeyboardArrowDownIcon}
+                startAdornment={
+                  <InputAdornment position="start" sx={{ mr: "10px" }}>
+                    <VerifiedUserOutlinedIcon sx={{ fontSize: 16, color: ICON }} />
+                  </InputAdornment>
+                }
+                sx={{
+                  height: 44,
+                  borderRadius: "8px",
+                  bgcolor: "#FFFFFF",
+                  pl: "14px",
+                  color: "#374151",
+                  "& fieldset": { borderColor: "#C7CCD1", borderWidth: 1 },
+                  "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "#C7CCD1" },
+                  "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: BLUE, borderWidth: 1 },
+                  "& .MuiSelect-select": { height: "100% !important", boxSizing: "border-box", p: "0 28px 0 0 !important", display: "flex", alignItems: "center", fontSize: 14 },
+                  "& .MuiSelect-icon": { fontSize: 16, color: ICON, right: 14 },
+                }}
+              >
+                {loginOptions.map((opt) => (
+                  <MenuItem key={opt._id} value={opt._id} sx={{ fontSize: 14, minHeight: 40 }}>
+                    {opt.displayName}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Box>
 
-        <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", justifyContent: "center", width: "100%", maxWidth: 440, mx: "auto", py: { xs: 0, md: 3 }, overflowY: "auto", "&::-webkit-scrollbar": { display: "none" }, scrollbarWidth: "none" }}>
-          <Box sx={{ width: "100%" }}>
-            {isLoading ? (
-              <Box sx={{ textAlign: "center" }}><CircularProgress size={28} /></Box>
-            ) : (
+          {/* Password and PIN share one height so the card never changes size */}
+          <Box sx={{ height: 68 }}>
+            {isAdminLogin && (
               <>
-              <Box sx={{ mb: { xs: 1.5, md: 0 } }}>
-                <Typography sx={{ color: accent, letterSpacing: "0.16em", fontSize: { xs: "0.62rem", md: "0.7rem" }, fontWeight: 700 }}>WELCOME BACK</Typography>
-                <Typography component="h1" sx={{ fontWeight: 800, fontSize: { xs: "1.4rem", md: "2rem" }, letterSpacing: "-0.02em", mt: 0.5, lineHeight: 1.15 }}>
-                  Sign in to your account
-                </Typography>
-                <Typography sx={{ color: "text.secondary", mt: { xs: 0.5, md: 1 }, mb: { xs: 0, md: 3 }, fontSize: { xs: "0.82rem", md: "0.9rem" } }}>
-                  Choose your account to get started.
-                </Typography>
-              </Box>
-
-              {error && (
-                <Alert severity="error" sx={{ mb: { xs: 1, md: 2 }, py: { xs: 0, md: 0.5 } }} onClose={clearError}>
-                  {error}
-                </Alert>
-              )}
-
-              <Box component="form" onSubmit={handleSubmit} noValidate>
-                <Typography sx={labelSx}>School code</Typography>
+                <Typography sx={labelSx}>Password</Typography>
                 <TextField
+                  placeholder="Enter your password"
+                  type={showPassword ? "text" : "password"}
                   fullWidth
-                  value={codeInput}
-                  onChange={(e) => setCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12))}
-                  error={!!codeError}
-                  helperText={codeError || (codeOk ? "School code accepted" : " ")}
-                  autoComplete="off"
-                  inputProps={{ "aria-label": "School code", style: { fontWeight: 700, letterSpacing: "0.08em" } }}
-                  FormHelperTextProps={{ sx: { color: codeError ? "error.main" : "success.main" } }}
-                  InputProps={{ endAdornment: loadingOptions ? <InputAdornment position="end"><CircularProgress size={18} /></InputAdornment> : codeOk ? <InputAdornment position="end"><CheckCircleOutlineIcon color="success" /></InputAdornment> : null }}
-                  sx={{ mb: { xs: 0.5, md: 1 }, ...fieldSx }}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  sx={fieldSx}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start" sx={{ mr: "10px" }}><LockOutlinedIcon /></InputAdornment>
+                    ),
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <IconButton size="small" edge="end" sx={{ p: 0.25 }} onClick={() => setShowPassword((p) => !p)} aria-label={showPassword ? "Hide password" : "Show password"}>
+                          {showPassword ? <VisibilityOffOutlinedIcon /> : <VisibilityOutlinedIcon />}
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  }}
                 />
+              </>
+            )}
 
-                {loginOptions.length > 0 && (
-                  <>
-                    <Typography sx={labelSx}>Select account</Typography>
-                    <FormControl fullWidth sx={{ mb: { xs: 1, md: 2.25 } }}>
-                      <Select
-                        value={selectedUserId}
-                        onChange={handleAccountChange}
-                        displayEmpty
-                        sx={{ borderRadius: 2, bgcolor: "background.paper", "& .MuiSelect-select": { py: { xs: 1, md: 1.4 }, fontWeight: 600 } }}
-                      >
-                        {loginOptions.map((opt) => (
-                          <MenuItem key={opt._id} value={opt._id} sx={{ py: 0.75, minHeight: 40 }}>
-                            <Stack direction="row" spacing={1.25} sx={{ alignItems: "center", width: "100%" }}>
-                              {opt.role === "admin" ? <AdminPanelSettingsIcon sx={{ color: accent }} fontSize="small" /> : <ClassIcon color="action" fontSize="small" />}
-                              <Typography variant="body2" sx={{ fontWeight: 600, flex: 1 }}>{opt.displayName}</Typography>
-                              {opt.role === "admin" && <Chip label="Admin" size="small" sx={{ height: 20, fontSize: "0.62rem", fontWeight: 700, bgcolor: accent, color: "#fff" }} />}
-                            </Stack>
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    </FormControl>
-
-                    {/* Same height for password and PIN so the page never jumps */}
-                    <Box sx={{ height: { xs: 74, md: 86 }, mb: { xs: 1.5, md: 2 } }}>
-                    {isAdminLogin && (
-                      <>
-                        <Typography sx={labelSx}>Password</Typography>
-                        <TextField
-                          placeholder="Enter your password"
-                          type={showPassword ? "text" : "password"}
-                          fullWidth
-                          value={password}
-                          onChange={(e) => setPassword(e.target.value)}
-                          sx={fieldSx}
-                          InputProps={{
-                            startAdornment: <InputAdornment position="start"><LockOutlinedIcon sx={{ color: "text.secondary", fontSize: 20 }} /></InputAdornment>,
-                            endAdornment: (
-                              <InputAdornment position="end">
-                                <IconButton onClick={() => setShowPassword((p) => !p)} edge="end" aria-label={showPassword ? "Hide password" : "Show password"}>
-                                  {showPassword ? <VisibilityOffOutlinedIcon /> : <VisibilityOutlinedIcon />}
-                                </IconButton>
-                              </InputAdornment>
-                            ),
-                          }}
-                        />
-                      </>
-                    )}
-
-                    {isClassLogin && (
-                      <>
-                        <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
-                          <Typography sx={labelSx}>5-digit PIN</Typography>
-                          <Button size="small" onClick={() => setShowPassword((p) => !p)} sx={{ py: 0, minHeight: 22, minWidth: 0, textTransform: "none", color: accent }}>
-                            {showPassword ? "Hide PIN" : "Show PIN"}
-                          </Button>
-                        </Stack>
-                        <Stack direction="row" spacing={{ xs: 0.75, md: 1 }} sx={{ justifyContent: "space-between" }}>
-                          {pinDigits.map((d, i) => (
-                            <TextField
-                              key={i}
-                              value={d}
-                              onChange={(e) => handlePinChange(i, e.target.value)}
-                              onKeyDown={(e) => handlePinKeyDown(i, e)}
-                              onPaste={handlePinPaste}
-                              inputRef={(el) => (pinRefs.current[i] = el)}
-                              type={showPassword ? "text" : "password"}
-                              inputProps={{ inputMode: "numeric", maxLength: 1, "aria-label": `PIN digit ${i + 1}`, style: { textAlign: "center", fontWeight: 800, fontSize: "1.1rem", padding: "10px 0" } }}
-                              sx={{ flex: 1, ...fieldSx }}
-                            />
-                          ))}
-                        </Stack>
-                      </>
-                    )}
-                    </Box>
-
-                    <Button
-                      type="submit"
-                      fullWidth
-                      variant="contained"
-                      disableElevation
-                      disabled={!canSubmit}
-                      endIcon={!submitting && <ArrowForwardIcon />}
-                      sx={{ py: { xs: 1.1, md: 1.5 }, borderRadius: 2, fontWeight: 700, textTransform: "none", fontSize: { xs: "0.9rem", md: "0.98rem" }, bgcolor: accent, "&:hover": { bgcolor: deep } }}
-                    >
-                      {submitting ? <CircularProgress size={24} sx={{ color: "white" }} /> : isAdminLogin ? "Sign in" : "Enter Class"}
-                    </Button>
-                  </>
-                )}
-              </Box>
-
-              <Stack direction="row" spacing={1.25} sx={{ display: "flex", mt: { xs: 1.5, md: 3 }, p: { xs: 1.1, md: 1.75 }, borderRadius: 2, bgcolor: "action.hover", alignItems: "center" }}>
-                <LockOutlinedIcon sx={{ color: accent, fontSize: 20 }} />
-                <Box>
-                  <Typography sx={{ fontWeight: 700, fontSize: "0.8rem" }}>Need help signing in?</Typography>
-                  <Typography sx={{ fontSize: { xs: "0.7rem", md: "0.75rem" }, color: "text.secondary", lineHeight: 1.35 }}>Contact the school administrator for account details.</Typography>
+            {isClassLogin && (
+              <>
+                <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
+                  <Typography sx={labelSx}>5-digit PIN</Typography>
+                  <Button size="small" onClick={() => setShowPassword((p) => !p)} sx={{ p: 0, minWidth: 0, minHeight: 18, mb: "6px", fontSize: 12, lineHeight: "18px", textTransform: "none", color: BLUE }}>
+                    {showPassword ? "Hide PIN" : "Show PIN"}
+                  </Button>
+                </Stack>
+                <Box sx={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: "8px" }}>
+                  {pinDigits.map((d, i) => (
+                    <TextField
+                      key={i}
+                      value={d}
+                      onChange={(e) => handlePinChange(i, e.target.value)}
+                      onKeyDown={(e) => handlePinKeyDown(i, e)}
+                      onPaste={handlePinPaste}
+                      inputRef={(el) => (pinRefs.current[i] = el)}
+                      type={showPassword ? "text" : "password"}
+                      inputProps={{ inputMode: "numeric", maxLength: 1, "aria-label": `PIN digit ${i + 1}`, style: { textAlign: "center", fontWeight: 600, fontSize: 16, padding: 0 } }}
+                      sx={[fieldSx, { "& .MuiOutlinedInput-root": { px: 0 } }]}
+                    />
+                  ))}
                 </Box>
-              </Stack>
-
               </>
             )}
           </Box>
+
+          <Button
+            type="submit"
+            disabled={!canSubmit}
+            disableElevation
+            sx={{
+              width: isMobile ? "78%" : "68%",
+              mx: "auto",
+              mt: isMobile ? "12px" : "24px",
+              "@media (max-height:720px)": { mt: "4px" },
+              height: 44,
+              borderRadius: 999,
+              bgcolor: BLUE,
+              color: "#FFFFFF",
+              fontSize: 15,
+              fontWeight: 500,
+              textTransform: "none",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              gap: "8px",
+              transition: "background-color 150ms ease",
+              "&:hover": { bgcolor: "#0073E6" },
+              "&.Mui-disabled": { bgcolor: BLUE, color: "#FFFFFF", opacity: 0.6 },
+            }}
+          >
+            {submitting ? (
+              <CircularProgress size={20} sx={{ color: "#FFFFFF" }} />
+            ) : (
+              <>
+                {isAdminLogin ? "Sign in" : "Enter Class"}
+                <ArrowForwardIcon sx={{ fontSize: 16 }} />
+              </>
+            )}
+          </Button>
+        </>
+      )}
+    </Box>
+  );
+
+  const cardBody = (
+    <>
+      {heading}
+      {error && (
+        <Alert severity="error" sx={{ mb: "12px", py: 0, fontSize: 12 }} onClose={clearError}>
+          {error}
+        </Alert>
+      )}
+      {isLoading ? <Box sx={{ textAlign: "center", py: 3 }}><CircularProgress size={26} /></Box> : form}
+    </>
+  );
+
+  const footerLink = { color: "inherit", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "6px" };
+  const footerBar = (
+    <Box component="footer" sx={{ position: "relative", zIndex: 1, width: "100%", boxSizing: "border-box", bgcolor: "#F8F9FA", borderTop: "1px solid #D1D5DB", py: "12px", px: "16px", textAlign: "center", color: "#6B7280" }}>
+      <Typography sx={{ fontSize: isMobile ? 11 : 13, color: "#6B7280", lineHeight: 1.4 }}>Powered by ABSOFTECH - Software Solutions</Typography>
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", columnGap: "12px", rowGap: "4px", mt: "4px", fontSize: isMobile ? 11 : 12 }}>
+        <Box component="a" href="mailto:01abhishekwani@gmail.com" sx={footerLink}>
+          <MailOutlineIcon sx={{ fontSize: 14 }} /> 01abhishekwani@gmail.com
         </Box>
-        <Box sx={{ display: { xs: "flex", md: "none" }, flexDirection: "column", alignItems: "center", justifyContent: "center", borderTop: "1px solid", borderColor: "divider", pt: 0.5 }}>
-          <ContactLinks color={accent} />
-          <Typography sx={{ textAlign: "center", fontSize: "0.65rem", lineHeight: 1.2, color: "text.secondary" }}>
-            Powered by ABSOFTECH · SOFTWARE SOLUTIONS | Version {APP_VERSION}
-          </Typography>
+        <Box component="a" href="tel:+918827587252" sx={footerLink}>
+          <CallOutlinedIcon sx={{ fontSize: 14 }} /> +91 8827587252
         </Box>
-        <Typography sx={{ textAlign: "center", fontSize: "0.72rem", color: "text.secondary", display: { xs: "none", md: "block" } }}>
-          Your school. Your workspace.
-        </Typography>
+      </Box>
+    </Box>
+  );
+
+  const circle = (size, pos) => (
+    <Box aria-hidden sx={{ position: "absolute", width: size, height: size, borderRadius: "50%", bgcolor: PURPLE, pointerEvents: "none", zIndex: 0, ...pos }} />
+  );
+
+  // ───────────── Phones (< 768px) ─────────────
+  if (isMobile) {
+    return (
+      <Box sx={{ position: "relative", minHeight: "100dvh", width: "100%", boxSizing: "border-box", bgcolor: "#FFFFFF", overflow: "hidden", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+        {circle(176, { top: -40, right: -48 })}
+        {circle(176, { top: "14%", left: -64 })}
+        {circle(176, { bottom: "11%", right: -56 })}
+
+        <Box sx={{ position: "relative", zIndex: 1 }}>
+          <Box
+            sx={{
+              width: 144,
+              height: 144,
+              mx: "auto",
+              mt: "8px",
+              borderRadius: "50%",
+              bgcolor: "#FFFFFF",
+              border: "1px solid rgba(229,231,235,0.8)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              "@media (max-height:720px)": { width: 96, height: 96 },
+            }}
+          >
+            <Box component="img" src="/absoftech-logo-full-black.png" alt="Absoftech Software Solutions" sx={{ height: 100, width: "auto", "@media (max-height:720px)": { height: 68 } }} />
+          </Box>
+
+          <Box sx={{ width: "82%", maxWidth: 330, mx: "auto", mt: "12px", boxSizing: "border-box", bgcolor: "#F2F2F2", borderRadius: "32px", px: "24px", py: "28px", boxShadow: "0 14px 34px rgba(0,0,0,0.12)", "@media (max-height:720px)": { py: "18px", mt: "8px" } }}>
+            {cardBody}
+          </Box>
+
+          {helpBlock({ mt: "20px", mb: "16px", px: "16px", "@media (max-height:720px)": { mt: "10px", mb: "8px" } })}
+        </Box>
+
+        {footerBar}
+      </Box>
+    );
+  }
+
+  // ───────────── Desktop / tablet (>= 768px) ─────────────
+  return (
+    <Box sx={{ display: "flex", minHeight: "100dvh", width: "100%", overflow: "hidden" }}>
+      <Box sx={{ width: { md: "48%", lg: "50%" }, flex: "0 0 auto", bgcolor: PURPLE, display: "flex", alignItems: "center", justifyContent: "center", p: "40px", boxSizing: "border-box" }}>
+        <Box sx={{ width: "100%", maxWidth: 380, aspectRatio: "1 / 1", bgcolor: "#FFFFFF", borderRadius: "56px", display: "flex", alignItems: "center", justifyContent: "center", p: "40px", boxSizing: "border-box" }}>
+          <Box component="img" src="/absoftech-logo-full-purple.png" alt="Absoftech Software Solutions" sx={{ maxWidth: "70%", maxHeight: "100%", objectFit: "contain" }} />
+        </Box>
+      </Box>
+
+      <Box sx={{ flex: 1, minWidth: 0, bgcolor: "#FFFFFF", position: "relative", overflow: "hidden", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+        {circle(260, { top: "3%", left: "2%" })}
+        {circle(210, { bottom: "9%", right: "4%" })}
+
+        <Box sx={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", px: "24px", py: "32px", position: "relative", zIndex: 1 }}>
+          <Box sx={{ width: "100%", maxWidth: 390, boxSizing: "border-box", bgcolor: "#F2F2F2", borderRadius: "28px", px: "32px", py: "32px", boxShadow: "0 14px 34px rgba(0,0,0,0.12)" }}>
+            {cardBody}
+            {helpBlock({ mt: "24px" })}
+          </Box>
+        </Box>
+
+        {footerBar}
       </Box>
     </Box>
   );
