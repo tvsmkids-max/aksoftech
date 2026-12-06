@@ -6,7 +6,9 @@ import examApi from "../../../api/examApi";
 import { EXAM_STATUS_LABELS, EXAM_STATUS_COLORS } from "../../exams/examConstants";
 
 const ENTRY_OPEN = ["ongoing", "completed", "marks_entry_in_progress"];
-const SHOW = [...ENTRY_OPEN, "marks_submitted", "results_prepared", "results_published", "scheduled"];
+const SHOW = [...ENTRY_OPEN, "marks_submitted", "marks_locked", "result_closed", "results_prepared", "results_published", "scheduled"];
+// This class's own state (falls back to the exam-wide status).
+const stateOf = (e) => e.classStatus || e.status;
 
 /** Dashboard card: the class's examinations and what the teacher should do next. */
 export default function TeacherExamCard() {
@@ -18,13 +20,14 @@ export default function TeacherExamCard() {
   });
 
   if (isLoading) return <Skeleton variant="rounded" height={96} sx={{ mb: 3, borderRadius: 1.5 }} />;
-  const exams = (data || []).filter((e) => SHOW.includes(e.status));
+  const exams = (data || []).filter((e) => !e.comingSoon && SHOW.includes(stateOf(e)));
   if (exams.length === 0) return null;
 
   const action = (e) => {
-    if (e.status === "results_published" || e.classResultsPublished) return { label: "View results", path: `/exams/mine/${e._id}/results` };
-    if (ENTRY_OPEN.includes(e.status)) return { label: "Enter exam marks", path: `/exams/mine/${e._id}/marks`, primary: true };
-    if (["marks_submitted", "results_prepared"].includes(e.status)) return { label: "View marks", path: `/exams/mine/${e._id}/marks` };
+    const st = stateOf(e);
+    if (st === "results_published") return { label: "View results", path: `/exams/mine/${e._id}/results` };
+    if (ENTRY_OPEN.includes(st)) return { label: "Enter exam marks", path: `/exams/mine/${e._id}/marks`, primary: true };
+    if (["marks_submitted", "marks_locked", "results_prepared"].includes(st)) return { label: "View marks", path: `/exams/mine/${e._id}/marks` };
     return { label: "Details", path: "/exams/mine" };
   };
 
@@ -55,8 +58,8 @@ export default function TeacherExamCard() {
                 </Typography>
                 <Chip
                   size="small"
-                  label={EXAM_STATUS_LABELS[e.status]}
-                  color={EXAM_STATUS_COLORS[e.status]}
+                  label={EXAM_STATUS_LABELS[stateOf(e)]}
+                  color={EXAM_STATUS_COLORS[stateOf(e)]}
                   sx={{ mt: 0.5, height: 20, fontSize: "0.68rem" }}
                 />
               </Box>

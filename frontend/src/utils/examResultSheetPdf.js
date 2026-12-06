@@ -258,8 +258,10 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
 
   const cs = { 0: { cellWidth: snoW, halign: "center" }, 1: { cellWidth: nameW, halign: "left" } };
   let k = 2;
+  const totalCols = new Set(); // each subject's T (total) column is shaded and bold
   plan.forEach((g, i) => {
-    g.cols.forEach(() => {
+    g.cols.forEach((c) => {
+      if (c.id === "T") totalCols.add(k);
       cs[k++] = { cellWidth: groupW[i] / g.cols.length, halign: "center" };
     });
   });
@@ -282,6 +284,10 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
     didParseCell: (h) => {
       if (h.section === "body") h.cell.styles.minCellHeight = rowH;
       if (h.section === "body" && h.column.index === 1) h.cell.styles.fontSize = nameFs;
+      if (h.section === "body" && totalCols.has(h.column.index)) {
+        h.cell.styles.fontStyle = "bold";
+        h.cell.styles.fillColor = [232, 232, 232];
+      }
     },
   });
 
