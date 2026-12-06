@@ -796,6 +796,20 @@ class ExamMarksService {
     const resultByClass = new Map(resultRows.map((r) => [String(r._id), r.published >= r.students ? "open" : "closed"]));
 
     const subByClass = new Map(subs.map((x) => [String(x.class), x]));
+    // Group once by class; filtering the full lists for every class made this
+    // endpoint slower the more classes and marks an examination had.
+    const groupBy = (list, keyOf) => {
+      const m = new Map();
+      for (const item of list) {
+        const k = keyOf(item);
+        if (!m.has(k)) m.set(k, []);
+        m.get(k).push(item);
+      }
+      return m;
+    };
+    const activeByClass = groupBy(activeStudents, (x) => String(x.class));
+    const rollsByClass = groupBy(rolls, (x) => String(x.class));
+    const marksByClass = groupBy(marks, (x) => String(x.class));
     const classes = configs
       .sort(
         (a, b) =>
@@ -804,21 +818,16 @@ class ExamMarksService {
       )
       .map((c) => {
         const cid = String(c.class._id);
-        const active = new Set(
-          activeStudents.filter((s) => String(s.class) === cid).map((s) => String(s._id)),
-        );
+        const active = new Set((activeByClass.get(cid) || []).map((s) => String(s._id)));
         const numbered = new Set(
-          rolls
-            .filter((r) => String(r.class) === cid && active.has(String(r.student)))
-            .map((r) => String(r.student)),
+          (rollsByClass.get(cid) || []).filter((r) => active.has(String(r.student))).map((r) => String(r.student)),
         );
         const total = numbered.size;
-        const classMarks = marks.filter(
-          (m) => String(m.class) === cid && numbered.has(String(m.student)),
-        );
+        const classMarks = (marksByClass.get(cid) || []).filter((m) => numbered.has(String(m.student)));
+        const marksBySubject = groupBy(classMarks, (m) => m.subjectKey);
 
         const subjects = c.subjects.map((s) => {
-          const mine = classMarks.filter((m) => m.subjectKey === s.nameKey);
+          const mine = marksBySubject.get(s.nameKey) || [];
           const entered = mine.filter(isEntered);
           return {
             key: s.nameKey,

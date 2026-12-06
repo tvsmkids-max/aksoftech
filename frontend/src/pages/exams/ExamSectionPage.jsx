@@ -1,9 +1,9 @@
+import ExamStatusChip from "./ExamStatusChip";
 import { gridTableSx } from "../../components/common/tableStyles";
 import { useEffect, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import {
   Button,
-  Chip,
   MenuItem,
   Paper,
   Stack,
@@ -20,7 +20,6 @@ import EmptyState from "../../components/common/EmptyState";
 import examApi from "../../api/examApi";
 import useSessionSelection from "../../hooks/useSessionSelection";
 import { getLastExam } from "../../utils/lastExam";
-import { EXAM_STATUS_COLORS, EXAM_STATUS_LABELS } from "./examConstants";
 
 // Menu pages: pick an examination, open that one section of it (its own page).
 const SECTIONS = {
@@ -98,7 +97,7 @@ export default function ExamSectionPage() {
                 <TableRow key={e._id} hover>
                   <TableCell>{e.name}</TableCell>
                   <TableCell>
-                    <Chip size="small" label={EXAM_STATUS_LABELS[e.status] || e.status} color={EXAM_STATUS_COLORS[e.status] || "default"} />
+                    <ExamStatusChip exam={e} />
                   </TableCell>
                   <TableCell align="right">
                     <Button size="small" variant="contained" onClick={() => navigate(`/exams/${e._id}/${cfg.path}`)}>

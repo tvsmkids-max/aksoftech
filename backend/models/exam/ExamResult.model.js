@@ -61,6 +61,8 @@ const examResultSchema = new mongoose.Schema(
 
 examResultSchema.index({ exam: 1, student: 1, version: 1 }, { unique: true });
 examResultSchema.index({ exam: 1, class: 1, version: 1 });
+examResultSchema.index({ exam: 1, class: 1, status: 1 }); // class state / published checks
+examResultSchema.index({ student: 1, status: 1 }); // a student's results (Student 360)
 
 // Every record belongs to one school; queries are limited to the active school.
 examResultSchema.plugin(tenantScope);

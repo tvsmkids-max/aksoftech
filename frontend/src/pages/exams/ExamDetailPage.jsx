@@ -31,6 +31,8 @@ import ExamAdmitCardTab from "./ExamAdmitCardTab";
 import ExamSubjectsDialog from "./ExamSubjectsDialog";
 import ExamMarksMonitorTab from "./ExamMarksMonitorTab";
 import classApi from "../../api/classApi";
+import sessionApi from "../../api/sessionApi";
+import { SESSION_PICK_KEY } from "../../hooks/useSessionSelection";
 import {
   CONFIG_EDITABLE,
   EXAM_SECTIONS,
@@ -82,6 +84,38 @@ const ExamDetailPage = () => {
       cancelled = true;
     };
   }, [catalogKey]);
+
+  const [sessionList, setSessionList] = useState([]);
+  useEffect(() => {
+    let cancelled = false;
+    sessionApi
+      .list()
+      .then((res) => !cancelled && setSessionList(res.data?.data || []))
+      .catch(() => !cancelled && setSessionList([]));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Another session: jump to its first examination, same section.
+  const changeSession = async (newSession) => {
+    try {
+      const res = await examApi.list({ session: newSession, limit: 200 });
+      const first = (res.data?.data || [])[0];
+      if (!first) {
+        enqueueSnackbar("There is no examination in that session", { variant: "info" });
+        return;
+      }
+      try {
+        sessionStorage.setItem(SESSION_PICK_KEY, newSession);
+      } catch {
+        /* the pick is only a convenience for other pages */
+      }
+      navigate(`/exams/${first._id}/${section}`);
+    } catch (err) {
+      enqueueSnackbar(apiMsg(err, "Failed to load examinations"), { variant: "error" });
+    }
+  };
 
   const sessionOfExam = exam?.session?._id;
   useEffect(() => {
@@ -236,14 +270,28 @@ const ExamDetailPage = () => {
         breadcrumbs={[{ label: "Examinations", path: "/exams" }, { label: exam.name }, { label: EXAM_SECTIONS[section] }]}
         count={undefined}
       />
-      {siblings.length > 1 && (
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ mb: 2 }}>
+        <TextField
+          select
+          size="small"
+          label="Session"
+          value={sessionList.some((s) => s._id === sessionOfExam) ? sessionOfExam : ""}
+          onChange={(e) => changeSession(e.target.value)}
+          sx={{ minWidth: { sm: 160 } }}
+        >
+          {sessionList.map((s) => (
+            <MenuItem key={s._id} value={s._id}>
+              {s.name}
+            </MenuItem>
+          ))}
+        </TextField>
         <TextField
           select
           size="small"
           label="Examination"
-          value={exam._id}
+          value={siblings.some((x) => x._id === exam._id) ? exam._id : ""}
           onChange={(e) => navigate(`/exams/${e.target.value}/${section}`)}
-          sx={{ mb: 2, minWidth: 260 }}
+          sx={{ minWidth: { sm: 260 } }}
         >
           {siblings.map((x) => (
             <MenuItem key={x._id} value={x._id}>
@@ -251,7 +299,7 @@ const ExamDetailPage = () => {
             </MenuItem>
           ))}
         </TextField>
-      )}
+      </Stack>
 
       {section === "classes" && ["marks_submitted", "results_prepared", "results_published"].includes(exam.status) && (
         <Alert severity="warning" sx={{ mb: 2 }}>
