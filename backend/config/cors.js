@@ -65,7 +65,7 @@ const corsOptions = {
     "Origin",
   ],
 
-  exposedHeaders: ["X-Total-Count", "Content-Disposition"],
+  exposedHeaders: ["X-Total-Count", "Content-Disposition", "X-Backup-Total", "X-Backup-Checksum"],
   credentials: true,
   maxAge: 86400,
   optionsSuccessStatus: 200,

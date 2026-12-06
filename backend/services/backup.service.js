@@ -25,6 +25,10 @@ const ExamRollNumber = require("../models/exam/ExamRollNumber.model");
 const ExamSubject = require("../models/exam/ExamSubject.model");
 const ExamTimetableEntry = require("../models/exam/ExamTimetableEntry.model");
 
+const crypto = require("crypto");
+const School = require("../models/School.model");
+const tenancy = require("../config/tenancy");
+const tenantContext = require("../utils/tenantContext");
 const { createAuditLog } = require("../middlewares/audit.middleware");
 
 const throwError = (message, statusCode = 400) => {
@@ -35,27 +39,27 @@ const BACKUP_VERSION = "1.0.0";
 
 // Models config for backup/restore (ordered by dependency)
 const BACKUP_MODELS = [
-  { name: "users", model: User, includeInRestore: false },
-  { name: "settings", model: Settings, includeInRestore: true },
-  { name: "academicSessions", model: AcademicSession, includeInRestore: true },
-  { name: "classes", model: Class, includeInRestore: true },
-  { name: "teachers", model: Teacher, includeInRestore: true },
-  { name: "students", model: Student, includeInRestore: true },
-  { name: "attendance", model: Attendance, includeInRestore: true },
-  { name: "holidays", model: Holiday, includeInRestore: true },
-  { name: "exams", model: Exam, includeInRestore: true },
-  { name: "examClassConfigs", model: ExamClassConfig, includeInRestore: true },
-  { name: "examTimetableEntries", model: ExamTimetableEntry, includeInRestore: true },
-  { name: "examRollNumbers", model: ExamRollNumber, includeInRestore: true },
-  { name: "examSubjects", model: ExamSubject, includeInRestore: true },
-  { name: "examMarks", model: ExamMarks, includeInRestore: true },
-  { name: "examMarksSubmissions", model: ExamMarksSubmission, includeInRestore: true },
-  { name: "examResults", model: ExamResult, includeInRestore: true },
-  { name: "examReportCardMeta", model: ExamReportCardMeta, includeInRestore: true },
-  { name: "examRankApprovals", model: ExamRankApproval, includeInRestore: true },
+  { name: "users", label: "Login accounts", group: "Accounts", model: User, includeInRestore: false },
+  { name: "settings", label: "School settings", group: "School", model: Settings, includeInRestore: true },
+  { name: "academicSessions", label: "Academic sessions", group: "School", model: AcademicSession, includeInRestore: true },
+  { name: "classes", label: "Classes", group: "School", model: Class, includeInRestore: true },
+  { name: "teachers", label: "Teachers", group: "People", model: Teacher, includeInRestore: true },
+  { name: "students", label: "Students", group: "People", model: Student, includeInRestore: true },
+  { name: "attendance", label: "Attendance records", group: "Attendance", model: Attendance, includeInRestore: true },
+  { name: "holidays", label: "Holidays", group: "Attendance", model: Holiday, includeInRestore: true },
+  { name: "exams", label: "Exams", group: "Exams", model: Exam, includeInRestore: true },
+  { name: "examClassConfigs", label: "Exam class setup", group: "Exams", model: ExamClassConfig, includeInRestore: true },
+  { name: "examTimetableEntries", label: "Exam timetable", group: "Exams", model: ExamTimetableEntry, includeInRestore: true },
+  { name: "examRollNumbers", label: "Exam roll numbers", group: "Exams", model: ExamRollNumber, includeInRestore: true },
+  { name: "examSubjects", label: "Exam subjects", group: "Exams", model: ExamSubject, includeInRestore: true },
+  { name: "examMarks", label: "Exam marks", group: "Exams", model: ExamMarks, includeInRestore: true },
+  { name: "examMarksSubmissions", label: "Marks submissions & locks", group: "Exams", model: ExamMarksSubmission, includeInRestore: true },
+  { name: "examResults", label: "Calculated results", group: "Exams", model: ExamResult, includeInRestore: true },
+  { name: "examReportCardMeta", label: "Report card remarks", group: "Exams", model: ExamReportCardMeta, includeInRestore: true },
+  { name: "examRankApprovals", label: "Rank approvals", group: "Exams", model: ExamRankApproval, includeInRestore: true },
   // Append-only audit trail (no TTL, unlike activityLogs): kept in backups.
-  { name: "examAuditLogs", model: ExamAuditLog, includeInRestore: true },
-  { name: "activityLogs", model: ActivityLog, includeInRestore: false },
+  { name: "examAuditLogs", label: "Exam audit trail", group: "Exams", model: ExamAuditLog, includeInRestore: true },
+  { name: "activityLogs", label: "Activity logs", group: "System", model: ActivityLog, includeInRestore: false },
 ];
 
 class BackupService {
@@ -67,22 +71,20 @@ class BackupService {
       const data = {};
       const stats = {};
 
+      // A collection that cannot be read must stop the backup: a file that is
+      // silently missing data would look complete and fail only on restore day.
       for (const config of BACKUP_MODELS) {
-        try {
-          const docs = await config.model.find({}).lean();
-          data[config.name] = docs;
-          stats[config.name] = docs.length;
-        } catch (err) {
-          logger.error(
-            `[Backup] Failed to fetch ${config.name}: ${err.message}`,
-          );
-          data[config.name] = [];
-          stats[config.name] = 0;
-        }
+        const docs = await config.model.find({}).lean();
+        data[config.name] = docs;
+        stats[config.name] = docs.length;
       }
+      data.schoolProfile = await this._schoolProfile();
+      stats.schoolProfile = data.schoolProfile.length;
 
       const totalDocs = Object.values(stats).reduce((sum, n) => sum + n, 0);
       const durationMs = Date.now() - startTime;
+      // Re-computed on validate: proves the file was not cut short or edited.
+      const checksum = this.checksum(data);
 
       const backup = {
         metadata: {
@@ -95,6 +97,7 @@ class BackupService {
           },
           schoolInfo: await this._getSchoolInfo(),
           stats,
+          checksum,
           totalDocuments: totalDocs,
           durationMs,
           source: "TVSMNEPA-Backup-v1",
@@ -106,7 +109,7 @@ class BackupService {
         user,
         action: "BACKUP",
         module: "System",
-        description: `Created backup with ${totalDocs} documents across ${Object.keys(stats).length} collections`,
+        description: `Created backup with ${totalDocs} documents across ${Object.keys(stats).length} collections (checksum ${checksum.slice(0, 12)})`,
         resourceType: "Backup",
         after: { stats, totalDocs, durationMs },
         req,
@@ -125,31 +128,49 @@ class BackupService {
     }
   }
 
+  checksum(data) {
+    return crypto.createHash("sha256").update(JSON.stringify(data)).digest("hex");
+  }
+
+  /** The active school's profile (logo, signature, codes), as a one-item list. */
+  async _schoolProfile() {
+    const ctx = tenantContext.current();
+    const filter = tenancy.enabled() && ctx?.schoolId ? { _id: ctx.schoolId } : { code: tenancy.defaultSchoolCode() };
+    const school = await School.findOne(filter).lean();
+    return school ? [school] : [];
+  }
+
   async getBackupStats() {
     const stats = {};
+    const collections = [];
     let total = 0;
 
     for (const config of BACKUP_MODELS) {
-      try {
-        const count = await config.model.countDocuments();
-        stats[config.name] = count;
-        total += count;
-      } catch {
-        stats[config.name] = 0;
-      }
+      const count = await config.model.countDocuments();
+      stats[config.name] = count;
+      total += count;
+      collections.push({
+        key: config.name,
+        label: config.label,
+        group: config.group,
+        count,
+        restorable: config.includeInRestore,
+      });
     }
+    const profile = (await this._schoolProfile()).length;
+    stats.schoolProfile = profile;
+    total += profile;
+    collections.push({ key: "schoolProfile", label: "School profile (logo, signature, codes)", group: "School", count: profile, restorable: true });
 
     const settings = await Settings.getSettings().catch(() => null);
 
     return {
       stats,
+      collections,
       total,
       lastBackupAt: settings?.lastBackupAt || null,
       daysSinceLastBackup: settings?.lastBackupAt
-        ? Math.floor(
-            (Date.now() - new Date(settings.lastBackupAt).getTime()) /
-              (1000 * 60 * 60 * 24),
-          )
+        ? Math.floor((Date.now() - new Date(settings.lastBackupAt).getTime()) / (1000 * 60 * 60 * 24))
         : null,
     };
   }
@@ -182,6 +203,14 @@ class BackupService {
     }
 
     const issues = [];
+    const stats = backupData.metadata.stats || {};
+    for (const [name, expected] of Object.entries(stats)) {
+      const got = backupData.data[name]?.length ?? 0;
+      if (got !== expected) issues.push(`${name} has ${got} records but the backup says ${expected}`);
+    }
+    if (backupData.metadata.checksum && this.checksum(backupData.data) !== backupData.metadata.checksum) {
+      issues.push("the file was changed or is incomplete (checksum does not match)");
+    }
     for (const config of BACKUP_MODELS) {
       if (config.includeInRestore && backupData.data[config.name]) {
         if (!Array.isArray(backupData.data[config.name])) {
@@ -197,7 +226,9 @@ class BackupService {
     return {
       valid: true,
       metadata: backupData.metadata,
+      verified: !!backupData.metadata.checksum,
       preview: this._buildRestorePreview(backupData),
+      collections: this._buildRestoreList(backupData),
     };
   }
 
@@ -211,7 +242,7 @@ class BackupService {
         throwError("Invalid backup", 400);
       }
 
-      const { collections = null } = options;
+      const { collections = null, overwrite = false } = options;
       const results = {};
 
       for (const config of BACKUP_MODELS) {
@@ -243,8 +274,11 @@ class BackupService {
           config.model,
           config.name,
           docs,
+          overwrite,
         );
       }
+
+      results.schoolProfile = await this._restoreSchoolProfile(backupData.data.schoolProfile || []);
 
       const durationMs = Date.now() - startTime;
       const summary = this._buildRestoreSummary(results, durationMs);
@@ -267,14 +301,16 @@ class BackupService {
       return summary;
     } catch (error) {
       logger.error(`[Restore] Failed: ${error.message}`);
+      if (error.statusCode && error.statusCode < 500) throw error; // a bad file is the caller's mistake, not a server fault
       throwError(`Restore failed: ${error.message}`, 500);
     }
   }
 
-  async _restoreCollection(Model, name, docs) {
+  async _restoreCollection(Model, name, docs, overwrite = false) {
     let inserted = 0;
     let skipped = 0;
     let failed = 0;
+    let replaced = 0;
     const failedIds = [];
 
     for (const doc of docs) {
@@ -284,13 +320,19 @@ class BackupService {
           continue;
         }
 
-        const existing = await Model.findById(doc._id).lean();
+        const cleanDoc = this._cleanDocument(doc);
+        const existing = await Model.findById(cleanDoc._id).lean();
         if (existing) {
-          skipped++;
+          if (!overwrite) {
+            skipped++;
+            continue;
+          }
+          // "Repair" mode: put the backed-up version of this record back.
+          await Model.replaceOne({ _id: cleanDoc._id }, cleanDoc);
+          replaced++;
           continue;
         }
 
-        const cleanDoc = this._cleanDocument(doc);
         await Model.create(cleanDoc);
         inserted++;
       } catch (err) {
@@ -300,13 +342,46 @@ class BackupService {
       }
     }
 
+    // Prove it: every record in the file must now exist in the database.
+    let missing = 0;
+    const ids = docs.map((d) => d._id).filter(Boolean).map((id) => this._cleanDocument({ _id: id })._id);
+    for (let i = 0; i < ids.length; i += 1000) {
+      const chunk = ids.slice(i, i + 1000);
+      missing += chunk.length - (await Model.countDocuments({ _id: { $in: chunk } }));
+    }
+
     return {
       inserted,
+      replaced,
       skipped,
       failed,
+      missing,
       total: docs.length,
       ...(failedIds.length > 0 && { failedIds: failedIds.slice(0, 5) }),
     };
+  }
+
+  /** Brings back the school's logo/signature/codes, but only into fields that are empty now. */
+  async _restoreSchoolProfile(list) {
+    const saved = list[0];
+    if (!saved) return { inserted: 0, skipped: 0, failed: 0, total: 0 };
+    try {
+      const current = (await this._schoolProfile())[0];
+      if (!current) return { inserted: 0, skipped: 1, failed: 0, total: 1 };
+      const FIELDS = ["nameLines", "logo", "principalSignature", "address", "recognition", "udiseCode", "affiliationCode", "footer", "phone", "email"];
+      const fill = {};
+      for (const f of FIELDS) {
+        const empty = current[f] == null || current[f] === "" || (Array.isArray(current[f]) && !current[f].length);
+        const has = saved[f] != null && saved[f] !== "" && !(Array.isArray(saved[f]) && !saved[f].length);
+        if (empty && has) fill[f] = saved[f];
+      }
+      if (!Object.keys(fill).length) return { inserted: 0, skipped: 1, failed: 0, total: 1 };
+      await School.updateOne({ _id: current._id }, { $set: fill });
+      return { inserted: 1, skipped: 0, failed: 0, total: 1 };
+    } catch (err) {
+      logger.warn(`[Restore] schoolProfile: ${err.message}`);
+      return { inserted: 0, skipped: 0, failed: 1, total: 1 };
+    }
   }
 
   _cleanDocument(doc) {
@@ -332,11 +407,21 @@ class BackupService {
     return preview;
   }
 
+  _buildRestoreList(backupData) {
+    const rows = BACKUP_MODELS.filter((c) => c.includeInRestore).map((c) => ({
+      key: c.name, label: c.label, group: c.group, count: backupData.data[c.name]?.length || 0,
+    }));
+    rows.push({ key: "schoolProfile", label: "School profile (logo, signature, codes)", group: "School", count: backupData.data.schoolProfile?.length || 0 });
+    return rows;
+  }
+
   _buildRestoreSummary(results, durationMs) {
     let totalInserted = 0;
     let totalSkipped = 0;
     let totalFailed = 0;
     let totalProcessed = 0;
+    let totalReplaced = 0;
+    let totalMissing = 0;
 
     Object.values(results).forEach((r) => {
       if (r.skipped === true) return;
@@ -344,6 +429,8 @@ class BackupService {
       totalSkipped += r.skipped || 0;
       totalFailed += r.failed || 0;
       totalProcessed += r.total || 0;
+      totalReplaced += r.replaced || 0;
+      totalMissing += r.missing || 0;
     });
 
     return {
@@ -351,6 +438,8 @@ class BackupService {
       totalSkipped,
       totalFailed,
       totalProcessed,
+      totalReplaced,
+      totalMissing,
       durationMs,
       collections: results,
     };

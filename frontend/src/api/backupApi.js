@@ -24,10 +24,10 @@ const backupApi = {
     ),
 
   // Restore backup
-  restoreBackup: (backupData, collections = null) =>
+  restoreBackup: (backupData, collections = null, overwrite = false) =>
     axiosInstance.post(
       "/backup/restore",
-      { backup: backupData, collections, confirm: "RESTORE" },
+      { backup: backupData, collections, overwrite, confirm: "RESTORE" },
       {
         timeout: 180000, // 3 minutes
         maxBodyLength: 100 * 1024 * 1024,

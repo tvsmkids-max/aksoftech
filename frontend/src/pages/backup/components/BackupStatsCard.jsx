@@ -1,4 +1,3 @@
-import React from "react";
 import {
   Card,
   CardContent,
@@ -11,53 +10,9 @@ import {
   Divider,
   Chip,
 } from "@mui/material";
-import PeopleOutlinedIcon from "@mui/icons-material/PeopleOutlined";
-import ClassOutlinedIcon from "@mui/icons-material/ClassOutlined";
-import PersonOutlinedIcon from "@mui/icons-material/PersonOutlined";
-import EventNoteOutlinedIcon from "@mui/icons-material/EventNoteOutlined";
-import BeachAccessOutlinedIcon from "@mui/icons-material/BeachAccessOutlined";
-import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
 import StorageOutlinedIcon from "@mui/icons-material/StorageOutlined";
+import CollectionList from "./CollectionList";
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
-
-const STAT_CONFIG = {
-  students: {
-    label: "Students",
-    icon: <PeopleOutlinedIcon />,
-    color: "#1E4D98",
-    bg: "#E0EBFF",
-  },
-  classes: {
-    label: "Classes",
-    icon: <ClassOutlinedIcon />,
-    color: "#065F46",
-    bg: "#D1FAE5",
-  },
-  teachers: {
-    label: "Teachers",
-    icon: <PersonOutlinedIcon />,
-    color: "#5B21B6",
-    bg: "#EDE9FE",
-  },
-  attendance: {
-    label: "Attendance Records",
-    icon: <EventNoteOutlinedIcon />,
-    color: "#92400E",
-    bg: "#FEF3C7",
-  },
-  holidays: {
-    label: "Holidays",
-    icon: <BeachAccessOutlinedIcon />,
-    color: "#9F1239",
-    bg: "#FCE7F3",
-  },
-  academicSessions: {
-    label: "Sessions",
-    icon: <SchoolOutlinedIcon />,
-    color: "#155E75",
-    bg: "#CFFAFE",
-  },
-};
 
 const formatTimeAgo = (date) => {
   if (!date) return "Never";
@@ -138,7 +93,7 @@ const BackupStatsCard = ({ stats, isLoading }) => {
                 Database Statistics
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                Total records that will be backed up
+                Everything that is saved in a backup
               </Typography>
             </Box>
           </Stack>
@@ -223,77 +178,10 @@ const BackupStatsCard = ({ stats, isLoading }) => {
 
         <Divider sx={{ mb: 2 }} />
 
-        {/* Stats Grid */}
-        <Grid container spacing={1.5}>
-          {Object.entries(STAT_CONFIG).map(([key, config]) => {
-            const count = stats.stats[key] || 0;
-            return (
-              <Grid item xs={6} sm={4} key={key}>
-                <Box
-                  sx={{
-                    p: 1.5,
-                    borderRadius: 2,
-                    bgcolor: "background.default",
-                    border: "1px solid",
-                    borderColor: "divider",
-                    transition: "all 0.2s",
-                    "&:hover": {
-                      borderColor: config.color,
-                      transform: "none",
-                    },
-                  }}
-                >
-                  <Stack
-                    direction="row"
-                    alignItems="center"
-                    spacing={1}
-                    sx={{ mb: 0.5 }}
-                  >
-                    <Box
-                      sx={{
-                        width: 28,
-                        height: 28,
-                        borderRadius: 1,
-                        bgcolor: config.bg,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                    >
-                      {React.cloneElement(config.icon, {
-                        sx: { fontSize: 16, color: config.color },
-                      })}
-                    </Box>
-                    <Typography
-                      variant="caption"
-                      sx={{
-                        fontWeight: 700,
-                        fontSize: "0.65rem",
-                        color: "text.secondary",
-                        textTransform: "uppercase",
-                        letterSpacing: "0.05em",
-                      }}
-                    >
-                      {config.label}
-                    </Typography>
-                  </Stack>
-                  <Typography
-                    variant="h5"
-                    fontWeight={700}
-                    sx={{
-                      fontSize: { xs: "1.2rem", sm: "1.4rem" },
-                      color: "text.primary",
-                      lineHeight: 1,
-                      ml: 0.5,
-                    }}
-                  >
-                    {count.toLocaleString()}
-                  </Typography>
-                </Box>
-              </Grid>
-            );
-          })}
-        </Grid>
+        <CollectionList
+          rows={stats.collections || []}
+          note="Everything above is included in every backup file, including all exam data. Login accounts and activity logs are saved for reference but are not restored."
+        />
       </CardContent>
     </Card>
   );

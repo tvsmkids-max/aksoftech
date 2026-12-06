@@ -39,7 +39,8 @@ const createBackup = asyncHandler(async (req, res) => {
   res.setHeader("X-Backup-Version", backup.metadata.version);
   res.setHeader("X-Backup-Total", backup.metadata.totalDocuments);
 
-  return res.send(JSON.stringify(backup, null, 2));
+  res.setHeader("X-Backup-Checksum", backup.metadata.checksum);
+  return res.send(JSON.stringify(backup));
 });
 
 /**
@@ -65,7 +66,7 @@ const validateBackup = asyncHandler(async (req, res) => {
  * Restore from uploaded backup (merge mode)
  */
 const restoreBackup = asyncHandler(async (req, res) => {
-  const { backup, collections, confirm } = req.body;
+  const { backup, collections, confirm, overwrite } = req.body;
 
   // Restoring writes into live data, so the server also requires the typed word.
   if (confirm !== "RESTORE") {
@@ -82,13 +83,13 @@ const restoreBackup = asyncHandler(async (req, res) => {
 
   const result = await backupService.restoreBackup(
     backup,
-    { collections },
+    { collections, overwrite: overwrite === true },
     req.user,
     req,
   );
 
   return sendResponse(res).success({
-    message: `Restore complete: ${result.totalInserted} new records added, ${result.totalSkipped} duplicates skipped`,
+    message: `Restore complete: ${result.totalInserted} added, ${result.totalReplaced} repaired, ${result.totalSkipped} already present` + (result.totalMissing || result.totalFailed ? ` — ${result.totalMissing} missing, ${result.totalFailed} failed: check the report` : " — all records verified"),
     data: result,
   });
 });
