@@ -20,6 +20,7 @@ router.post("/bulk-delete", adminOnly, studentController.bulkDelete);
 router.post("/", adminOrTeacher, studentController.create);
 
 // ─── Dynamic routes ───
+router.get("/:id/profile-report", adminOnly, studentController.profileReport);
 router.get("/:id", adminOrTeacher, studentController.getById);
 router.put("/:id", adminOrTeacher, studentController.update);
 

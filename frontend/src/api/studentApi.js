@@ -11,6 +11,8 @@ const studentApi = {
   delete: (id) => axiosInstance.delete(`/students/${id}`),
   bulkDelete: (ids, mode) =>
     axiosInstance.post("/students/bulk-delete", { ids, mode }),
+  profileReport: (id, sessionId) =>
+    axiosInstance.get(`/students/${id}/profile-report`, { params: sessionId ? { sessionId } : {} }),
   search: (query, sessionId) =>
     axiosInstance.get("/students/search", {
       params: { q: query, session: sessionId },

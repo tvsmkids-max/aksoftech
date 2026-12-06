@@ -21,6 +21,7 @@ const TeacherDashboard = lazy(
 
 // ─── Management ───
 const ClassListPage = lazy(() => import("../pages/classes/ClassListPage"));
+const StudentReportPage = lazy(() => import("../pages/students/StudentReportPage"));
 const StudentListPage = lazy(() => import("../pages/students/StudentListPage"));
 const StudentDetailPage = lazy(
   () => import("../pages/students/StudentDetailPage"),
@@ -182,6 +183,7 @@ const AppRouter = () => (
           {/* ─── Students ─── */}
           <Route path="students" element={<StudentListPage />} />
           <Route path="students/:id" element={<StudentDetailPage />} />
+          <Route path="student-report" element={<RoleRoute roles={["admin"]}><StudentReportPage /></RoleRoute>} />
 
           {/* ─── Section Shift (Admin only) ─── */}
           <Route

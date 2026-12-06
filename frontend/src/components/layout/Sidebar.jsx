@@ -1,3 +1,4 @@
+import PersonSearchOutlinedIcon from "@mui/icons-material/PersonSearchOutlined";
 import { useMemo } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
@@ -77,6 +78,7 @@ const adminNav = [
     path: "/reports/unmarked",
   },
   { label: "Analytics", icon: <AnalyticsOutlinedIcon />, path: "/analytics" },
+  { label: "Student 360", icon: <PersonSearchOutlinedIcon />, path: "/student-report" },
   { type: "section", label: "Examinations" },
   { label: "All Examinations", icon: <QuizOutlinedIcon />, path: "/exams" },
   { label: "Classes & Subjects", icon: <SchoolOutlinedIcon />, path: "/exams/section/classes" },
