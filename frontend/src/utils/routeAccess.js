@@ -6,6 +6,7 @@ const ADMIN_ONLY = [
   "/sessions",
   "/settings",
   "/reports/unmarked",
+  "/student-report",
   "/exams/section",
   "/exams/results-reports",
   "/activity-logs",

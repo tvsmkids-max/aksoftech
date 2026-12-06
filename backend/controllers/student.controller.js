@@ -117,7 +117,14 @@ const bulkDelete = [
   }),
 ];
 
+const profileService = require("../services/studentProfile.service");
+const profileReport = asyncHandler(async (req, res) => {
+  const data = await profileService.getReport(req.params.id, { sessionId: req.query.sessionId });
+  return sendResponse(res).success({ message: "Student report fetched", data });
+});
+
 module.exports = {
+  profileReport,
   list,
   getSections,
   getById,
