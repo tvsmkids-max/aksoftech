@@ -16,6 +16,8 @@ const {
 } = require("../../constants/examStatus");
 const { logExamAudit } = require("./examAudit.service");
 const ExamMarks = require("../../models/exam/ExamMarks.model");
+const ExamMarksSubmission = require("../../models/exam/ExamMarksSubmission.model");
+const ExamResult = require("../../models/exam/ExamResult.model");
 const { findConfigConflicts } = require("./examConfigGuard");
 
 const throwError = (message, statusCode = 400) => {
@@ -27,6 +29,34 @@ const assertId = (id, label = "ID") => {
 };
 
 const label = (s) => EXAM_STATUS_LABELS[s] || s;
+
+/**
+ * Real, per-class progress of each exam (never a stored label): how many classes
+ * have started, submitted, been locked and have a published / closed result.
+ * One grouped query per collection, whatever the number of exams.
+ */
+const progressFor = async (examIds) => {
+  const out = new Map(examIds.map((id) => [String(id), { classes: 0, started: 0, submitted: 0, locked: 0, published: 0, closed: 0 }]));
+  if (!examIds.length) return out;
+  const [cfg, subs, res] = await Promise.all([
+    ExamClassConfig.aggregate([{ $match: { exam: { $in: examIds } } }, { $group: { _id: "$exam", n: { $sum: 1 } } }]),
+    ExamMarksSubmission.aggregate([{ $match: { exam: { $in: examIds } } }, { $group: { _id: { exam: "$exam", status: "$status" }, n: { $sum: 1 } } }]),
+    ExamResult.aggregate([{ $match: { exam: { $in: examIds } } }, { $group: { _id: { exam: "$exam", class: "$class" }, published: { $max: { $cond: [{ $eq: ["$status", "published"] }, 1, 0] } } } }]),
+  ]);
+  cfg.forEach((c) => (out.get(String(c._id)).classes = c.n));
+  subs.forEach(({ _id, n }) => {
+    const p = out.get(String(_id.exam));
+    if (_id.status === "draft") p.started += n;
+    if (_id.status === "submitted") { p.started += n; p.submitted += n; }
+    if (_id.status === "locked") { p.started += n; p.submitted += n; p.locked += n; }
+  });
+  res.forEach(({ _id, published }) => {
+    const p = out.get(String(_id.exam));
+    if (published) p.published += 1;
+    else p.closed += 1;
+  });
+  return out;
+};
 
 class ExamService {
   async _getExam(id) {
@@ -53,16 +83,10 @@ class ExamService {
       Exam.countDocuments(q),
     ]);
 
-    const ids = data.map((e) => e._id);
-    const counts = ids.length
-      ? await ExamClassConfig.aggregate([
-          { $match: { exam: { $in: ids } } },
-          { $group: { _id: "$exam", classes: { $sum: 1 } } },
-        ])
-      : [];
-    const countMap = new Map(counts.map((c) => [String(c._id), c.classes]));
+    const progress = await progressFor(data.map((e) => e._id));
     data.forEach((e) => {
-      e.configuredClasses = countMap.get(String(e._id)) || 0;
+      e.progress = progress.get(String(e._id));
+      e.configuredClasses = e.progress.classes;
     });
 
     return {
@@ -77,7 +101,8 @@ class ExamService {
     const configs = await ExamClassConfig.find({ exam: exam._id })
       .populate("class", "name section displayOrder isArchived")
       .lean();
-    return { ...exam.toObject(), classConfigs: configs };
+    const progress = (await progressFor([exam._id])).get(String(exam._id));
+    return { ...exam.toObject(), classConfigs: configs, progress };
   }
 
   async create(body, user, req) {

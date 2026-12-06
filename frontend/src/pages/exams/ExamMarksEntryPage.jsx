@@ -232,6 +232,8 @@ const ExamMarksEntryPage = () => {
   const { exam } = overview;
   const submitted = overview.submission.status !== "draft";
   const locked = overview.submission.status === "locked";
+  // This class's own stage, not the exam-wide status (which waits for every class).
+  const classStage = locked ? "marks_locked" : submitted ? "marks_submitted" : exam.status;
   const totalPending = overview.subjects.reduce((a, s) => a + s.pending, 0);
   const canSubmit = overview.canEdit && !dirty && totalPending === 0 && overview.missingRoll.length === 0;
   const editable = overview.canEdit && !blocked;
@@ -288,7 +290,7 @@ const ExamMarksEntryPage = () => {
       />
 
       <Stack direction="row" spacing={1} sx={{ mb: 2, alignItems: "center", flexWrap: "wrap" }} useFlexGap>
-        <Chip size="small" label={EXAM_STATUS_LABELS[exam.status]} color={EXAM_STATUS_COLORS[exam.status]} />
+        <Chip size="small" label={EXAM_STATUS_LABELS[classStage]} color={EXAM_STATUS_COLORS[classStage]} />
         <Chip
           size="small"
           label={locked ? "Approved & locked by Admin" : submitted ? "Submitted to Admin" : "Not submitted"}

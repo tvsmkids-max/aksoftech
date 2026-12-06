@@ -105,6 +105,23 @@ const attendanceLimiter = rateLimit({
 });
 
 // Apply limiters
+// How long the server itself took (shows in the browser's Network > Timing as
+// "Server Timing") and a log line for slow requests, so slow pages can be traced
+// to the server, the database or just the network.
+app.use("/api/", (req, res, next) => {
+  const start = process.hrtime.bigint();
+  const ms = () => Number(process.hrtime.bigint() - start) / 1e6;
+  const writeHead = res.writeHead;
+  res.writeHead = function patchedWriteHead(...args) {
+    if (!res.headersSent) res.setHeader("Server-Timing", `app;dur=${ms().toFixed(0)}`);
+    return writeHead.apply(this, args);
+  };
+  res.on("finish", () => {
+    const took = ms();
+    if (took > 1000 && req.path !== "/health") logger.warn(`[slow] ${req.method} ${req.originalUrl.split("?")[0]} ${took.toFixed(0)}ms`);
+  });
+  next();
+});
 app.use("/api/", globalLimiter);
 app.use("/api/v1/auth/login", loginLimiter);
 app.use("/api/v1/owner/login", loginLimiter);

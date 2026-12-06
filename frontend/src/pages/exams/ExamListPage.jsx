@@ -1,3 +1,4 @@
+import ExamStatusChip from "./ExamStatusChip";
 import { gridTableSx } from "../../components/common/tableStyles";
 import { useState, useEffect, useCallback } from "react";
 import {
@@ -208,7 +209,7 @@ const ExamListPage = () => {
                     </TableCell>
                     <TableCell align="center">{e.configuredClasses}</TableCell>
                     <TableCell>
-                      <Chip size="small" label={EXAM_STATUS_LABELS[e.status]} color={EXAM_STATUS_COLORS[e.status]} />
+                      <ExamStatusChip exam={e} />
                     </TableCell>
                     <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
                       <Button size="small" onClick={() => openEdit(e)}>
