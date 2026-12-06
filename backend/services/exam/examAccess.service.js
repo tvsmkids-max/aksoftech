@@ -7,6 +7,7 @@ const Settings = require("../../models/Settings.model");
 const ExamClassConfig = require("../../models/exam/ExamClassConfig.model");
 const ExamTimetableEntry = require("../../models/exam/ExamTimetableEntry.model");
 const ExamResult = require("../../models/exam/ExamResult.model");
+const ExamMarksSubmission = require("../../models/exam/ExamMarksSubmission.model");
 const { ROLES } = require("../../constants/roles");
 const { EXAM_STATUS } = require("../../constants/examStatus");
 
@@ -95,6 +96,20 @@ const assertResultNotClosed = async (examId, classId) => {
   if (await isResultClosed(examId, classId)) throwError(RESULT_CLOSED_MESSAGE, 403);
 };
 
+/**
+ * Where THIS class stands in the examination. The exam-wide status only moves on
+ * when every class has finished, so a class that is already done must not keep
+ * showing "Marks Entry In Progress".
+ */
+const classStatusOf = (exam, published, prepared, submission) => {
+  if (published) return "results_published";
+  if (prepared) return "result_closed";
+  if (submission === "locked") return "marks_locked";
+  if (submission === "submitted") return "marks_submitted";
+  if (submission === "draft") return "marks_entry_in_progress";
+  return exam.status;
+};
+
 class ExamAccessService {
   // Exams for the logged-in class teacher's own class (class id is never taken
   // from the request).
@@ -157,7 +172,12 @@ class ExamAccessService {
     const publishedIds = new Set(
       (await ExamResult.distinct("exam", { class: classId, status: "published", exam: { $in: exams.map((e) => e._id) } })).map(String),
     );
+    const examIds = exams.map((e) => e._id);
+    const preparedIds = new Set((await ExamResult.distinct("exam", { class: classId, status: "prepared", exam: { $in: examIds } })).map(String));
+    const submissions = await ExamMarksSubmission.find({ class: classId, exam: { $in: examIds } }).select("exam status").lean();
+    const subStatus = new Map(submissions.map((x) => [String(x.exam), x.status]));
     const visible = exams.map((e) => ({
+      classStatus: classStatusOf(e, publishedIds.has(String(e._id)), preparedIds.has(String(e._id)), subStatus.get(String(e._id))),
       classResultsPublished: publishedIds.has(String(e._id)),
       _id: e._id,
       name: e.name,
@@ -207,5 +227,6 @@ module.exports.assertExamClassAccess = assertExamClassAccess;
 module.exports.getTeacherClassId = getTeacherClassId;
 module.exports.assertResultNotClosed = assertResultNotClosed;
 module.exports.isResultClosed = isResultClosed;
+module.exports.classStatusOf = classStatusOf;
 module.exports.RESULT_CLOSED_MESSAGE = RESULT_CLOSED_MESSAGE;
 module.exports.TEACHER_VISIBLE_STATUSES = TEACHER_VISIBLE_STATUSES;

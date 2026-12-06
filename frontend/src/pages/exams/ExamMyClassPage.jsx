@@ -9,7 +9,12 @@ import {
   LinearProgress,
   Alert,
   Button,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  IconButton,
 } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import { useNavigate } from "react-router-dom";
 import { useSnackbar } from "notistack";
 import PageHeader from "../../components/common/PageHeader";
@@ -21,22 +26,52 @@ import {
   examTypeLabel,
 } from "./examConstants";
 
-const MARKS_STATUSES = [
-  "ongoing",
-  "completed",
-  "marks_entry_in_progress",
-  "marks_submitted",
-  "results_prepared",
-  "results_published",
-];
-
 const fmt = (d) => (d ? String(d).slice(0, 10) : "—");
+
+// One compact card per examination: name, this class's status and the four actions.
+const ExamCard = ({ exam: e, onOpen, navigate }) => {
+  const state = e.classStatus || e.status;
+  const entryOpen = ["ongoing", "completed", "marks_entry_in_progress"].includes(state);
+  const marksVisible = entryOpen || ["marks_submitted", "marks_locked", "result_closed", "results_prepared", "results_published"].includes(state);
+  return (
+    <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
+      <Stack direction="row" spacing={1} sx={{ justifyContent: "space-between", alignItems: "flex-start" }}>
+        <Typography variant="h6" sx={{ lineHeight: 1.3 }}>
+          {e.name}
+        </Typography>
+        <Chip size="small" label={EXAM_STATUS_LABELS[state]} color={EXAM_STATUS_COLORS[state]} sx={{ flexShrink: 0 }} />
+      </Stack>
+      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+        {examTypeLabel(e.examType)} · {e.session?.name} · {fmt(e.startDate)} → {fmt(e.endDate)}
+      </Typography>
+      <Box sx={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 1, mt: 1.5 }}>
+        {marksVisible && (
+          <Button size="small" variant={entryOpen ? "contained" : "outlined"} onClick={() => navigate(`/exams/mine/${e._id}/marks`)}>
+            {entryOpen ? "Enter marks" : "View marks"}
+          </Button>
+        )}
+        {e.classResultsPublished && (
+          <Button size="small" variant="outlined" onClick={() => navigate(`/exams/mine/${e._id}/results`)}>
+            See result
+          </Button>
+        )}
+        <Button size="small" variant="outlined" onClick={() => onOpen({ type: "timetable", exam: e })}>
+          View time table
+        </Button>
+        <Button size="small" variant="outlined" onClick={() => onOpen({ type: "subjects", exam: e })}>
+          View subjects / marks
+        </Button>
+      </Box>
+    </Paper>
+  );
+};
 
 const ExamMyClassPage = () => {
   const navigate = useNavigate();
   const { enqueueSnackbar } = useSnackbar();
   const [exams, setExams] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [dialog, setDialog] = useState(null); // { type: "timetable" | "subjects", exam }
 
   useEffect(() => {
     let cancelled = false;
@@ -94,67 +129,36 @@ const ExamMyClassPage = () => {
           </Typography>
         </Paper>
       ) : (
-        <Paper key={e._id} sx={{ p: 2, mb: 2 }}>
-          <Stack direction="row" spacing={1} sx={{ justifyContent: "space-between", alignItems: "flex-start" }}>
-            <Typography variant="h6" sx={{ lineHeight: 1.3 }}>{e.name}</Typography>
-            <Chip
-              size="small"
-              label={EXAM_STATUS_LABELS[e.status]}
-              color={EXAM_STATUS_COLORS[e.status]}
-              sx={{ flexShrink: 0 }}
-            />
-          </Stack>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
-            {examTypeLabel(e.examType)} · {e.session?.name}
-          </Typography>
+        <ExamCard key={e._id} exam={e} onOpen={setDialog} navigate={navigate} />
+      ))}
+      <Dialog open={!!dialog} onClose={() => setDialog(null)} fullWidth maxWidth="sm">
+        <DialogTitle sx={{ pr: 6 }}>
+          {dialog?.exam.name}
           <Typography variant="body2" color="text.secondary">
-            {fmt(e.startDate)} → {fmt(e.endDate)}
+            {dialog?.type === "timetable" ? "Time table" : "Subjects and marks"}
           </Typography>
-          {(e.status === "results_published" || e.classResultsPublished || MARKS_STATUSES.includes(e.status)) && (
-            <Stack direction="row" spacing={1} sx={{ mt: 1.5, mb: 1.5 }}>
-              {MARKS_STATUSES.includes(e.status) && (
-                <Button
-                  fullWidth
-                  size="small"
-                  variant="contained"
-                  onClick={() => navigate(`/exams/mine/${e._id}/marks`)}
-                >
-                  {["ongoing", "completed", "marks_entry_in_progress"].includes(e.status)
-                    ? "Enter exam marks"
-                    : "View marks"}
-                </Button>
-              )}
-              {(e.status === "results_published" || e.classResultsPublished) && (
-                <Button
-                  fullWidth
-                  size="small"
-                  variant="outlined"
-                  onClick={() => navigate(`/exams/mine/${e._id}/results`)}
-                >
-                  View results
-                </Button>
-              )}
-            </Stack>
-          )}
-          {e.instructions && (
-            <Alert severity="info" sx={{ mb: 1.5, whiteSpace: "pre-line" }}>
-              {e.instructions}
-            </Alert>
-          )}
-          {e.timetable?.length > 0 && (
+          <IconButton onClick={() => setDialog(null)} sx={{ position: "absolute", right: 8, top: 8 }} aria-label="Close">
+            <CloseIcon />
+          </IconButton>
+        </DialogTitle>
+        <DialogContent dividers>
+          {dialog?.type === "timetable" && (
             <>
-              <Typography variant="subtitle2" sx={{ mt: 1.5, mb: 0.75, fontWeight: 700 }}>
-                Timetable
-              </Typography>
-              <TimetableTable entries={e.timetable} sx={{ mb: 2 }} />
+              {dialog.exam.instructions && (
+                <Alert severity="info" sx={{ mb: 1.5, whiteSpace: "pre-line" }}>
+                  {dialog.exam.instructions}
+                </Alert>
+              )}
+              {dialog.exam.timetable?.length > 0 ? (
+                <TimetableTable entries={dialog.exam.timetable} />
+              ) : (
+                <Typography color="text.secondary">The time table has not been added yet.</Typography>
+              )}
             </>
           )}
-          <Typography variant="subtitle2" sx={{ mb: 0.75, fontWeight: 700 }}>
-            Subjects and marks
-          </Typography>
-          <SubjectMarksTable subjects={e.subjects} showPassing={false} />
-        </Paper>
-      ))}
+          {dialog?.type === "subjects" && <SubjectMarksTable subjects={dialog.exam.subjects} showPassing={false} />}
+        </DialogContent>
+      </Dialog>
     </Box>
   );
 };

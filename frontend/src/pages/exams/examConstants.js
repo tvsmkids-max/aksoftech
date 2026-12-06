@@ -14,6 +14,9 @@ export const EXAM_STATUS_LABELS = {
   marks_submitted: "Marks Submitted",
   results_prepared: "Results Prepared",
   results_published: "Results Published",
+  // class-level only (what one class teacher sees for their own class)
+  marks_locked: "Marks Locked",
+  result_closed: "Result Closed",
 };
 
 export const EXAM_STATUS_COLORS = {
@@ -26,6 +29,8 @@ export const EXAM_STATUS_COLORS = {
   marks_submitted: "info",
   results_prepared: "secondary",
   results_published: "success",
+  marks_locked: "info",
+  result_closed: "default",
 };
 
 // Mirrors the server's transition map (the server is the authority).

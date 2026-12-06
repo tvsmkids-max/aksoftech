@@ -302,7 +302,7 @@ const ExamMarksEntryPage = () => {
       {submitted && (
         <Alert severity="success" sx={{ mb: 2 }}>
           {locked
-            ? "These marks are approved and locked by the Admin. They cannot be changed."
+            ? "These marks are approved and locked by the Admin. Contact Admin to unlock data."
             : "These marks are submitted and locked. Only the Admin can reopen marks entry."}
         </Alert>
       )}

@@ -35,3 +35,14 @@ test("a closed result stops the class teacher with a contact-admin message", asy
   });
   await withStatuses(["published"], () => access.assertResultNotClosed("e", "c"));
 });
+
+test("a class that is done does not keep showing 'Marks Entry In Progress'", () => {
+  const { classStatusOf } = require("../services/exam/examAccess.service");
+  const exam = { status: "marks_entry_in_progress" };
+  assert.equal(classStatusOf(exam, true, false, "locked"), "results_published");
+  assert.equal(classStatusOf(exam, false, true, "locked"), "result_closed");
+  assert.equal(classStatusOf(exam, false, false, "locked"), "marks_locked");
+  assert.equal(classStatusOf(exam, false, false, "submitted"), "marks_submitted");
+  assert.equal(classStatusOf(exam, false, false, "draft"), "marks_entry_in_progress");
+  assert.equal(classStatusOf({ status: "ongoing" }, false, false, undefined), "ongoing");
+});
