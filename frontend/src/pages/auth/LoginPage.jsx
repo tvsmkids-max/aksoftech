@@ -49,20 +49,21 @@ const GREEN = "#2E8B57";
 const ICON = "#555555";
 
 // Phone sizes scale with the screen height so the page always fits without scrolling.
-const EMBLEM = "clamp(80px, 14dvh, 144px)";
-const CARD_GAP = "clamp(8px, 1.7dvh, 14px)";
-const CARD_PY = "clamp(14px, 3dvh, 28px)";
-const FIELD_GAP = "clamp(8px, 1.7dvh, 16px)";
-const HEAD_GAP = "clamp(10px, 2.2dvh, 20px)";
-const BTN_GAP = "clamp(4px, 1.4dvh, 12px)";
+const EMBLEM = "clamp(84px, 14dvh, 150px)";
+const FIELD_H = "clamp(44px, 6dvh, 52px)";
+const CARD_GAP = "clamp(10px, 2dvh, 18px)";
+const CARD_PY = "clamp(16px, 3.4dvh, 36px)";
+const FIELD_GAP = "clamp(10px, 2dvh, 20px)";
+const HEAD_GAP = "clamp(14px, 2.6dvh, 24px)";
+const BTN_GAP = "clamp(8px, 1.8dvh, 16px)";
 // How far the card's lower-right circle hangs below the card (≈ 15% of the card width).
-const CIRCLE_OVERHANG = "calc(min(82vw, 330px) * 0.15)";
+const CIRCLE_OVERHANG = "calc(min(90vw, 420px) * 0.15)";
 
 const labelSx = { display: "block", fontSize: 12, fontWeight: 600, color: "#111827", mb: "6px", lineHeight: "18px" };
 
 const fieldSx = {
   "& .MuiOutlinedInput-root": {
-    height: 44,
+    height: "var(--field-h, 44px)",
     borderRadius: "8px",
     bgcolor: "#FFFFFF",
     px: "14px",
@@ -78,7 +79,7 @@ const fieldSx = {
 };
 
 const selectSx = {
-  height: 44,
+  height: "var(--field-h, 44px)",
   borderRadius: "8px",
   bgcolor: "#FFFFFF",
   pl: "14px",
@@ -365,7 +366,7 @@ const LoginPage = () => {
       <Typography sx={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: "#3B5984", lineHeight: 1.5 }}>
         Welcome back
       </Typography>
-      <Typography component="h1" sx={{ fontSize: isMobile ? 19 : 21, fontWeight: 700, color: "#111827", lineHeight: 1.3, mt: "2px" }}>
+      <Typography component="h1" sx={{ fontSize: isMobile ? 21 : 21, fontWeight: 700, color: "#111827", lineHeight: 1.3, mt: "2px" }}>
         Sign in to your account
       </Typography>
     </Box>
@@ -428,7 +429,7 @@ const LoginPage = () => {
       </Box>
 
       {/* Password and PIN share one height so the card never changes size */}
-      <Box sx={{ height: 68 }}>
+      <Box sx={{ height: "calc(var(--field-h, 44px) + 24px)" }}>
         {!isClassLogin && (
           <>
             <Typography sx={labelSx}>Password</Typography>
@@ -489,10 +490,10 @@ const LoginPage = () => {
         disabled={!canSubmit}
         disableElevation
         sx={{
-          width: isMobile ? "78%" : "68%",
+          width: isMobile ? "88%" : "68%",
           mx: "auto",
           mt: isMobile ? BTN_GAP : "24px",
-          height: 44,
+          height: "var(--field-h, 44px)",
           borderRadius: 999,
           bgcolor: BLUE,
           color: "#FFFFFF",
@@ -538,8 +539,8 @@ const LoginPage = () => {
   // ───────────── Phones (< 768px) ─────────────
   if (isMobile) {
     return (
-      <Box sx={{ "--emblem": EMBLEM, position: "relative", height: "100dvh", width: "100%", boxSizing: "border-box", bgcolor: "#FFFFFF", overflow: "hidden", display: "flex", flexDirection: "column" }}>
-        <Box sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+      <Box sx={{ "--emblem": EMBLEM, "--field-h": FIELD_H, position: "relative", height: "100dvh", width: "100%", boxSizing: "border-box", bgcolor: "#FFFFFF", overflowX: "hidden", overflowY: "auto", display: "flex", flexDirection: "column" }}>
+        <Box sx={{ flex: 1, display: "flex", flexDirection: "column" }}>
           <Box
             sx={{
               position: "relative",
@@ -560,11 +561,11 @@ const LoginPage = () => {
           </Box>
 
           {/* Every circle is positioned from the card's own corners, so they follow the card at any screen size */}
-          <Box sx={{ position: "relative", width: "82%", maxWidth: 330, mx: "auto", mt: CARD_GAP, flexShrink: 0 }}>
+          <Box sx={{ position: "relative", width: "90%", maxWidth: 420, mx: "auto", mt: CARD_GAP, flexShrink: 0 }}>
             <Circle sx={{ width: "53%", aspectRatio: "1", right: 0, bottom: `calc(100% + ${CARD_GAP} + var(--emblem) / 2)`, transform: "translateX(27%)" }} />
             <Circle sx={{ width: "53%", aspectRatio: "1", top: 0, left: 0, transform: "translate(-32%, -36%)" }} />
             <Circle sx={{ width: "53%", aspectRatio: "1", bottom: 0, right: 0, transform: "translate(27%, 27%)" }} />
-            <Box sx={{ position: "relative", zIndex: 1, boxSizing: "border-box", bgcolor: "#F2F2F2", borderRadius: "32px", px: "clamp(16px, 6.5vw, 24px)", py: CARD_PY, boxShadow: "0 14px 34px rgba(0,0,0,0.12)" }}>
+            <Box sx={{ position: "relative", zIndex: 1, boxSizing: "border-box", bgcolor: "#F2F2F2", borderRadius: "32px", px: "clamp(20px, 7vw, 32px)", py: CARD_PY, boxShadow: "0 14px 34px rgba(0,0,0,0.12)" }}>
               {cardBody}
             </Box>
           </Box>
