@@ -332,12 +332,4 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
 export const downloadResultSheetPdf = (args, filename) => downloadPdf(buildResultSheetPdf(args), filename);
 export const printResultSheetPdf = (args) => printPdf(buildResultSheetPdf(args));
 
-/** {dataUrl,w,h} from a PNG/JPEG data URL (the school's uploaded logo). */
-export const imageFromDataUrl = (dataUrl) =>
-  new Promise((resolve) => {
-    if (!dataUrl || typeof Image === "undefined") return resolve(null);
-    const img = new Image();
-    img.onload = () => resolve({ dataUrl, w: img.naturalWidth, h: img.naturalHeight });
-    img.onerror = () => resolve(null);
-    img.src = dataUrl;
-  });
+export { imageFromDataUrl } from "./schoolAssets";
