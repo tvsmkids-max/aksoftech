@@ -114,6 +114,8 @@ app.use("/api/v1/auth/refresh", refreshLimiter);
 app.use("/api/v1/attendance/mark", attendanceLimiter);
 
 // ─── Body Parsers ─────────────────────────────────────────────────────────────
+// Backup files are far larger than normal requests; only these two routes may carry them.
+app.use(["/api/v1/backup/validate", "/api/v1/backup/restore"], express.json({ limit: "100mb" }));
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 app.use(cookieParser());

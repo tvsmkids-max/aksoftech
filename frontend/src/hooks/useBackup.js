@@ -51,10 +51,10 @@ export const useDownloadBackup = () => {
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
 
-      return { filename, size: blob.size };
+      return { filename, size: blob.size, total: Number(response.headers["x-backup-total"]) || 0 };
     },
     onSuccess: (result) => {
-      enqueueSnackbar(`Backup downloaded: ${result.filename}`, {
+      enqueueSnackbar(`Backup downloaded: ${result.filename} (${(result.size / (1024 * 1024)).toFixed(1)} MB, ${result.total} records)`, {
         variant: "success",
         autoHideDuration: 6000,
       });
@@ -93,8 +93,8 @@ export const useRestoreBackup = () => {
   const { enqueueSnackbar } = useSnackbar();
 
   return useMutation({
-    mutationFn: ({ backup, collections }) =>
-      backupApi.restoreBackup(backup, collections),
+    mutationFn: ({ backup, collections, overwrite }) =>
+      backupApi.restoreBackup(backup, collections, overwrite),
     onSuccess: (res) => {
       enqueueSnackbar(res.data?.message || "Restore complete", {
         variant: "success",

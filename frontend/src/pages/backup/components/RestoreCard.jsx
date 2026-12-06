@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
-import { Card, CardContent, Box, Typography, Stack, Button, Avatar, Alert, AlertTitle, CircularProgress, Divider, Chip, Dialog, DialogTitle, DialogContent, DialogActions, TextField } from "@mui/material";
+import { Card, CardContent, Box, Typography, Stack, Button, Avatar, Alert, AlertTitle, CircularProgress, Divider, Dialog, DialogTitle, DialogContent, DialogActions, TextField, Checkbox, FormControlLabel } from "@mui/material";
+import CollectionList from "./CollectionList";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
 import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
@@ -13,15 +14,6 @@ import {
   parseBackupFile,
 } from "../../../hooks/useBackup";
 
-const PREVIEW_LABELS = {
-  settings: "Settings",
-  academicSessions: "Sessions",
-  classes: "Classes",
-  teachers: "Teachers",
-  students: "Students",
-  attendance: "Attendance",
-  holidays: "Holidays",
-};
 
 const RestoreCard = () => {
   const { enqueueSnackbar } = useSnackbar();
@@ -33,6 +25,7 @@ const RestoreCard = () => {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmText, setConfirmText] = useState("");
   const [parsing, setParsing] = useState(false);
+  const [overwrite, setOverwrite] = useState(false);
 
   const validateMutation = useValidateBackup();
   const restoreMutation = useRestoreBackup();
@@ -91,6 +84,7 @@ const RestoreCard = () => {
       await restoreMutation.mutateAsync({
         backup: parsedBackup,
         collections: null, // null = restore all default collections
+        overwrite,
       });
       setConfirmOpen(false);
       handleClearFile();
@@ -363,30 +357,19 @@ const RestoreCard = () => {
                     Records to Process ({totalRecords.toLocaleString()} total)
                   </Typography>
 
-                  <Stack
-                    direction="row"
-                    spacing={0.6}
-                    flexWrap="wrap"
-                    useFlexGap
-                    sx={{ mb: 2 }}
-                  >
-                    {Object.entries(validationData.preview || {}).map(
-                      ([key, count]) => (
-                        <Chip
-                          key={key}
-                          label={`${PREVIEW_LABELS[key] || key}: ${count.toLocaleString()}`}
-                          size="small"
-                          variant={count > 0 ? "filled" : "outlined"}
-                          color={count > 0 ? "primary" : "default"}
-                          sx={{
-                            fontWeight: 700,
-                            fontSize: "0.7rem",
-                            height: 24,
-                          }}
-                        />
-                      ),
-                    )}
-                  </Stack>
+                  {validationData.verified ? (
+                    <Alert severity="success" sx={{ mb: 1.5, py: 0 }}>File checked: complete and unchanged.</Alert>
+                  ) : (
+                    <Alert severity="warning" sx={{ mb: 1.5, py: 0 }}>Older backup file: counts match but it has no integrity check.</Alert>
+                  )}
+                  <Box sx={{ mb: 2, maxHeight: 320, overflowY: "auto" }}>
+                    <CollectionList rows={validationData.collections || []} />
+                  </Box>
+                  <FormControlLabel
+                    sx={{ mb: 1.5, alignItems: "flex-start" }}
+                    control={<Checkbox size="small" checked={overwrite} onChange={(e) => setOverwrite(e.target.checked)} />}
+                    label={<Typography variant="caption">Repair mode: replace records that already exist with the backed-up version (use if current records are damaged)</Typography>}
+                  />
 
                   {/* Restore Button */}
                   <Button
@@ -451,9 +434,13 @@ const RestoreCard = () => {
             </AlertTitle>
             <Typography variant="body2">
               <strong>{totalRecords.toLocaleString()} records</strong> across{" "}
-              {Object.keys(validationData?.preview || {}).length} collections.
+              {(validationData?.collections || []).length} collections.
               <br />
-              Existing records will be <strong>skipped</strong> (no overwrites).
+              {overwrite ? (
+                <>Existing records will be <strong>replaced</strong> with the backed-up version.</>
+              ) : (
+                <>Existing records are <strong>kept</strong>; only missing ones are added.</>
+              )}
             </Typography>
           </Alert>
 
