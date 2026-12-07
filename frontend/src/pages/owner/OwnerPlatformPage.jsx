@@ -44,7 +44,7 @@ export default function OwnerPlatformPage() {
       const res = await ownerApi.savePlatform(form);
       setForm(res.data.data);
       qc.invalidateQueries({ queryKey: ["platform-brand"] });
-      setMsg({ type: "success", text: "Saved. The login page and app header now show this brand." });
+      setMsg({ type: "success", text: "Saved. The login page and footers now show this brand." });
     } catch (err) {
       setMsg({ type: "error", text: err.response?.data?.message || "Could not save" });
     } finally {
