@@ -17,10 +17,10 @@ export default defineConfig({
       injectRegister: "auto",
       includeAssets: ["ak-logo.png", "apple-touch-icon.png", "favicon-64.png"],
       manifest: {
-        name: "Absoftech Attendance Management System",
-        short_name: "Absoftech Attendance",
+        name: "AKSoftech Attendance Management System",
+        short_name: "AKSoftech Attendance",
         description:
-          "Absoftech Attendance Management System",
+          "AKSoftech Attendance Management System",
         theme_color: "#173B82",
         background_color: "#FFFFFF",
         display: "standalone",

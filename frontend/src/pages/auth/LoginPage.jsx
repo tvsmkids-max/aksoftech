@@ -29,7 +29,7 @@ import useAuth from "../../hooks/useAuth";
 import authApi from "../../api/authApi";
 import { canOpenPath } from "../../utils/routeAccess";
 
-// The login page belongs to the software (Absoftech), not to any school.
+// The login page belongs to the software (AKSoftech), not to any school.
 // School details are shown only after sign-in.
 const DEFAULT_SCHOOL_CODE = (import.meta.env.VITE_DEFAULT_SCHOOL_CODE || "TVSM").toUpperCase();
 const CODE_KEY = "sams_school_code";
@@ -114,7 +114,7 @@ const footerLink = { color: "inherit", textDecoration: "none", display: "inline-
 
 const FooterBar = ({ compact }) => (
   <Box component="footer" sx={{ position: "relative", zIndex: 1, flexShrink: 0, width: "100%", boxSizing: "border-box", bgcolor: "#F8F9FA", borderTop: "1px solid #D1D5DB", py: compact ? "8px" : "12px", px: "16px", textAlign: "center", color: "#6B7280" }}>
-    <Typography sx={{ fontSize: compact ? 11 : 13, color: "#6B7280", lineHeight: 1.3 }}>Powered by ABSOFTECH - Software Solutions</Typography>
+    <Typography sx={{ fontSize: compact ? 11 : 13, color: "#6B7280", lineHeight: 1.3 }}>Powered by AKSOFTECH - Software Solutions</Typography>
     <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", columnGap: "12px", rowGap: "2px", mt: compact ? "2px" : "4px", fontSize: compact ? 11 : 12 }}>
       <Box component="a" href="mailto:01abhishekwani@gmail.com" sx={footerLink}>
         <MailOutlineIcon sx={{ fontSize: 14 }} /> 01abhishekwani@gmail.com
@@ -585,9 +585,7 @@ const LoginPage = () => {
   return (
     <Box sx={{ display: "flex", minHeight: "100dvh", width: "100%", overflow: "hidden" }}>
       <Box sx={{ width: { md: "48%", lg: "50%" }, flex: "0 0 auto", bgcolor: PURPLE, display: "flex", alignItems: "center", justifyContent: "center", p: "40px", boxSizing: "border-box" }}>
-        <Box sx={{ width: "100%", maxWidth: 380, aspectRatio: "1 / 1", bgcolor: "#FFFFFF", borderRadius: "56px", display: "flex", alignItems: "center", justifyContent: "center", p: "28px", boxSizing: "border-box" }}>
-          <Box component="img" src="/ak-logo-full.png" alt="AK Softech Software Solutions" sx={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />
-        </Box>
+        <Box component="img" src="/ak-logo-full-white.png" alt="AKSoftech Software Solutions" sx={{ width: "100%", maxWidth: 380, height: "auto", maxHeight: "80%", objectFit: "contain" }} />
       </Box>
 
       <Box sx={{ flex: 1, minWidth: 0, bgcolor: "#FFFFFF", position: "relative", overflow: "hidden", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
