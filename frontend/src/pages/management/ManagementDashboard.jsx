@@ -50,10 +50,10 @@ const ManagementDashboard = () => {
 
   useEffect(() => {
     if (validation?.valid) {
-      document.title = `Management Dashboard · Absoftech Attendance`;
+      document.title = `Management Dashboard · AKSoftech Attendance`;
     }
     return () => {
-      document.title = "Absoftech Attendance Management System";
+      document.title = "AKSoftech Attendance Management System";
     };
   }, [validation?.valid]);
 

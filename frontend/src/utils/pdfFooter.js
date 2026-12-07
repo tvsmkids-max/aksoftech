@@ -1,6 +1,6 @@
 // One credit line for every generated document: small, italic and grey so it
 // never competes with the official content on a black-and-white printout.
-export const POWERED_TEXT = 'System-generated report | Powered by - "Absoftech School Management Software"';
+export const POWERED_TEXT = 'System-generated report | Powered by - "AKSoftech School Management Software"';
 
 /** Draws the credit line on every page. Defaults to bottom-centre. */
 export const stampPowered = (doc, { x, y, align = "center", size = 6.5 } = {}) => {

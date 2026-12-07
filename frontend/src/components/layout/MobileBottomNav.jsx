@@ -465,7 +465,7 @@ const MobileBottomNav = () => {
             variant="caption"
             sx={{ color: "text.disabled", fontSize: "0.62rem" }}
           >
-            v{import.meta.env.VITE_APP_VERSION || "1.0.0"} · Absoftech
+            v{import.meta.env.VITE_APP_VERSION || "1.0.0"} · AKSoftech
           </Typography>
         </Box>
       </Drawer>
