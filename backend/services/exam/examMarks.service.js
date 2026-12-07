@@ -18,7 +18,7 @@ const { STUDENT_STATUS } = require("../../constants/studentStatus");
 const { EXAM_STATUS, EXAM_STATUS_LABELS } = require("../../constants/examStatus");
 const { logExamAudit } = require("./examAudit.service");
 const examResult = require("./examResult.service");
-const { componentMax, isEntered, normalizeEntry, snapshot, sameSnapshot } = require("./examMarksRules");
+const { componentMax, isEntered, normalizeEntry, snapshot, sameSnapshot, staleEntries } = require("./examMarksRules");
 const {
   assertExamClassAccess,
   assertResultNotClosed,
@@ -267,6 +267,7 @@ class ExamMarksService {
           grade: d ? d.grade ?? null : null,
           remarks: d?.remarks || "",
           rowStatus: d?.status || "not_entered",
+          updatedAt: d?.updatedAt || null,
           correctionCount: d?.correctionCount || 0,
           correctedAt: d?.correctedAt || null,
         };
@@ -374,6 +375,16 @@ class ExamMarksService {
       student: { $in: ids },
     }).lean();
     const before = new Map(existing.map((d) => [String(d.student), d]));
+
+    // Never let an out-of-date page (a stale copy, another tab) overwrite newer marks.
+    const stale = staleEntries(entries, before, normalized);
+    if (stale.length) {
+      const names = stale.slice(0, 3).map((e) => rollOf.get(String(e.studentId))?.studentName).filter(Boolean).join(", ");
+      throwError(
+        `Nothing was saved: the marks of ${stale.length} student(s) (${names}${stale.length > 3 ? ", ..." : ""}) were changed after you opened this page. Reload the page, check the marks and enter again.`,
+        409,
+      );
+    }
 
     const ops = entries.map((e) => {
       const roll = rollOf.get(String(e.studentId));

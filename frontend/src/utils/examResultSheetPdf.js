@@ -189,22 +189,59 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
 
   // ── Column widths: exact, filling the full width ────────────────────────
   const nameTexts = students.map((x) => (x.name || "").toUpperCase());
-  const nameFs = 10;
-  const nameW = Math.min(80, Math.max(50, ...nameTexts.map((t) => width(t, nameFs, "normal") + 6)));
-  const snoW = 11;
-  const obtW = 24;
-  const perW = 17;
-  const rankW = 19;
-  const subjAvail = TW - snoW - nameW - obtW - perW - rankW;
+  let nameFs = 10;
+  const nameNeed = () => Math.max(...nameTexts.map((t) => width(t, nameFs, "normal") + 6));
+  let nameW = Math.min(80, Math.max(50, nameNeed()));
+  let snoW = 11;
+  let obtW = 24;
+  let perW = 17;
+  let rankW = 19;
   const weights = plan.map((g) => {
     const word = width(longestWord(g.subject.name.toUpperCase()), 10) + 7;
     return g.cols.length > 1 ? Math.max(g.cols.length * 10, word) : Math.max(word, 19);
   });
   const sumW = weights.reduce((a, b) => a + b, 0);
-  const groupW = weights.map((w) => (w / sumW) * subjAvail);
-  let hfs = 10;
-  const fits = (f) => plan.every((g, i) => width(longestWord(g.subject.name.toUpperCase()), f) + 3 <= groupW[i]);
-  while (hfs > 7 && !fits(hfs)) hfs -= 0.5;
+  const layout = () => {
+    const subjAvail = TW - snoW - nameW - obtW - perW - rankW;
+    const groupW = weights.map((w) => (w / sumW) * subjAvail);
+    // narrowest W / I / O / T column
+    const narrowest = Math.min(...plan.map((g, i) => (g.cols.length > 1 ? groupW[i] / g.cols.length : Infinity)));
+    // room left in the single-column (grade) subjects for their heading word
+    const gradeRoom = Math.min(...plan.map((g, i) => (g.cols.length === 1 ? groupW[i] - (width(longestWord(g.subject.name.toUpperCase()), COMPACT_HFS) + 4.4) : Infinity)));
+    return { groupW, narrowest, gradeRoom };
+  };
+  const COMPACT_HFS = 8;
+  // A class with many subjects (6th, 7th, 9th ...) gets very narrow mark columns, so a
+  // two-digit mark broke onto two lines. Only then: tighter cell padding, a slightly
+  // smaller mark font, and a narrower name / rank / total / % column. Other classes
+  // keep exactly the layout they had.
+  let markFs = flat.length > 24 ? 9 : 10;
+  let markPad = 2;
+  let compact = false;
+  if (layout().narrowest < width("000", markFs) + 2 * markPad) {
+    compact = true;
+    markPad = 1;
+    // Heading words (RANK, OBTAINED ...) must also stay on one line.
+    const hw = (t) => width(t, COMPACT_HFS) + 4.6;
+    const floors = { rank: Math.max(11, hw("RANK")), per: Math.max(13, hw("PER.")), obt: Math.max(17, hw("OBTAINED")), sno: Math.max(9, hw("NO.")), name: Math.min(nameW, 40) };
+    const need = () => width("000", markFs) + 2 * markPad + 0.4;
+    const tight = () => layout().narrowest < need() || layout().gradeRoom < 0;
+    for (let guard = 0; guard < 200 && tight(); guard++) {
+      if (rankW > floors.rank) rankW -= 1;
+      else if (perW > floors.per) perW -= 1;
+      else if (obtW > floors.obt) obtW -= 1;
+      else if (snoW > floors.sno) snoW -= 0.5;
+      else if (nameW > floors.name) nameW -= 1;
+      else if (markFs > 8) markFs -= 0.5;
+      else break;
+    }
+    nameFs = Math.min(nameFs, 9);
+  }
+  const { groupW } = layout();
+  let hfs = compact ? COMPACT_HFS : 10;
+  const headPad = compact ? 4.4 : 3;
+  const fits = (f) => plan.every((g, i) => width(longestWord(g.subject.name.toUpperCase()), f) + headPad <= groupW[i]);
+  while (hfs > (compact ? 6.5 : 7) && !fits(hfs)) hfs -= 0.5;
 
   const tableTop = iy + ih + 3.5;
   const headH = multi ? 17 : 12;
@@ -213,7 +250,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   const n = students.length;
   const avail = PH - M - footH - tableTop - headH - sigH;
   const rowH = n === 0 ? 9 : Math.max(6.5, Math.min(11, avail / n));
-  const bodyFs = flat.length > 24 || rowH < 7.5 ? 9 : 10;
+  const bodyFs = compact ? Math.min(markFs, 9) : flat.length > 24 || rowH < 7.5 ? 9 : 10;
 
   const hs = { fontSize: hfs };
   const head = [];
@@ -262,7 +299,11 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   plan.forEach((g, i) => {
     g.cols.forEach((c) => {
       if (c.id === "T") totalCols.add(k);
-      cs[k++] = { cellWidth: groupW[i] / g.cols.length, halign: "center" };
+      cs[k++] = {
+        cellWidth: groupW[i] / g.cols.length,
+        halign: "center",
+        ...(compact && g.cols.length > 1 && { cellPadding: { top: 1, bottom: 1, left: markPad, right: markPad } }),
+      };
     });
   });
   cs[k++] = { cellWidth: obtW, halign: "center", fontStyle: "bold" };

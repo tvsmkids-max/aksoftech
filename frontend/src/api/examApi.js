@@ -21,9 +21,10 @@ const examApi = {
   saveTimetable: (id, classId, entries) =>
     axiosInstance.put(`/exams/${id}/timetable/${classId}`, { entries }),
   buildAdmitCards: (id, data) => axiosInstance.post(`/exams/${id}/admit-cards`, data),
-  marksOverview: (id) => axiosInstance.get(`/exams/mine/${id}/marks`),
+  // Marks are read fresh every time (timestamp), never from a cached copy.
+  marksOverview: (id) => axiosInstance.get(`/exams/mine/${id}/marks`, { params: { _t: Date.now() } }),
   marksSheet: (id, subjectKey) =>
-    axiosInstance.get(`/exams/mine/${id}/marks/${encodeURIComponent(subjectKey)}`),
+    axiosInstance.get(`/exams/mine/${id}/marks/${encodeURIComponent(subjectKey)}`, { params: { _t: Date.now() } }),
   saveMarks: (id, subjectKey, entries) =>
     axiosInstance.put(`/exams/mine/${id}/marks/${encodeURIComponent(subjectKey)}`, { entries }),
   submitMarks: (id) => axiosInstance.post(`/exams/mine/${id}/marks/submit`),

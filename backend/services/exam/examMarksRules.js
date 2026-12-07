@@ -124,4 +124,20 @@ const sameSnapshot = (a, b) =>
   a.grade === b.grade &&
   a.remarks === b.remarks;
 
-module.exports = { GRADES, round2, componentMax, subjectResult, isEntered, normalizeEntry, snapshot, sameSnapshot };
+/**
+ * Rows the teacher is about to overwrite with values from an OUT-OF-DATE page.
+ * `loadedAt` is the row's updatedAt when the page was loaded (null = no saved row
+ * then; undefined = an older client that does not send it, so no check).
+ * A row only counts when it changed since then AND the new values differ.
+ */
+const staleEntries = (entries, before, normalized) =>
+  entries.filter((e) => {
+    if (e.loadedAt === undefined) return false;
+    const doc = before.get(String(e.studentId));
+    if (!doc) return false;
+    const seen = e.loadedAt ? new Date(e.loadedAt).getTime() : -Infinity;
+    if (new Date(doc.updatedAt).getTime() <= seen) return false;
+    return !sameSnapshot(snapshot(doc), normalized.get(String(e.studentId)));
+  });
+
+module.exports = { staleEntries, GRADES, round2, componentMax, subjectResult, isEntered, normalizeEntry, snapshot, sameSnapshot };

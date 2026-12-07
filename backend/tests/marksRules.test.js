@@ -61,3 +61,18 @@ test("pass/fail depends on written marks only", () => {
   assert.equal(subjectResult(plain, { marks: 16 }), "fail");
   assert.equal(subjectResult(plain, { marks: 17 }), "pass");
 });
+
+test("an out-of-date page cannot overwrite newer marks", () => {
+  const { staleEntries } = require("../services/exam/examMarksRules");
+  const doc = { student: "s1", attendance: "present", marks: 40, writtenMarks: 30, internalMarks: 10, oralMarks: null, grade: null, remarks: "", updatedAt: new Date("2026-12-05T10:00:00Z") };
+  const same = { attendance: "present", marks: 40, writtenMarks: 30, internalMarks: 10, oralMarks: null, grade: null, remarks: "" };
+  const other = { ...same, writtenMarks: 20, marks: 30 };
+  const before = new Map([["s1", doc]]);
+  const run = (loadedAt, norm) => staleEntries([{ studentId: "s1", loadedAt }], before, new Map([["s1", norm]])).length;
+  assert.equal(run("2026-12-05T10:00:00Z", other), 0); // page is current
+  assert.equal(run("2026-12-05T09:00:00Z", other), 1); // page older than the saved row, values differ
+  assert.equal(run("2026-12-05T09:00:00Z", same), 0); // older page, but nothing would change
+  assert.equal(run(null, other), 1); // page saw no row, a row exists now
+  assert.equal(run(undefined, other), 0); // older client: no check
+  assert.equal(staleEntries([{ studentId: "s2", loadedAt: null }], before, new Map([["s2", other]])).length, 0);
+});

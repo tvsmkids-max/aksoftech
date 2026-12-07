@@ -50,6 +50,8 @@ const toRows = (sheet) =>
     oralText: txt(r.oralMarks),
     grade: r.grade || "",
     remarks: r.remarks || "",
+    // when this row was last saved, as seen by this page: lets the server refuse an out-of-date save
+    loadedAt: r.updatedAt || null,
   }));
 
 const cellError = (text, max) => {
@@ -194,6 +196,7 @@ const ExamMarksEntryPage = () => {
           oralMarks: subj.oralMax > 0 ? num(r, "oralText") : null,
           grade: gradeOnly && r.attendance !== "absent" && r.grade ? r.grade : null,
           remarks: r.remarks,
+          loadedAt: r.loadedAt,
         })),
       );
       enqueueSnackbar("Draft saved", { variant: "success" });

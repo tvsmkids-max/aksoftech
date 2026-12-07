@@ -93,6 +93,11 @@ export default defineConfig({
             },
           },
           {
+            // Examination data (marks, results, status) is never served from a cached copy.
+            urlPattern: /\/api\/v1\/exams(\/|\?|$)/i,
+            handler: "NetworkOnly",
+          },
+          {
             urlPattern: /^https:\/\/.*\.onrender\.com\/api\/.*/i,
             handler: "NetworkFirst",
             options: {
