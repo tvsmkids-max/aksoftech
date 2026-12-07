@@ -550,14 +550,14 @@ const LoginPage = () => {
               flexShrink: 0,
               mx: "auto",
               borderRadius: "50%",
-              bgcolor: "#FFFFFF",
-              border: "1px solid rgba(229,231,235,0.8)",
+              bgcolor: PURPLE,
+              boxShadow: "0 8px 22px rgba(101,78,163,0.35)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
             }}
           >
-            <Box component="img" src="/ak-logo-full.png" alt="AK Softech Software Solutions" sx={{ height: "84%", width: "auto" }} />
+            <Box component="img" src="/ak-logo-full-white.png" alt="AKSoftech Software Solutions" sx={{ height: "84%", width: "auto" }} />
           </Box>
 
           {/* Every circle is positioned from the card's own corners, so they follow the card at any screen size */}
