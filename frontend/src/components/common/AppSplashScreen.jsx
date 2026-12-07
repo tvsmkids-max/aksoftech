@@ -4,7 +4,7 @@ import FormatQuoteRoundedIcon from "@mui/icons-material/FormatQuoteRounded";
 import useSchoolProfile from "../../hooks/useSchoolProfile";
 import { getDailyQuoteForUser } from "../../utils/quoteUtils";
 
-const BRAND_LOGO = "/absoftech-logo.png";
+const BRAND_LOGO = "/ak-logo.png";
 
 const greetingText = () => {
   const hour = new Date().getHours();

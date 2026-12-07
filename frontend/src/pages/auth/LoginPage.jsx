@@ -49,7 +49,7 @@ const GREEN = "#2E8B57";
 const ICON = "#555555";
 
 // Phone sizes scale with the screen height so the page always fits without scrolling.
-const EMBLEM = "clamp(84px, 14dvh, 150px)";
+const EMBLEM = "clamp(96px, 16dvh, 170px)";
 const FIELD_H = "clamp(44px, 6dvh, 52px)";
 const CARD_GAP = "clamp(10px, 2dvh, 18px)";
 const CARD_PY = "clamp(16px, 3.4dvh, 36px)";
@@ -557,7 +557,7 @@ const LoginPage = () => {
               justifyContent: "center",
             }}
           >
-            <Box component="img" src="/absoftech-logo-full-black.png" alt="Absoftech Software Solutions" sx={{ height: "70%", width: "auto" }} />
+            <Box component="img" src="/ak-logo-full.png" alt="AK Softech Software Solutions" sx={{ height: "84%", width: "auto" }} />
           </Box>
 
           {/* Every circle is positioned from the card's own corners, so they follow the card at any screen size */}
@@ -585,8 +585,8 @@ const LoginPage = () => {
   return (
     <Box sx={{ display: "flex", minHeight: "100dvh", width: "100%", overflow: "hidden" }}>
       <Box sx={{ width: { md: "48%", lg: "50%" }, flex: "0 0 auto", bgcolor: PURPLE, display: "flex", alignItems: "center", justifyContent: "center", p: "40px", boxSizing: "border-box" }}>
-        <Box sx={{ width: "100%", maxWidth: 380, aspectRatio: "1 / 1", bgcolor: "#FFFFFF", borderRadius: "56px", display: "flex", alignItems: "center", justifyContent: "center", p: "40px", boxSizing: "border-box" }}>
-          <Box component="img" src="/absoftech-logo-full-purple.png" alt="Absoftech Software Solutions" sx={{ maxWidth: "70%", maxHeight: "100%", objectFit: "contain" }} />
+        <Box sx={{ width: "100%", maxWidth: 380, aspectRatio: "1 / 1", bgcolor: "#FFFFFF", borderRadius: "56px", display: "flex", alignItems: "center", justifyContent: "center", p: "28px", boxSizing: "border-box" }}>
+          <Box component="img" src="/ak-logo-full.png" alt="AK Softech Software Solutions" sx={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />
         </Box>
       </Box>
 
