@@ -34,7 +34,7 @@ export default function OwnerLoginPage() {
       <Paper variant="outlined" component="form" onSubmit={submit} sx={{ p: 3, width: "100%", maxWidth: 380 }}>
         <Stack spacing={2}>
           <Box sx={{ textAlign: "center" }}>
-            {brand.logo && <Box component="img" src={brand.logo} alt="" sx={{ height: 48, mb: 1, objectFit: "contain" }} />}
+            <Box component="img" src={brand.logo || "/ak-logo.png"} alt="" sx={{ height: 48, mb: 1, objectFit: "contain" }} />
             <Typography variant="h6" fontWeight={700}>
               {brand.productName || "Platform"} Owner
             </Typography>

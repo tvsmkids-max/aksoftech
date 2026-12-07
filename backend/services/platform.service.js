@@ -6,17 +6,20 @@ const { checkImageDataUrl } = require("../utils/imageData");
 const fail = (message) => Object.assign(new Error(message), { statusCode: 400 });
 const FIELDS = ["productName", "tagline", "companyName", "primaryColor", "supportEmail", "supportPhone", "website", "poweredByText"];
 
+// Older saved text may still say "Absoftech"; show the current company name instead (read-time only, nothing is rewritten).
+const rename = (v) => String(v || "").replace(/absoftech/gi, (m) => (m === m.toUpperCase() ? "AKSOFTECH" : "AKSoftech"));
+
 // Only what the login page / app header / install name need. No ids, no audit data.
 const toPublic = (d) => ({
-  productName: d.productName || "",
-  tagline: d.tagline || "",
-  companyName: d.companyName || "",
+  productName: rename(d.productName),
+  tagline: rename(d.tagline),
+  companyName: rename(d.companyName),
   logo: d.logo || null,
   primaryColor: d.primaryColor || "",
   supportEmail: d.supportEmail || "",
   supportPhone: d.supportPhone || "",
   website: d.website || "",
-  poweredByText: d.poweredByText || "",
+  poweredByText: rename(d.poweredByText),
 });
 
 class PlatformService {
