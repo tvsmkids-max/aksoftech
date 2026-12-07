@@ -16,11 +16,11 @@ export const EMPTY_BRAND = Object.freeze({
 // The product's own brand (set by the owner). Falls back to empty, in which
 // case screens look exactly as before.
 export default function usePlatformBrand() {
-  const { data } = useQuery({
+  const { data, isPending } = useQuery({
     queryKey: ["platform-brand"],
     queryFn: async () => (await platformApi.brand()).data?.data,
     staleTime: 10 * 60 * 1000,
     retry: false,
   });
-  return { brand: data ? { ...EMPTY_BRAND, ...data } : EMPTY_BRAND };
+  return { brand: data ? { ...EMPTY_BRAND, ...data } : EMPTY_BRAND, loading: isPending };
 }

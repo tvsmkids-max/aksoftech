@@ -4,6 +4,8 @@ import FormatQuoteRoundedIcon from "@mui/icons-material/FormatQuoteRounded";
 import useSchoolProfile from "../../hooks/useSchoolProfile";
 import { getDailyQuoteForUser } from "../../utils/quoteUtils";
 
+import usePlatformBrand from "../../hooks/usePlatformBrand";
+
 const BRAND_LOGO = "/ak-logo.png";
 
 const greetingText = () => {
@@ -32,6 +34,7 @@ const getTeacherSalutation = (user) => {
 const AppSplashScreen = ({ user, onComplete }) => {
   const theme = useTheme();
   const { logo: schoolLogo } = useSchoolProfile();
+  const { brand } = usePlatformBrand();
   const isDark = theme.palette.mode === "dark";
   const [isFadingOut, setIsFadingOut] = useState(false);
 
@@ -85,7 +88,7 @@ const AppSplashScreen = ({ user, onComplete }) => {
         }}
       >
         <Avatar
-          src={schoolLogo || BRAND_LOGO}
+          src={schoolLogo || brand.logo || BRAND_LOGO}
           sx={{
             width: 80,
             height: 80,

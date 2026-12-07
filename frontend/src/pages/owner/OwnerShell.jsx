@@ -21,7 +21,7 @@ export default function OwnerShell() {
     <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
       <AppBar position="static" color="inherit" elevation={0} sx={{ borderBottom: 1, borderColor: "divider" }}>
         <Toolbar sx={{ gap: 2, flexWrap: "wrap" }}>
-          {brand.logo && <Box component="img" src={brand.logo} alt="" sx={{ height: 30, objectFit: "contain" }} />}
+          <Box component="img" src={brand.logo || "/ak-logo.png"} alt="" sx={{ height: 30, objectFit: "contain" }} />
           <Typography fontWeight={700}>{brand.productName || "Platform"} · Owner</Typography>
           <Stack direction="row" spacing={0.5} sx={{ flexGrow: 1 }}>
             {TABS.map(([label, to]) => (
