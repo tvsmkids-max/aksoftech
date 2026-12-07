@@ -553,16 +553,15 @@ const LoginPage = () => {
               flexShrink: 0,
               mx: "auto",
               borderRadius: "50%",
-              bgcolor: customLogo ? "#FFFFFF" : PURPLE,
-              border: customLogo ? "1px solid rgba(229,231,235,0.8)" : "none",
-              boxShadow: customLogo ? "none" : "0 8px 22px rgba(101,78,163,0.35)",
+              bgcolor: "#FFFFFF",
+              border: "1px solid rgba(229,231,235,0.8)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
             }}
           >
             {!brandLoading && (
-              <Box component="img" src={customLogo || "/ak-logo-full-white.png"} alt={brand.productName || "AKSoftech Software Solutions"} sx={{ height: customLogo ? "70%" : "84%", maxWidth: "80%", width: "auto", objectFit: "contain" }} />
+              <Box component="img" src={customLogo || "/ak-logo-full.png"} alt={brand.productName || "AKSoftech Software Solutions"} sx={{ height: "84%", maxWidth: "80%", width: "auto", objectFit: "contain" }} />
             )}
           </Box>
 
@@ -591,13 +590,9 @@ const LoginPage = () => {
   return (
     <Box sx={{ display: "flex", minHeight: "100dvh", width: "100%", overflow: "hidden" }}>
       <Box sx={{ width: { md: "48%", lg: "50%" }, flex: "0 0 auto", bgcolor: PURPLE, display: "flex", alignItems: "center", justifyContent: "center", p: "40px", boxSizing: "border-box" }}>
-        {!brandLoading && (customLogo ? (
-          <Box sx={{ width: "100%", maxWidth: 380, aspectRatio: "1 / 1", bgcolor: "#FFFFFF", borderRadius: "56px", display: "flex", alignItems: "center", justifyContent: "center", p: "28px", boxSizing: "border-box" }}>
-            <Box component="img" src={customLogo} alt={brand.productName || "Logo"} sx={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />
-          </Box>
-        ) : (
-          <Box component="img" src="/ak-logo-full-white.png" alt="AKSoftech Software Solutions" sx={{ width: "100%", maxWidth: 380, height: "auto", maxHeight: "80%", objectFit: "contain" }} />
-        ))}
+        {!brandLoading && (
+          <Box component="img" src={customLogo || "/ak-logo-full-white.png"} alt={brand.productName || "AKSoftech Software Solutions"} sx={{ width: "100%", maxWidth: 380, height: "auto", maxHeight: "80%", objectFit: "contain" }} />
+        )}
       </Box>
 
       <Box sx={{ flex: 1, minWidth: 0, bgcolor: "#FFFFFF", position: "relative", overflow: "hidden", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
