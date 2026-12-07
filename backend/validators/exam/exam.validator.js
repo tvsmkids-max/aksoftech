@@ -133,6 +133,7 @@ const saveMarksSchema = Joi.object({
         oralMarks: Joi.number().min(0).max(1000).precision(2).allow(null),
         grade: Joi.string().valid("A+", "A", "B+", "B", "C+", "C", "D").allow(null),
         remarks: Joi.string().trim().max(200).allow(""),
+        loadedAt: Joi.date().iso().allow(null),
       }),
     )
     .min(1)
