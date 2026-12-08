@@ -54,6 +54,7 @@ const examApi = {
   publishClassResults: (id, classId) =>
     axiosInstance.post(`/exams/${id}/results/class/${classId}/publish`, { confirm: true }),
   closeClassResults: (id, classId) => axiosInstance.post(`/exams/${id}/results/class/${classId}/close`, {}),
+  halfYearlyDashboard: (params) => axiosInstance.get("/exams/analytics/half-yearly", { params }),
   marksExport: (id) => axiosInstance.get(`/exams/${id}/marks-export`),
   withdrawClassResults: (id, classId, reason) =>
     axiosInstance.post(`/exams/${id}/results/class/${classId}/withdraw`, { reason }),

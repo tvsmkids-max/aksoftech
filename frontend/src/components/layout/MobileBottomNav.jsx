@@ -117,6 +117,7 @@ const MobileBottomNav = () => {
     { label: "Admit Cards", icon: <BadgeOutlinedIcon />, path: "/exams/section/admit-cards" },
     { label: "Marks Monitoring", icon: <EditNoteOutlinedIcon />, path: "/exams/section/marks" },
     { label: "Results & Reports", icon: <EmojiEventsOutlinedIcon />, path: "/exams/results-reports" },
+    { label: "Half-Yearly Analytics", icon: <EmojiEventsOutlinedIcon />, path: "/exams/analytics" },
 
     { divider: true, label: "Reports" },
     {

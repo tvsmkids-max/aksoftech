@@ -73,6 +73,7 @@ const OwnerShell = lazy(() => import("../pages/owner/OwnerShell"));
 const OwnerSchoolsPage = lazy(() => import("../pages/owner/OwnerSchoolsPage"));
 const OwnerPlatformPage = lazy(() => import("../pages/owner/OwnerPlatformPage"));
 const OwnerAccountPage = lazy(() => import("../pages/owner/OwnerAccountPage"));
+const HalfYearlyAnalyticsPage = lazy(() => import("../pages/exams/HalfYearlyAnalyticsPage"));
 const ExamResultsHubPage = lazy(() => import("../pages/exams/ExamResultsHubPage"));
 const ExamMyReportCardsPage = lazy(() => import("../pages/exams/ExamMyReportCardsPage"));
 
@@ -287,6 +288,14 @@ const AppRouter = () => (
             element={
               <RoleRoute roles={["admin"]}>
                 <ExamResultsHubPage />
+              </RoleRoute>
+            }
+          />
+          <Route
+            path="exams/analytics"
+            element={
+              <RoleRoute roles={["admin"]}>
+                <HalfYearlyAnalyticsPage />
               </RoleRoute>
             }
           />

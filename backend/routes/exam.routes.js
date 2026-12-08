@@ -43,6 +43,7 @@ router.post("/subjects", examController.addSubject);
 router.put("/subjects/:subjectId", examController.renameSubject);
 router.delete("/subjects/:subjectId", examController.removeSubject);
 router.get("/reports/:type", examController.runReport);
+router.get("/analytics/half-yearly", examController.halfYearlyAnalytics);
 router.get("/:id/marks-export", examController.exportMarks);
 
 // Report cards (registered before "/:id" so "report-cards" is not read as an ID).
