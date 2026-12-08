@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{TITLE}}</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --ink: #1a1a2e;
+  --ink2: #3a3a5c;
+  --muted: #7a7a9a;
+  --border: #e8e8f0;
+  --surface: #f7f7fc;
+  --white: #ffffff;
+  --blue: #3b6fd4;
+  --blue-light: #e8efff;
+  --green: #2e9e6b;
+  --green-light: #e6f7ef;
+  --amber: #d4860f;
+  --amber-light: #fef4e0;
+  --red: #c9363b;
+  --red-light: #fde8e9;
+  --purple: #7c4ddb;
+  --purple-light: #f0ebff;
+  --shadow: 0 1px 4px rgba(26,26,46,0.08), 0 4px 16px rgba(26,26,46,0.04);
+  --shadow-lg: 0 8px 32px rgba(26,26,46,0.12);
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #f0f0f8;
+  color: var(--ink);
+  min-height: 100vh;
+}
+a { text-decoration: none; color: inherit; }
+
+/* ── Header ── */
+.header {
+  background: var(--ink);
+  color: white;
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  letter-spacing: 0.02em;
+}
+.header-logo span { color: #7db8f7; }
+.header-meta { font-size: 0.75rem; color: rgba(255,255,255,0.5); }
+
+/* ── Nav Tabs ── */
+.nav {
+  background: var(--white);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  gap: 0;
+  padding: 0 2rem;
+  overflow-x: auto;
+}
+.nav-tab {
+  padding: 0 1.25rem;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s, border-color 0.15s;
+}
+.nav-tab:hover { color: var(--ink); }
+.nav-tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+.nav-icon { font-size: 14px; }
+
+/* ── Layout ── */
+.page { display: none; padding: 1.5rem 2rem; max-width: 1400px; margin: 0 auto; }
+.page.active { display: block; }
+
+/* ── KPI Grid ── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.kpi {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  box-shadow: var(--shadow);
+  border-left: 3px solid transparent;
+}
+.kpi.blue { border-left-color: var(--blue); }
+.kpi.green { border-left-color: var(--green); }
+.kpi.amber { border-left-color: var(--amber); }
+.kpi.red { border-left-color: var(--red); }
+.kpi.purple { border-left-color: var(--purple); }
+.kpi-label { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 0.4rem; }
+.kpi-value { font-size: 2rem; font-weight: 600; line-height: 1; }
+.kpi.blue .kpi-value { color: var(--blue); }
+.kpi.green .kpi-value { color: var(--green); }
+.kpi.amber .kpi-value { color: var(--amber); }
+.kpi.red .kpi-value { color: var(--red); }
+.kpi.purple .kpi-value { color: var(--purple); }
+.kpi-sub { font-size: 0.72rem; color: var(--muted); margin-top: 0.3rem; }
+
+/* ── Cards ── */
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+}
+.card-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-title-sub { font-size: 0.72rem; color: var(--muted); font-weight: 400; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+/* ── Chart containers ── */
+.chart-wrap { position: relative; width: 100%; }
+
+/* ── Badge ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 100px;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+.badge-green { background: var(--green-light); color: var(--green); }
+.badge-amber { background: var(--amber-light); color: var(--amber); }
+.badge-red { background: var(--red-light); color: var(--red); }
+.badge-blue { background: var(--blue-light); color: var(--blue); }
+.badge-purple { background: var(--purple-light); color: var(--purple); }
+
+/* ── Class grid ── */
+.class-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.875rem;
+  margin-bottom: 1rem;
+}
+.class-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+  border: 2px solid transparent;
+}
+.class-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+.class-card.selected { border-color: var(--blue); }
+.class-name { font-size: 0.85rem; font-weight: 600; color: var(--ink); margin-bottom: 0.5rem; }
+.class-avg {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 0.25rem;
+}
+.class-meta { font-size: 0.72rem; color: var(--muted); }
+.class-bar-wrap { height: 4px; background: var(--border); border-radius: 2px; margin-top: 0.75rem; }
+.class-bar { height: 4px; border-radius: 2px; transition: width 0.5s ease; }
+
+/* ── Progress bar ── */
+.prog-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.prog-label { font-size: 0.78rem; color: var(--ink2); width: 60px; flex-shrink: 0; text-align: right; }
+.prog-track { flex: 1; height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+.prog-val { font-size: 0.78rem; font-weight: 600; width: 40px; color: var(--ink2); }
+
+/* ── Student table ── */
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+th { background: var(--surface); color: var(--muted); font-size: 0.68rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.6rem 0.75rem; text-align: left; border-bottom: 1px solid var(--border); }
+td { padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border); color: var(--ink2); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--surface); }
+.rank-num { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.75rem; }
+.rank-1 { background: #FFD700; color: #7a5a00; }
+.rank-2 { background: #C0C0C0; color: #404040; }
+.rank-3 { background: #CD7F32; color: #4a2800; }
+
+/* ── Detail panel ── */
+.detail-panel {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  padding: 1.75rem;
+  margin-bottom: 1.5rem;
+  border-top: 3px solid var(--blue);
+}
+.detail-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  color: var(--ink);
+  margin-bottom: 0.25rem;
+}
+.detail-meta { font-size: 0.78rem; color: var(--muted); margin-bottom: 1.25rem; }
+.detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+.detail-stat { background: var(--surface); border-radius: var(--radius-sm); padding: 0.75rem 1rem; }
+.detail-stat-label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
+.detail-stat-val { font-size: 1.2rem; font-weight: 600; color: var(--ink); }
+
+/* ── Insight cards ── */
+.insight-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1rem; }
+.insight {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem;
+  border-left: 4px solid transparent;
+}
+.insight.strength { border-left-color: var(--green); }
+.insight.concern { border-left-color: var(--red); }
+.insight.trend { border-left-color: var(--amber); }
+.insight.info { border-left-color: var(--blue); }
+.insight.recommend { border-left-color: var(--purple); }
+.insight-type {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.4rem;
+}
+.insight.strength .insight-type { color: var(--green); }
+.insight.concern .insight-type { color: var(--red); }
+.insight.trend .insight-type { color: var(--amber); }
+.insight.info .insight-type { color: var(--blue); }
+.insight.recommend .insight-type { color: var(--purple); }
+.insight-text { font-size: 0.82rem; line-height: 1.6; color: var(--ink2); }
+
+/* ── Attendance ── */
+.att-flag { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+.att-critical { background: var(--red); }
+.att-low { background: var(--amber); }
+.att-ok { background: var(--green); }
+
+/* ── Grade pill ── */
+.grade-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px; height: 20px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.g-aplus { background: #d4f4e7; color: #1a6b43; }
+.g-a { background: #deeaff; color: #1a40a0; }
+.g-b { background: #e6f0d8; color: #3a5c1a; }
+.g-c { background: #fff3d4; color: #7a5000; }
+.g-d { background: #ffe8cc; color: #7a3400; }
+.g-f { background: #ffd4d6; color: #8b0000; }
+
+/* ── Search bar ── */
+.search-bar {
+  width: 100%;
+  max-width: 320px;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  font-family: inherit;
+  color: var(--ink);
+  background: var(--white);
+  outline: none;
+}
+.search-bar:focus { border-color: var(--blue); }
+
+/* ── Select ── */
+.select-cls {
+  padding: 0.4rem 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  font-family: inherit;
+  color: var(--ink);
+  background: var(--white);
+  outline: none;
+  cursor: pointer;
+}
+
+/* ── Legend ── */
+.legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.75rem; color: var(--muted); margin-bottom: 0.75rem; }
+.legend-item { display: flex; align-items: center; gap: 5px; }
+.legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+/* ── Grade bar visual ── */
+.grade-bars { display: flex; flex-direction: column; gap: 6px; }
+.grade-row { display: flex; align-items: center; gap: 10px; }
+.grade-row-label { font-size: 0.75rem; font-weight: 600; width: 28px; flex-shrink: 0; }
+.grade-row-bar-wrap { flex: 1; height: 20px; background: var(--border); border-radius: 4px; overflow: hidden; position: relative; }
+.grade-row-bar { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+.grade-row-count { font-size: 0.75rem; color: var(--muted); width: 28px; text-align: right; }
+
+/* ── Section header ── */
+.section-hdr { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 1.5rem 0 0.75rem; }
+
+/* ── Empty state ── */
+.empty { text-align: center; padding: 3rem; color: var(--muted); font-size: 0.85rem; }
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .page { padding: 1rem; }
+  .header { padding: 0 1rem; }
+  .nav { padding: 0 1rem; }
+  .two-col, .three-col { grid-template-columns: 1fr; }
+}
+
+/* ── Animations ── */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.page.active { animation: fadeIn 0.2s ease; }
+
+/* ── Print / footer ── */
+.footer { text-align: center; padding: 2rem; font-size: 0.72rem; color: var(--muted); border-top: 1px solid var(--border); margin-top: 1rem; background: var(--white); }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-logo">{{SCHOOL}} <span>Dashboard</span></div>
+  <div class="header-meta">Academic Year {{SESSION}} &nbsp;|&nbsp; {{EXAM}} Analysis</div>
+</header>
+
+<nav class="nav">
+  <div class="nav-tab active" onclick="showPage('overview')"><span class="nav-icon">◈</span> Overview</div>
+  <div class="nav-tab" onclick="showPage('classes')"><span class="nav-icon">◉</span> Classes</div>
+  <div class="nav-tab" onclick="showPage('students')"><span class="nav-icon">◎</span> Students</div>
+  <div class="nav-tab" onclick="showPage('subjects')"><span class="nav-icon">📚</span> Subjects</div>
+  <div class="nav-tab" onclick="showPage('atrisk')"><span class="nav-icon">⚑</span> At-Risk</div>
+  <div class="nav-tab" onclick="showPage('insights')"><span class="nav-icon">✦</span> Insights</div>
+</nav>
+
+<!-- ═══════ OVERVIEW ═══════ -->
+<div class="page active" id="page-overview">
+  <div class="kpi-grid" id="overviewKpis"></div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Class-wise Half-Yearly Average % <span class="card-title-sub">colour = performance tier</span></div>
+      <div class="chart-wrap" style="height:320px"><canvas id="classAvgChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Grade Distribution — Half-Yearly Exam <span class="card-title-sub" id="gradeSub"></span></div>
+      <div class="legend" id="gradeLegend"></div>
+      <div class="chart-wrap" style="height:260px"><canvas id="gradeDonut"></canvas></div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Grade distribution by class</div>
+      <div class="grade-bars" id="gradeStackedBars"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Top 5 classes by half-yearly average</div>
+      <div id="topClassList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ CLASSES ═══════ -->
+<div class="page" id="page-classes">
+  <div class="section-hdr">Select a class to view details</div>
+  <div class="class-grid" id="classGrid"></div>
+  <div class="detail-panel" id="classDetail" style="display:none"></div>
+  <div class="two-col" id="classCharts" style="display:none">
+    <div class="card">
+      <div class="card-title" id="gradePieTitle">Grade distribution</div>
+      <div class="chart-wrap" style="height:240px"><canvas id="classGradeChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title" id="classSubjTitle">Subject averages</div>
+      <div class="chart-wrap" style="height:240px"><canvas id="classProgChart"></canvas></div>
+    </div>
+  </div>
+  <div class="card" id="classStudentCard" style="display:none">
+    <div class="card-title">Student Rankings</div>
+    <div class="tbl-wrap"><table id="classStudentTable"></table></div>
+  </div>
+</div>
+
+<!-- ═══════ STUDENTS ═══════ -->
+<div class="page" id="page-students">
+  <div style="display:flex; gap:0.75rem; align-items:center; margin-bottom:1rem; flex-wrap:wrap;">
+    <input class="search-bar" id="studentSearch" placeholder="Search student name…" oninput="filterStudents()">
+    <select class="select-cls" id="studentClassFilter" onchange="filterStudents()">
+      <option value="">All classes</option>
+    </select>
+    <select class="select-cls" id="gradeFilter" onchange="filterStudents()">
+      <option value="">All grades</option>
+      <option value="A+">A+</option>
+      <option value="A">A</option>
+      <option value="B">B</option>
+      <option value="C">C</option>
+      <option value="D">D</option>
+      <option value="F">F</option>
+    </select>
+    <span id="studentCount" style="font-size:0.78rem;color:var(--muted)"></span>
+  </div>
+  <div class="card" style="padding:0">
+    <div class="tbl-wrap">
+      <table id="studentTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Class</th>
+            <th>HY %</th>
+            <th>Grade</th>
+          </tr>
+        </thead>
+        <tbody id="studentTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ SUBJECTS ═══════ -->
+<div class="page" id="page-subjects">
+  <div style="display:flex;gap:0.75rem;align-items:center;margin-bottom:1rem;flex-wrap:wrap;">
+    <select class="select-cls" id="subjectClassFilter" onchange="renderSubjectPage()">
+      <option value="">All Classes (School Overview)</option>
+    </select>
+    <select class="select-cls" id="subjectFilter" onchange="renderSubjectPage()">
+      <option value="">All Subjects</option>
+    </select>
+  </div>
+  <div id="subjectKPIs" class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:1rem"></div>
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title" id="subjectBarTitle">Subject performance — written vs oral (%)</div>
+      <div class="chart-wrap" style="height:340px"><canvas id="subjectBarChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title" id="subjectRadarTitle">Subject balance — combined %</div>
+      <div class="chart-wrap" style="height:340px"><canvas id="subjectRadarChart"></canvas></div>
+    </div>
+  </div>
+  <div class="card" id="subjectHeatmapCard">
+    <div class="card-title">Subject × Class heatmap — combined % (written + oral) <span class="card-title-sub">green = strong, red = weak</span></div>
+    <div id="subjectHeatmap" style="overflow-x:auto"></div>
+  </div>
+  <div class="card">
+    <div class="card-title" id="subjectTableTitle">Detailed subject breakdown</div>
+    <div class="tbl-wrap"><table id="subjectTable"></table></div>
+  </div>
+  <div class="card" id="subjectInsightCard">
+    <div class="card-title">Subject-level insights</div>
+    <div id="subjectInsights" class="insight-grid"></div>
+  </div>
+</div>
+
+<!-- ═══════ AT-RISK ═══════ -->
+<div class="page" id="page-atrisk">
+  <div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))" id="riskKpis"></div>
+  <div class="card">
+    <div class="card-title">At-Risk Students — Half-Yearly Exam <span class="card-title-sub">Score &lt;60%</span></div>
+    <div class="tbl-wrap">
+      <table id="atRiskTable">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Class</th>
+            <th>HY %</th>
+            <th>Grade</th>
+            <th>Flags</th>
+          </tr>
+        </thead>
+        <tbody id="atRiskTbody"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Failed students — need remediation</div>
+    <div id="failedStudents"></div>
+  </div>
+</div>
+
+<!-- ═══════ INSIGHTS ═══════ -->
+<div class="page" id="page-insights">
+  <div class="section-hdr">Strengths</div>
+  <div class="insight-grid" id="insightStrengths"></div>
+  <div class="section-hdr">Concerns</div>
+  <div class="insight-grid" id="insightConcerns"></div>
+  <div class="section-hdr">Trends</div>
+  <div class="insight-grid" id="insightTrends"></div>
+  <div class="section-hdr">Recommendations</div>
+  <div class="insight-grid" id="insightRecs"></div>
+</div>
+
+<footer class="footer">{{SCHOOL}} &nbsp;|&nbsp; {{EXAM}} {{SESSION}} &nbsp;|&nbsp; {{RANGE}} &nbsp;|&nbsp; Generated {{GENERATED}}</footer>
+
+<script>
+// ── DATA (filled by the server from the live exam and attendance records) ──
+const D = /*__DATA__*/null;
+const ALL_STUDENTS = D.students;
+const SUBJECT_DATA = D.subjects;
+
+// ── NAV ──────────────────────────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (id === 'subjects') renderSubjectPage();
+}
+
+// ── COLOUR HELPERS ────────────────────────────────────────────────────────────
+function avgColor(v) {
+  if (v >= 85) return '#2e9e6b';
+  if (v >= 70) return '#3b6fd4';
+  if (v >= 60) return '#d4860f';
+  return '#c9363b';
+}
+function gradePill(g) {
+  const map = {'A+':'g-aplus','A':'g-a','B':'g-b','C':'g-c','D':'g-d','F':'g-f','N/A':'g-c'};
+  return `<span class="grade-pill ${map[g]||'g-c'}">${g}</span>`;
+}
+const esc = (x) => String(x).replace(/[&<>"]/g, (m) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const GRADE_ORDER = ['A+','A','B','C','D','F'];
+const GRADE_COLORS = ['#2e9e6b','#3b6fd4','#70ad47','#d4860f','#e06c00','#c9363b'];
+const GRADE_RANGES = {'A+':'≥90%','A':'80–89%','B':'70–79%','C':'60–69%','D':'50–59%','F':'<50%'};
+
+// ── OVERVIEW KPIs ────────────────────────────────────────────────────────────
+(function () {
+  const s = D.school;
+  document.getElementById('overviewKpis').innerHTML = `
+    <div class="kpi blue"><div class="kpi-label">Total Students</div><div class="kpi-value">${s.total}</div><div class="kpi-sub">${esc(D.meta.range)}</div></div>
+    <div class="kpi green"><div class="kpi-label">School Average</div><div class="kpi-value">${s.avg === null ? '—' : s.avg + '%'}</div><div class="kpi-sub">Half-yearly exam</div></div>
+    <div class="kpi green"><div class="kpi-label">Pass Rate</div><div class="kpi-value">${s.pass_rate === null ? '—' : s.pass_rate + '%'}</div><div class="kpi-sub">${s.failed ? 'Only ' + s.failed + ' failed' : 'No failures'}</div></div>
+    <div class="kpi purple"><div class="kpi-label">A+ Students</div><div class="kpi-value">${s.a_plus}</div><div class="kpi-sub">Scored ≥ 90%</div></div>
+    <div class="kpi blue"><div class="kpi-label">Classes</div><div class="kpi-value">${s.classes}</div><div class="kpi-sub">${s.incomplete ? s.incomplete + ' incomplete result(s) not counted' : 'Across all levels'}</div></div>`;
+  document.getElementById('gradeSub').textContent = s.total + ' students';
+  document.getElementById('gradeLegend').innerHTML = GRADE_ORDER.map((g, i) =>
+    `<div class="legend-item"><div class="legend-dot" style="background:${GRADE_COLORS[i]}"></div>${g} (${GRADE_RANGES[g].replace('<','&lt;')}) — ${s.grade_dist[g] || 0}</div>`).join('');
+})();
+
+// ── OVERVIEW CHARTS ───────────────────────────────────────────────────────────
+const classLabels = D.classes.map(c => c.short);
+const classAvgs = D.classes.map(c => c.avg);
+
+new Chart(document.getElementById('classAvgChart'), {
+  type: 'bar',
+  data: {
+    labels: classLabels,
+    datasets: [{
+      data: classAvgs,
+      backgroundColor: classAvgs.map(avgColor),
+      borderRadius: 5,
+      borderSkipped: false,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: v => v.raw.toFixed(1) + '%' } } },
+    scales: {
+      y: { min: 40, max: 100, ticks: { callback: v => v + '%' }, grid: { color: '#f0f0f8' } },
+      x: { ticks: { font: { size: 10 } }, grid: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById('gradeDonut'), {
+  type: 'doughnut',
+  data: {
+    labels: ['A+','A','B','C','D','F'],
+    datasets: [{ data: GRADE_ORDER.map(g => D.school.grade_dist[g] || 0), backgroundColor: GRADE_COLORS, borderWidth: 2, borderColor: '#fff' }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false, cutout: '60%',
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: v => v.label + ': ' + v.raw + ' students' } } }
+  }
+});
+
+// Stacked grade bars
+const gbEl = document.getElementById('gradeStackedBars');
+const gColors = {'A+':'#2e9e6b','A':'#3b6fd4','B':'#70ad47','C':'#d4860f','D':'#e06c00','F':'#c9363b'};
+D.classes.forEach(c => {
+  const total = c.total;
+  let bars = '';
+  ['A+','A','B','C','D','F'].forEach(g => {
+    const n = c.grade_dist[g] || 0;
+    if (n === 0) return;
+    const pct = (100*n/total).toFixed(1);
+    bars += `<div style="display:inline-block;width:${pct}%;height:100%;background:${gColors[g]};title='${g}:${n}'"></div>`;
+  });
+  gbEl.innerHTML += `
+    <div class="prog-row">
+      <div class="prog-label" style="font-size:0.7rem">${c.short}</div>
+      <div class="prog-track" style="height:14px;border-radius:3px;overflow:hidden">${bars}</div>
+      <div class="prog-val" style="font-size:0.7rem;color:var(--muted)">${c.avg.toFixed(0)}%</div>
+    </div>`;
+});
+
+// Top 5 classes
+const sorted = [...D.classes].sort((a,b) => b.an_avg - a.an_avg).slice(0,5);
+const topEl = document.getElementById('topClassList');
+sorted.forEach((c, i) => {
+  topEl.innerHTML += `
+    <div class="prog-row">
+      <div class="prog-label" style="width:70px;font-size:0.78rem;font-weight:600;color:var(--ink)">${i===0?'🥇':i===1?'🥈':i===2?'🥉':'  '} ${c.short}</div>
+      <div class="prog-track"><div class="prog-fill" style="width:${c.avg}%;background:${avgColor(c.avg)}"></div></div>
+      <div class="prog-val">${c.avg.toFixed(1)}%</div>
+    </div>`;
+});
+
+// ── CLASSES PAGE ──────────────────────────────────────────────────────────────
+const classGrid = document.getElementById('classGrid');
+let selectedClassChart1 = null, selectedClassChart2 = null;
+
+D.classes.forEach((c, i) => {
+  const col = avgColor(c.avg);
+  const passColor = c.pass_rate >= 95 ? 'var(--green)' : c.pass_rate >= 85 ? 'var(--amber)' : 'var(--red)';
+  classGrid.innerHTML += `
+    <div class="class-card" onclick="selectClass(${i})" id="cc-${i}">
+      <div class="class-name">${esc(c.cls.replace(/"/g,''))}</div>
+      <div class="class-avg" style="color:${col}">${c.avg.toFixed(1)}<span style="font-size:1rem;font-family:DM Sans">%</span></div>
+      <div class="class-meta">${c.total} students &nbsp;|&nbsp; <span style="color:${passColor}">Pass: ${c.pass_rate}%</span></div>
+      <div class="class-bar-wrap"><div class="class-bar" style="width:${c.avg}%;background:${col}"></div></div>
+    </div>`;
+});
+
+function selectClass(i) {
+  document.querySelectorAll('.class-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('cc-'+i).classList.add('selected');
+  const c = D.classes[i];
+  const detail = document.getElementById('classDetail');
+  detail.style.display = 'block';
+  document.getElementById('classCharts').style.display = 'grid';
+  document.getElementById('classStudentCard').style.display = 'block';
+
+  const failAlert = c.fail_count > 0 ? `<span class="badge badge-red">${c.fail_count} failed</span>` : `<span class="badge badge-green">100% passed</span>`;
+
+  detail.innerHTML = `
+    <div class="detail-title">${c.cls.replace(/"/g,'')} ${failAlert}</div>
+    <div class="detail-meta">Topper: <strong>${esc(c.topper_name || '—')}</strong> ${c.topper_pct !== null ? '— ' + c.topper_pct + '%' : ''}</div>
+    <div class="detail-grid">
+      <div class="detail-stat"><div class="detail-stat-label">Students</div><div class="detail-stat-val">${c.total}</div></div>
+      <div class="detail-stat"><div class="detail-stat-label">HY Avg</div><div class="detail-stat-val" style="color:${avgColor(c.avg)}">${c.avg.toFixed(1)}%</div></div>
+      <div class="detail-stat"><div class="detail-stat-label">Pass Rate</div><div class="detail-stat-val" style="color:${c.pass_rate>=95?'var(--green)':c.pass_rate>=85?'var(--amber)':'var(--red)'}">${c.pass_rate}%</div></div>
+    </div>`;
+
+  // Grade chart
+  document.getElementById('gradePieTitle').textContent = `Grade distribution — ${c.short}`;
+  if (selectedClassChart1) selectedClassChart1.destroy();
+  selectedClassChart1 = new Chart(document.getElementById('classGradeChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['A+','A','B','C','D','F'],
+      datasets: [{ data: GRADE_ORDER.map(g => c.grade_dist[g] || 0), backgroundColor: GRADE_COLORS, borderWidth: 2, borderColor: '#fff' }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '55%', plugins: { legend: { display: true, position: 'right', labels: { font: { size: 11 }, padding: 8 } } } }
+  });
+
+  // Subject averages for the selected class
+  if (selectedClassChart2) selectedClassChart2.destroy();
+  const subjRows = (SUBJECT_DATA[c.cls] || []);
+  document.getElementById('classSubjTitle').textContent = `Subject averages — ${c.short}`;
+  selectedClassChart2 = new Chart(document.getElementById('classProgChart'), {
+    type: 'bar',
+    data: {
+      labels: subjRows.map(x => x.subject),
+      datasets: [{ label: 'Combined %', data: subjRows.map(x => x.combined_pct), backgroundColor: subjRows.map(x => avgColor(x.combined_pct)), borderRadius: 4 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: v => v.raw.toFixed(1) + '%' } } }, scales: { y: { min: 0, max: 100, ticks: { callback: v => v + '%' }, grid: { color: '#f0f0f8' } }, x: { grid: { display: false } } } }
+  });
+
+  // Student table
+  const tbl = document.getElementById('classStudentTable');
+  const studs = c.students.length > 0 ? c.students : [];
+  if (studs.length === 0) {
+    tbl.innerHTML = '<tr><td colspan="5" class="empty">No half-yearly results for this class yet.</td></tr>';
+    return;
+  }
+  tbl.innerHTML = `<thead><tr><th>#</th><th>Name</th><th>Scholar</th><th>HY %</th><th>Grade</th></tr></thead><tbody>${
+    [...studs].sort((a,b)=>b.pct-a.pct).map((s,ri) => {
+      const rn = ri<3 ? `<span class="rank-num rank-${ri+1}">${ri+1}</span>` : `<span style="color:var(--muted);font-size:0.75rem">${ri+1}</span>`;
+      return `<tr>
+        <td>${rn}</td>
+        <td style="font-weight:500">${esc(s.name)}</td>
+        <td style="color:var(--muted)">${esc(s.scholar)}</td>
+        <td style="font-weight:600;color:${avgColor(s.pct)}">${s.pct.toFixed(1)}%</td>
+        <td>${gradePill(s.grade)}</td>
+      </tr>`;
+    }).join('')
+  }</tbody>`;
+}
+
+// ── STUDENTS PAGE ─────────────────────────────────────────────────────────────
+const classFilter = document.getElementById('studentClassFilter');
+D.classes.forEach(c => { classFilter.innerHTML += `<option value="${esc(c.cls)}">${esc(c.cls.replace(/"/g,''))}</option>`; });
+
+function filterStudents() {
+  const q = document.getElementById('studentSearch').value.toLowerCase();
+  const cls = document.getElementById('studentClassFilter').value;
+  const grade = document.getElementById('gradeFilter').value;
+  let filtered = ALL_STUDENTS.filter(s =>
+    (!q || s.name.toLowerCase().includes(q)) &&
+    (!cls || s.cls === cls) &&
+    (!grade || s.grade === grade)
+  );
+  const seen = new Set();
+  filtered = filtered.filter(s => { const k = s.scholar+'_'+s.pct+'_'+s.cls; if(seen.has(k)) return false; seen.add(k); return true; });
+  filtered.sort((a,b) => b.pct - a.pct);
+  document.getElementById('studentCount').textContent = filtered.length + ' students';
+  const tbody = document.getElementById('studentTbody');
+  tbody.innerHTML = filtered.map((s, i) => `<tr>
+    <td style="color:var(--muted)">${i+1}</td>
+    <td style="font-weight:500">${esc(s.name)}</td>
+    <td>${esc(s.cls.replace(/"/g,''))}</td>
+    <td style="font-weight:600;color:${avgColor(s.pct)}">${s.pct.toFixed(1)}%</td>
+    <td>${gradePill(s.grade)}</td>
+  </tr>`).join('');
+}
+filterStudents();
+
+// ── AT-RISK PAGE ──────────────────────────────────────────────────────────────
+(function () {
+  const R = D.at_risk;
+  const nFail = R.filter(s => s.flags.includes('Failed')).length;
+  const nBelow60 = D.students.filter(s => s.pct < 60).length;
+  const nD = D.students.filter(s => s.pct >= 50 && s.pct < 60).length;
+  document.getElementById('riskKpis').innerHTML = `
+    <div class="kpi red"><div class="kpi-label">Failed (&lt;50%)</div><div class="kpi-value">${nFail}</div><div class="kpi-sub">${[...new Set(R.filter(s => s.flags.includes('Failed')).map(s => s.cls.replace(/"/g,'')))].join(', ') || 'None'}</div></div>
+    <div class="kpi amber"><div class="kpi-label">Below 60%</div><div class="kpi-value">${nBelow60}</div><div class="kpi-sub">Needs intervention</div></div>
+    <div class="kpi amber"><div class="kpi-label">Grade D (50–59%)</div><div class="kpi-value">${nD}</div><div class="kpi-sub">Close to failing</div></div>`;
+  const body = document.getElementById('atRiskTbody');
+  body.innerHTML = R.map(s => {
+    const flagHtml = s.flags.map(f => `<span class="badge ${f === 'Failed' ? 'badge-red' : 'badge-amber'}">${esc(f)}</span>`).join(' ');
+    return `<tr>
+      <td style="font-weight:500">${esc(s.name)}</td>
+      <td>${esc(s.cls.replace(/"/g,''))}</td>
+      <td style="font-weight:600;color:${s.pct<50?'var(--red)':s.pct<60?'var(--amber)':'var(--ink)'}">${s.pct.toFixed(1)}%</td>
+      <td>${gradePill(s.grade)}</td>
+      <td>${flagHtml}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" class="empty">No at-risk students.</td></tr>';
+  const failed = R.filter(s => s.flags.includes('Failed'));
+  document.getElementById('failedStudents').innerHTML = failed.length
+    ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0.75rem">` + failed.map(s => `<div style="background:var(--red-light);border-radius:var(--radius-sm);padding:1rem;border-left:3px solid var(--red)">
+      <div style="font-weight:600;color:var(--red);font-size:0.85rem">${esc(s.name)}</div>
+      <div style="font-size:0.75rem;color:var(--ink2);margin-top:3px">Class ${esc(s.cls.replace(/"/g,''))} &nbsp;|&nbsp; ${s.pct.toFixed(1)}%</div>
+      <div style="font-size:0.72rem;color:var(--red);margin-top:4px">Needs remedial support</div>
+    </div>`).join('') + '</div>'
+    : '<div class="empty">No failed students.</div>';
+})();
+
+// ── INSIGHTS PAGE (all text is computed from the data above) ─────────────────
+const fmt = (v) => (v === null || v === undefined || isNaN(v)) ? '—' : (Math.round(v * 10) / 10).toString();
+const insights = (function () {
+  const out = { strengths: [], concerns: [], trends: [], recommendations: [] };
+  const cls = D.classes.filter(c => c.avg !== null);
+  if (!cls.length) return out;
+  const byAvg = [...cls].sort((a, b) => b.avg - a.avg);
+  const top = byAvg[0], low = byAvg[byAvg.length - 1];
+  const s = D.school;
+  const nm = (c) => c.cls.replace(/"/g, '');
+  out.strengths.push(['Top class: ' + nm(top), `${nm(top)} leads the school with a half-yearly average of ${fmt(top.avg)}%` + (byAvg[1] ? `, followed by ${nm(byAvg[1])} (${fmt(byAvg[1].avg)}%)` : '') + '.']);
+  out.strengths.push([`${s.a_plus} high achievers`, `${s.total ? fmt(100 * s.a_plus / s.total) : '—'}% of students scored 90% or above. ` + (() => { const m = [...cls].sort((a, b) => (b.grade_dist['A+'] || 0) - (a.grade_dist['A+'] || 0))[0]; return m && (m.grade_dist['A+'] || 0) ? `${nm(m)} has the most A+ students (${m.grade_dist['A+']}).` : ''; })()]);
+  const full = cls.filter(c => c.pass_rate === 100);
+  if (full.length) out.strengths.push([`${full.length} class(es) with 100% pass`, full.map(nm).join(', ') + ' — every student passed the half-yearly exam.']);
+
+  out.concerns.push(['Lowest class: ' + nm(low), `${nm(low)} averages ${fmt(low.avg)}%, which is ${fmt(s.avg - low.avg)} points below the school average (${fmt(s.avg)}%).`]);
+  if (s.failed) out.concerns.push([`${s.failed} student(s) below 50%`, 'Failed in: ' + [...new Set(D.at_risk.filter(x => x.flags.includes('Failed')).map(x => nm(x)))].join(', ') + '. These students need targeted support before the annual exam.']);
+  const below60 = D.students.filter(x => x.pct < 60).length;
+  if (below60) out.concerns.push([`${below60} student(s) below 60%`, `${fmt(100 * below60 / s.total)}% of students are under 60% and are at risk of falling behind.`]);
+  if (s.incomplete) out.concerns.push([`${s.incomplete} incomplete result(s)`, 'These students were absent in a subject, so no overall percentage exists. They are not counted in averages, grades or pass rate.']);
+
+  // sibling sections (e.g. III "A" vs III "B")
+  const groups = {};
+  cls.forEach(c => { const base = nm(c).replace(/\s*-\s*[^-]+$/, '').replace(/\s*"[A-Z]"$/, ''); (groups[base] = groups[base] || []).push(c); });
+  Object.values(groups).filter(g => g.length > 1).forEach(g => {
+    const sorted = [...g].sort((a, b) => b.avg - a.avg), gap = sorted[0].avg - sorted[sorted.length - 1].avg;
+    if (gap >= 8) out.trends.push(['Section gap: Class ' + (nm(sorted[0]).replace(/\s*-\s*[^-]+$/, '').replace(/\s*"[A-Z]"$/, '')), `${nm(sorted[0])} (${fmt(sorted[0].avg)}%) is ${fmt(gap)} points ahead of ${nm(sorted[sorted.length - 1])} (${fmt(sorted[sorted.length - 1].avg)}%).`]);
+  });
+  const spread = Math.max(...cls.map(c => c.avg)) - Math.min(...cls.map(c => c.avg));
+  out.trends.push(['Spread between classes', `The gap between the best and weakest class is ${fmt(spread)} points.`]);
+
+  const nLowCls = cls.filter(c => c.avg < 60).map(nm);
+  out.recommendations.push(['1. Remedial support', `Start catch-up sessions for the ${below60} student(s) under 60%` + (s.failed ? `, beginning with the ${s.failed} who are below 50%.` : '.')]);
+  if (nLowCls.length || low) out.recommendations.push(['2. Class review', `Review teaching and learning support in ${nLowCls.length ? nLowCls.join(', ') : nm(low)}.`]);
+  out.recommendations.push(['3. Recognise achievers', `Felicitate the ${s.a_plus} A+ students and class toppers to motivate the rest.`]);
+  return out;
+})();
+
+function renderInsights(id, items, type) {
+  document.getElementById(id).innerHTML = items.map(([title, text]) => `
+    <div class="insight ${type}">
+      <div class="insight-type">${type === 'strength' ? '✦ Strength' : type === 'concern' ? '⚑ Concern' : type === 'trend' ? '▲ Trend' : '◈ Action'}</div>
+      <div style="font-weight:600;font-size:0.85rem;color:var(--ink);margin-bottom:0.4rem">${title}</div>
+      <div class="insight-text">${text}</div>
+    </div>`).join('');
+}
+renderInsights('insightStrengths', insights.strengths, 'strength');
+renderInsights('insightConcerns', insights.concerns, 'concern');
+renderInsights('insightTrends', insights.trends, 'trend');
+renderInsights('insightRecs', insights.recommendations, 'recommend');
+
+// ── SUBJECTS PAGE ─────────────────────────────────────────────────────────────
+const CLASS_ORDER = D.classes.map(c => c.cls);
+const SHORT_MAP = Object.fromEntries(D.classes.map(c => [c.cls, c.short]));
+const SUBJ_COLORS = {English:'#3b6fd4',Hindi:'#2e9e6b',Maths:'#c9363b',E_V_S:'#d4860f','Soc. Science':'#7c4ddb',Science:'#e06c00',Sanskrit:'#0097a7'};
+const SUBJ_COLOR_LIST = ['#3b6fd4','#2e9e6b','#c9363b','#d4860f','#7c4ddb','#e06c00','#0097a7'];
+
+// Populate class filter dropdown
+const subjClsFilter = document.getElementById('subjectClassFilter');
+CLASS_ORDER.forEach(cls => {
+  subjClsFilter.innerHTML += `<option value="${esc(cls)}">${esc(cls.replace(/"/g,''))}</option>`;
+});
+const subjectFilterEl = document.getElementById('subjectFilter');
+[...new Set(CLASS_ORDER.flatMap(c => (SUBJECT_DATA[c] || []).map(s => s.subject)))].forEach(n => {
+  subjectFilterEl.innerHTML += `<option value="${esc(n)}">${esc(n)}</option>`;
+});
+
+let subjBarChart = null, subjRadarChart = null;
+
+function renderSubjectPage() {
+  const selCls = document.getElementById('subjectClassFilter').value;
+  const selSubj = document.getElementById('subjectFilter').value;
+
+  if (selCls) {
+    renderClassSubjects(selCls, selSubj);
+  } else {
+    renderSchoolOverview(selSubj);
+  }
+  renderHeatmap(selSubj);
+  renderSubjectInsights();
+}
+
+function renderClassSubjects(cls, selSubj) {
+  const data = SUBJECT_DATA[cls] || [];
+  const filtered = selSubj ? data.filter(s => s.subject === selSubj || (selSubj === 'Science' && s.subject === 'Science') || (selSubj === 'Soc. Science' && s.subject === 'Soc. Science') || (selSubj === 'Sanskrit' && s.subject === 'Sanskrit')) : data;
+  const clsShort = SHORT_MAP[cls] || cls;
+
+  // KPIs
+  const kpiEl = document.getElementById('subjectKPIs');
+  if (filtered.length === 0) { kpiEl.innerHTML = '<div class="kpi blue"><div class="kpi-label">No data</div><div class="kpi-value">—</div></div>'; return; }
+  const best = [...filtered].sort((a,b) => b.combined_pct - a.combined_pct)[0];
+  const worst = [...filtered].sort((a,b) => a.combined_pct - b.combined_pct)[0];
+  const avgCombined = (filtered.reduce((s,x) => s+x.combined_pct, 0)/filtered.length).toFixed(1);
+  const oralGap = filtered.reduce((s,x) => x.o_pct ? s + (x.o_pct - x.w_pct) : s, 0) / filtered.filter(x=>x.o_pct).length;
+  kpiEl.innerHTML = `
+    <div class="kpi green"><div class="kpi-label">Best Subject</div><div class="kpi-value" style="font-size:1.3rem">${best.subject}</div><div class="kpi-sub">${best.combined_pct}% combined</div></div>
+    <div class="kpi red"><div class="kpi-label">Weakest Subject</div><div class="kpi-value" style="font-size:1.3rem">${worst.subject}</div><div class="kpi-sub">${worst.combined_pct}% combined</div></div>
+    <div class="kpi blue"><div class="kpi-label">Class Avg</div><div class="kpi-value">${avgCombined}%</div><div class="kpi-sub">across subjects</div></div>
+    <div class="kpi ${oralGap >= 0 ? 'amber' : 'purple'}"><div class="kpi-label">Oral vs Written</div><div class="kpi-value">${oralGap >= 0 ? '+' : ''}${oralGap.toFixed(1)}%</div><div class="kpi-sub">${oralGap >= 0 ? 'oral advantage' : 'written advantage'}</div></div>`;
+
+  // Bar chart
+  document.getElementById('subjectBarTitle').textContent = `${clsShort} — Written vs Oral % per subject`;
+  if (subjBarChart) subjBarChart.destroy();
+  subjBarChart = new Chart(document.getElementById('subjectBarChart'), {
+    type: 'bar',
+    data: {
+      labels: filtered.map(s => s.subject),
+      datasets: [
+        { label: 'Written %', data: filtered.map(s => s.w_pct), backgroundColor: 'rgba(59,111,212,0.8)', borderRadius: 4 },
+        { label: 'Oral %', data: filtered.map(s => s.o_pct || 0), backgroundColor: 'rgba(46,158,107,0.8)', borderRadius: 4 },
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { font: { size: 11 } } }, tooltip: { callbacks: { label: v => v.dataset.label + ': ' + v.raw + '%' } } },
+      scales: { y: { min: 40, max: 100, ticks: { callback: v => v + '%' }, grid: { color: '#f0f0f8' } }, x: { grid: { display: false } } } }
+  });
+
+  // Radar
+  document.getElementById('subjectRadarTitle').textContent = `${clsShort} — Combined % per subject`;
+  if (subjRadarChart) subjRadarChart.destroy();
+  subjRadarChart = new Chart(document.getElementById('subjectRadarChart'), {
+    type: 'radar',
+    data: {
+      labels: filtered.map(s => s.subject),
+      datasets: [{ label: clsShort, data: filtered.map(s => s.combined_pct),
+        backgroundColor: 'rgba(59,111,212,0.15)', borderColor: '#3b6fd4', borderWidth: 2,
+        pointBackgroundColor: '#3b6fd4', pointRadius: 4 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+      scales: { r: { min: 40, max: 100, ticks: { callback: v => v + '%', font: { size: 9 } }, grid: { color: '#e8e8f0' }, pointLabels: { font: { size: 11 } } } },
+      plugins: { legend: { display: false } } }
+  });
+
+  // Table
+  document.getElementById('subjectTableTitle').textContent = `${clsShort} — Full subject breakdown`;
+  document.getElementById('subjectTable').innerHTML = `<thead><tr><th>Subject</th><th>Written Avg</th><th>Written Max</th><th>Written %</th><th>Oral Avg</th><th>Oral Max</th><th>Oral %</th><th>Combined %</th><th>Performance</th></tr></thead><tbody>${
+    filtered.sort((a,b) => b.combined_pct - a.combined_pct).map(s => {
+      const bar = `<div style="width:${s.combined_pct}%;height:6px;border-radius:3px;background:${s.combined_pct>=85?'#2e9e6b':s.combined_pct>=70?'#3b6fd4':s.combined_pct>=60?'#d4860f':'#c9363b'}"></div>`;
+      return `<tr>
+        <td style="font-weight:600">${s.subject}</td>
+        <td>${s.w_mean}</td><td>${s.w_max}</td>
+        <td style="font-weight:600;color:${s.w_pct>=80?'#2e9e6b':s.w_pct>=65?'#3b6fd4':'#c9363b'}">${s.w_pct}%</td>
+        <td>${s.o_mean||'—'}</td><td>${s.o_max||'—'}</td>
+        <td style="font-weight:600;color:${s.o_pct>=80?'#2e9e6b':s.o_pct>=65?'#3b6fd4':'#c9363b'}">${s.o_pct||'—'}%</td>
+        <td style="font-weight:700;color:${s.combined_pct>=85?'#2e9e6b':s.combined_pct>=70?'#3b6fd4':s.combined_pct>=60?'#d4860f':'#c9363b'}">${s.combined_pct}%</td>
+        <td style="min-width:100px"><div style="background:var(--border);border-radius:3px;height:6px">${bar}</div></td>
+      </tr>`;
+    }).join('')
+  }</tbody>`;
+}
+
+function renderSchoolOverview(selSubj) {
+  // Aggregate across all classes
+  const allSubjs = {};
+  CLASS_ORDER.forEach(cls => {
+    (SUBJECT_DATA[cls]||[]).forEach(s => {
+      const key = s.subject;
+      if (selSubj && key !== selSubj) return;
+      if (!allSubjs[key]) allSubjs[key] = {w:[],o:[],c:[]};
+      allSubjs[key].w.push(s.w_pct);
+      if (s.o_pct) allSubjs[key].o.push(s.o_pct);
+      allSubjs[key].c.push(s.combined_pct);
+    });
+  });
+
+  const subjNames = Object.keys(allSubjs);
+  const wAvgs = subjNames.map(s => parseFloat((allSubjs[s].w.reduce((a,b)=>a+b,0)/allSubjs[s].w.length).toFixed(1)));
+  const oAvgs = subjNames.map(s => allSubjs[s].o.length ? parseFloat((allSubjs[s].o.reduce((a,b)=>a+b,0)/allSubjs[s].o.length).toFixed(1)) : null);
+  const cAvgs = subjNames.map(s => parseFloat((allSubjs[s].c.reduce((a,b)=>a+b,0)/allSubjs[s].c.length).toFixed(1)));
+
+  // KPIs
+  const kpiEl = document.getElementById('subjectKPIs');
+  const bestIdx = cAvgs.indexOf(Math.max(...cAvgs));
+  const worstIdx = cAvgs.indexOf(Math.min(...cAvgs));
+  const avgOralAdv = oAvgs.filter(x=>x).reduce((a,b)=>a+b,0)/oAvgs.filter(x=>x).length - wAvgs.reduce((a,b)=>a+b,0)/wAvgs.length;
+  kpiEl.innerHTML = `
+    <div class="kpi green"><div class="kpi-label">Best Subject</div><div class="kpi-value" style="font-size:1.3rem">${subjNames[bestIdx]}</div><div class="kpi-sub">${cAvgs[bestIdx]}% avg</div></div>
+    <div class="kpi red"><div class="kpi-label">Weakest Subject</div><div class="kpi-value" style="font-size:1.3rem">${subjNames[worstIdx]}</div><div class="kpi-sub">${cAvgs[worstIdx]}% avg</div></div>
+    <div class="kpi blue"><div class="kpi-label">School Avg Written</div><div class="kpi-value">${(wAvgs.reduce((a,b)=>a+b,0)/wAvgs.length).toFixed(1)}%</div></div>
+    <div class="kpi ${avgOralAdv >= 0 ? 'amber' : 'purple'}"><div class="kpi-label">Oral vs Written</div><div class="kpi-value">${isNaN(avgOralAdv) ? '—' : (avgOralAdv >= 0 ? '+' : '') + avgOralAdv.toFixed(1) + '%'}</div><div class="kpi-sub">${avgOralAdv >= 0 ? 'oral beats written' : 'written beats oral'}</div></div>`;
+
+  // Bar chart
+  document.getElementById('subjectBarTitle').textContent = 'School-wide — Written vs Oral % by subject';
+  if (subjBarChart) subjBarChart.destroy();
+  subjBarChart = new Chart(document.getElementById('subjectBarChart'), {
+    type: 'bar',
+    data: {
+      labels: subjNames,
+      datasets: [
+        { label: 'Written %', data: wAvgs, backgroundColor: 'rgba(59,111,212,0.8)', borderRadius: 4 },
+        { label: 'Oral %', data: oAvgs.map(x => x||0), backgroundColor: 'rgba(46,158,107,0.8)', borderRadius: 4 },
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'top', labels: { font: { size: 11 } } } },
+      scales: { y: { min: 50, max: 100, ticks: { callback: v => v + '%' }, grid: { color: '#f0f0f8' } }, x: { grid: { display: false } } } }
+  });
+
+  // Radar
+  document.getElementById('subjectRadarTitle').textContent = 'School-wide subject balance';
+  if (subjRadarChart) subjRadarChart.destroy();
+  subjRadarChart = new Chart(document.getElementById('subjectRadarChart'), {
+    type: 'radar',
+    data: {
+      labels: subjNames,
+      datasets: [
+        { label: 'Written %', data: wAvgs, backgroundColor: 'rgba(59,111,212,0.1)', borderColor: '#3b6fd4', borderWidth: 2, pointBackgroundColor: '#3b6fd4', pointRadius: 4 },
+        { label: 'Oral %', data: oAvgs.map(x=>x||0), backgroundColor: 'rgba(46,158,107,0.1)', borderColor: '#2e9e6b', borderWidth: 2, pointBackgroundColor: '#2e9e6b', pointRadius: 4 },
+      ]
+    },
+    options: { responsive: true, maintainAspectRatio: false,
+      scales: { r: { min: 50, max: 100, ticks: { callback: v => v + '%', font: { size: 9 } }, grid: { color: '#e8e8f0' }, pointLabels: { font: { size: 11 } } } },
+      plugins: { legend: { position: 'top', labels: { font: { size: 11 } } } } }
+  });
+
+  // Table
+  document.getElementById('subjectTableTitle').textContent = 'School-wide subject summary (averaged across all applicable classes)';
+  document.getElementById('subjectTable').innerHTML = `<thead><tr><th>Subject</th><th>Written % (avg)</th><th>Oral % (avg)</th><th>Combined % (avg)</th><th>Classes with data</th><th>Performance bar</th></tr></thead><tbody>${
+    subjNames.map((s, i) => {
+      const bar = `<div style="width:${cAvgs[i]}%;height:6px;border-radius:3px;background:${cAvgs[i]>=85?'#2e9e6b':cAvgs[i]>=70?'#3b6fd4':cAvgs[i]>=60?'#d4860f':'#c9363b'}"></div>`;
+      return `<tr>
+        <td style="font-weight:600">${s}</td>
+        <td style="color:${wAvgs[i]>=75?'#2e9e6b':'#c9363b'};font-weight:600">${wAvgs[i]}%</td>
+        <td style="color:${oAvgs[i]&&oAvgs[i]>=75?'#2e9e6b':'#c9363b'};font-weight:600">${oAvgs[i]||'—'}%</td>
+        <td style="font-weight:700;font-size:1rem;color:${cAvgs[i]>=85?'#2e9e6b':cAvgs[i]>=70?'#3b6fd4':cAvgs[i]>=60?'#d4860f':'#c9363b'}">${cAvgs[i]}%</td>
+        <td style="color:var(--muted)">${allSubjs[s].w.length}</td>
+        <td style="min-width:120px"><div style="background:var(--border);border-radius:3px;height:6px">${bar}</div></td>
+      </tr>`;
+    }).join('')
+  }</tbody>`;
+}
+
+function renderHeatmap(selSubj) {
+  const heatEl = document.getElementById('subjectHeatmap');
+  // gather all unique subjects across all classes
+  const allSubjNames = [];
+  CLASS_ORDER.forEach(cls => {
+    (SUBJECT_DATA[cls]||[]).forEach(s => {
+      if (!allSubjNames.includes(s.subject)) allSubjNames.push(s.subject);
+    });
+  });
+  const filteredSubjs = selSubj ? allSubjNames.filter(s => s === selSubj) : allSubjNames;
+
+  let table = `<table style="border-collapse:collapse;font-size:0.75rem;width:100%">
+    <thead><tr style="background:var(--surface)">
+      <th style="padding:8px 10px;text-align:left;border:1px solid var(--border);font-size:0.68rem;color:var(--muted);white-space:nowrap">Class</th>
+      ${filteredSubjs.map(s => `<th style="padding:8px 10px;border:1px solid var(--border);font-size:0.68rem;color:var(--muted);text-align:center;white-space:nowrap">${s}<br><span style="font-weight:400">W / O / C</span></th>`).join('')}
+    </tr></thead><tbody>`;
+
+  CLASS_ORDER.forEach((cls, ci) => {
+    const clsData = SUBJECT_DATA[cls] || [];
+    const clsShort = SHORT_MAP[cls] || cls;
+    table += `<tr style="background:${ci%2===0?'var(--white)':'var(--surface)'}">
+      <td style="padding:7px 10px;border:1px solid var(--border);font-weight:600;white-space:nowrap">${clsShort}</td>`;
+    filteredSubjs.forEach(sname => {
+      const s = clsData.find(x => x.subject === sname);
+      if (!s) {
+        table += `<td style="padding:7px;border:1px solid var(--border);text-align:center;color:var(--border)">—</td>`;
+      } else {
+        const bg = s.combined_pct >= 90 ? '#c6f4e0' : s.combined_pct >= 80 ? '#deeaff' : s.combined_pct >= 70 ? '#e9f5e1' : s.combined_pct >= 60 ? '#fff3d4' : '#fde8e9';
+        const col = s.combined_pct >= 90 ? '#1a6b43' : s.combined_pct >= 80 ? '#1a40a0' : s.combined_pct >= 70 ? '#3a5c1a' : s.combined_pct >= 60 ? '#7a5000' : '#8b0000';
+        table += `<td style="padding:7px;border:1px solid var(--border);text-align:center;background:${bg}">
+          <span style="color:${col};font-weight:600">${s.combined_pct}%</span>
+          <div style="font-size:0.65rem;color:var(--muted);margin-top:1px">${s.w_pct}% / ${s.o_pct||'—'}%</div>
+        </td>`;
+      }
+    });
+    table += '</tr>';
+  });
+  table += `</tbody></table>
+  <div style="margin-top:0.75rem;font-size:0.72rem;color:var(--muted);display:flex;gap:1rem;flex-wrap:wrap">
+    <span>Cells show: <strong>Combined %</strong> &nbsp;|&nbsp; Below: Written % / Oral %</span>
+    <span style="display:flex;gap:6px;align-items:center">
+      <span style="width:12px;height:12px;background:#c6f4e0;border-radius:2px;display:inline-block"></span> ≥90%
+      <span style="width:12px;height:12px;background:#deeaff;border-radius:2px;display:inline-block"></span> 80–89%
+      <span style="width:12px;height:12px;background:#e9f5e1;border-radius:2px;display:inline-block"></span> 70–79%
+      <span style="width:12px;height:12px;background:#fff3d4;border-radius:2px;display:inline-block"></span> 60–69%
+      <span style="width:12px;height:12px;background:#fde8e9;border-radius:2px;display:inline-block"></span> &lt;60%
+    </span>
+  </div>`;
+  heatEl.innerHTML = table;
+}
+
+function renderSubjectInsights() {
+  const rows = [];
+  CLASS_ORDER.forEach(cls => (SUBJECT_DATA[cls] || []).forEach(s => rows.push({ ...s, cls: SHORT_MAP[cls] || cls })));
+  const items = [];
+  if (rows.length) {
+    const bySubj = {};
+    rows.forEach(r => (bySubj[r.subject] = bySubj[r.subject] || []).push(r));
+    const subj = Object.entries(bySubj).map(([name, rs]) => ({ name, avg: rs.reduce((a, r) => a + r.combined_pct, 0) / rs.length, w: rs.reduce((a, r) => a + r.w_pct, 0) / rs.length, o: rs.filter(r => r.o_pct).length ? rs.filter(r => r.o_pct).reduce((a, r) => a + r.o_pct, 0) / rs.filter(r => r.o_pct).length : null })).sort((a, b) => b.avg - a.avg);
+    const best = subj[0], worst = subj[subj.length - 1];
+    items.push({ type: 'strength', title: `${best.name} is the strongest subject`, text: `${best.name} averages ${fmt(best.avg)}% across classes.` });
+    const bc = [...rows].sort((a, b) => b.combined_pct - a.combined_pct)[0];
+    items.push({ type: 'strength', title: `Best result: ${bc.cls} ${bc.subject}`, text: `${bc.cls} scored ${fmt(bc.combined_pct)}% in ${bc.subject}.` });
+    if (subj.length > 1) items.push({ type: 'concern', title: `${worst.name} is the weakest subject`, text: `${worst.name} averages ${fmt(worst.avg)}% across classes.` });
+    const wc = [...rows].sort((a, b) => a.combined_pct - b.combined_pct)[0];
+    items.push({ type: 'concern', title: `Weakest result: ${wc.cls} ${wc.subject}`, text: `${wc.cls} scored only ${fmt(wc.combined_pct)}% in ${wc.subject}.` });
+    const withO = subj.filter(x => x.o !== null);
+    if (withO.length) {
+      const gap = withO.reduce((a, x) => a + (x.o - x.w), 0) / withO.length;
+      items.push({ type: 'trend', title: gap >= 0 ? 'Oral/internal scores are higher than written' : 'Written scores are higher than oral/internal', text: `Across subjects, oral/internal averages differ from written by ${gap >= 0 ? '+' : ''}${fmt(gap)} points.` });
+    }
+  }
+  document.getElementById('subjectInsights').innerHTML = items.map(ins => `
+    <div class="insight ${ins.type}">
+      <div class="insight-type">${ins.type === 'strength' ? '✦ Strength' : ins.type === 'concern' ? '⚑ Concern' : '▲ Trend'}</div>
+      <div style="font-weight:600;font-size:0.85rem;color:var(--ink);margin-bottom:0.4rem">${esc(ins.title)}</div>
+      <div class="insight-text">${esc(ins.text)}</div>
+    </div>`).join('') || '<div class="empty">No subject data yet.</div>';
+}
+</script>
+</body>
+</html>

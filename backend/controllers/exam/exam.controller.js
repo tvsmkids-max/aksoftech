@@ -10,6 +10,7 @@ const examResult = require("../../services/exam/examResult.service");
 const examReportCard = require("../../services/exam/examReportCard.service");
 const examReport = require("../../services/exam/examReport.service");
 const examSubject = require("../../services/exam/examSubject.service");
+const halfYearlyDashboard = require("../../services/exam/halfYearlyDashboard.service");
 const { sendResponse } = require("../../utils/apiResponse");
 const asyncHandler = require("../../utils/asyncHandler");
 const {
@@ -462,6 +463,11 @@ const runReport = [
   }),
 ];
 
+const halfYearlyAnalytics = asyncHandler(async (req, res) => {
+  const data = await halfYearlyDashboard.generate({ sessionId: req.query.sessionId, examId: req.query.examId });
+  return sendResponse(res).success({ message: "Half-yearly dashboard generated", data });
+});
+
 const reportCardData = [
   validateQuery(reportCardQuerySchema),
   asyncHandler(async (req, res) => {
@@ -516,6 +522,7 @@ module.exports = {
   adminSubmitMarks,
   reportCardData,
   runReport,
+  halfYearlyAnalytics,
   listSubjects,
   addSubject,
   renameSubject,
