@@ -434,7 +434,6 @@ tr:hover td { background: var(--surface); }
             <th>Class</th>
             <th>HY %</th>
             <th>Grade</th>
-            <th>Attendance</th>
           </tr>
         </thead>
         <tbody id="studentTbody"></tbody>
@@ -482,7 +481,7 @@ tr:hover td { background: var(--surface); }
 <div class="page" id="page-atrisk">
   <div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))" id="riskKpis"></div>
   <div class="card">
-    <div class="card-title">At-Risk Students — Half-Yearly Exam <span class="card-title-sub">Score &lt;60% or Attendance &lt;75%</span></div>
+    <div class="card-title">At-Risk Students — Half-Yearly Exam <span class="card-title-sub">Score &lt;60%</span></div>
     <div class="tbl-wrap">
       <table id="atRiskTable">
         <thead>
@@ -491,7 +490,6 @@ tr:hover td { background: var(--surface); }
             <th>Class</th>
             <th>HY %</th>
             <th>Grade</th>
-            <th>Attendance</th>
             <th>Flags</th>
           </tr>
         </thead>
@@ -545,16 +543,6 @@ function gradePill(g) {
   const map = {'A+':'g-aplus','A':'g-a','B':'g-b','C':'g-c','D':'g-d','F':'g-f','N/A':'g-c'};
   return `<span class="grade-pill ${map[g]||'g-c'}">${g}</span>`;
 }
-const WORKING = D.school.working_days || 0;
-function attPct(a) { return WORKING ? (100 * a / WORKING) : null; }
-function attFlag(a) {
-  const p = attPct(a);
-  const label = WORKING ? `${a}/${WORKING}` : `${a}`;
-  if (p === null) return `${a}`;
-  if (p < 60) return `<span class="att-flag att-critical"></span>${label} <span style="color:var(--red);font-size:0.7rem">Critical</span>`;
-  if (p < 75) return `<span class="att-flag att-low"></span>${label} <span style="color:var(--amber);font-size:0.7rem">Low</span>`;
-  return `<span class="att-flag att-ok"></span>${label}`;
-}
 const esc = (x) => String(x).replace(/[&<>"]/g, (m) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const GRADE_ORDER = ['A+','A','B','C','D','F'];
 const GRADE_COLORS = ['#2e9e6b','#3b6fd4','#70ad47','#d4860f','#e06c00','#c9363b'];
@@ -568,7 +556,6 @@ const GRADE_RANGES = {'A+':'≥90%','A':'80–89%','B':'70–79%','C':'60–69%'
     <div class="kpi green"><div class="kpi-label">School Average</div><div class="kpi-value">${s.avg === null ? '—' : s.avg + '%'}</div><div class="kpi-sub">Half-yearly exam</div></div>
     <div class="kpi green"><div class="kpi-label">Pass Rate</div><div class="kpi-value">${s.pass_rate === null ? '—' : s.pass_rate + '%'}</div><div class="kpi-sub">${s.failed ? 'Only ' + s.failed + ' failed' : 'No failures'}</div></div>
     <div class="kpi purple"><div class="kpi-label">A+ Students</div><div class="kpi-value">${s.a_plus}</div><div class="kpi-sub">Scored ≥ 90%</div></div>
-    <div class="kpi amber"><div class="kpi-label">Avg Attendance</div><div class="kpi-value">${s.att_avg === null ? '—' : Math.round(s.att_avg)}</div><div class="kpi-sub">of ${WORKING} working days</div></div>
     <div class="kpi blue"><div class="kpi-label">Classes</div><div class="kpi-value">${s.classes}</div><div class="kpi-sub">${s.incomplete ? s.incomplete + ' incomplete result(s) not counted' : 'Across all levels'}</div></div>`;
   document.getElementById('gradeSub').textContent = s.total + ' students';
   document.getElementById('gradeLegend').innerHTML = GRADE_ORDER.map((g, i) =>
@@ -678,8 +665,6 @@ function selectClass(i) {
       <div class="detail-stat"><div class="detail-stat-label">Students</div><div class="detail-stat-val">${c.total}</div></div>
       <div class="detail-stat"><div class="detail-stat-label">HY Avg</div><div class="detail-stat-val" style="color:${avgColor(c.avg)}">${c.avg.toFixed(1)}%</div></div>
       <div class="detail-stat"><div class="detail-stat-label">Pass Rate</div><div class="detail-stat-val" style="color:${c.pass_rate>=95?'var(--green)':c.pass_rate>=85?'var(--amber)':'var(--red)'}">${c.pass_rate}%</div></div>
-      <div class="detail-stat"><div class="detail-stat-label">Avg Attendance</div><div class="detail-stat-val">${c.att_avg !== null && c.att_avg !== undefined ? c.att_avg.toFixed(0)+' days' : '—'}</div></div>
-      <div class="detail-stat"><div class="detail-stat-label">Attendance %</div><div class="detail-stat-val">${c.att_pct !== null && c.att_pct !== undefined ? c.att_pct+'%' : '—'}</div></div>
     </div>`;
 
   // Grade chart
@@ -711,10 +696,10 @@ function selectClass(i) {
   const tbl = document.getElementById('classStudentTable');
   const studs = c.students.length > 0 ? c.students : [];
   if (studs.length === 0) {
-    tbl.innerHTML = '<tr><td colspan="6" class="empty">No half-yearly results for this class yet.</td></tr>';
+    tbl.innerHTML = '<tr><td colspan="5" class="empty">No half-yearly results for this class yet.</td></tr>';
     return;
   }
-  tbl.innerHTML = `<thead><tr><th>#</th><th>Name</th><th>Scholar</th><th>HY %</th><th>Grade</th><th>Attendance</th></tr></thead><tbody>${
+  tbl.innerHTML = `<thead><tr><th>#</th><th>Name</th><th>Scholar</th><th>HY %</th><th>Grade</th></tr></thead><tbody>${
     [...studs].sort((a,b)=>b.pct-a.pct).map((s,ri) => {
       const rn = ri<3 ? `<span class="rank-num rank-${ri+1}">${ri+1}</span>` : `<span style="color:var(--muted);font-size:0.75rem">${ri+1}</span>`;
       return `<tr>
@@ -723,7 +708,6 @@ function selectClass(i) {
         <td style="color:var(--muted)">${esc(s.scholar)}</td>
         <td style="font-weight:600;color:${avgColor(s.pct)}">${s.pct.toFixed(1)}%</td>
         <td>${gradePill(s.grade)}</td>
-        <td>${attFlag(s.att)}</td>
       </tr>`;
     }).join('')
   }</tbody>`;
@@ -753,7 +737,6 @@ function filterStudents() {
     <td>${esc(s.cls.replace(/"/g,''))}</td>
     <td style="font-weight:600;color:${avgColor(s.pct)}">${s.pct.toFixed(1)}%</td>
     <td>${gradePill(s.grade)}</td>
-    <td>${attFlag(s.att)}</td>
   </tr>`).join('');
 }
 filterStudents();
@@ -763,30 +746,27 @@ filterStudents();
   const R = D.at_risk;
   const nFail = R.filter(s => s.flags.includes('Failed')).length;
   const nBelow60 = D.students.filter(s => s.pct < 60).length;
-  const nLow = R.filter(s => s.flags.includes('Low attendance')).length;
-  const nCrit = R.filter(s => s.flags.includes('Critical attendance')).length;
+  const nD = D.students.filter(s => s.pct >= 50 && s.pct < 60).length;
   document.getElementById('riskKpis').innerHTML = `
     <div class="kpi red"><div class="kpi-label">Failed (&lt;50%)</div><div class="kpi-value">${nFail}</div><div class="kpi-sub">${[...new Set(R.filter(s => s.flags.includes('Failed')).map(s => s.cls.replace(/"/g,'')))].join(', ') || 'None'}</div></div>
     <div class="kpi amber"><div class="kpi-label">Below 60%</div><div class="kpi-value">${nBelow60}</div><div class="kpi-sub">Needs intervention</div></div>
-    <div class="kpi amber"><div class="kpi-label">Low Attendance</div><div class="kpi-value">${nLow}</div><div class="kpi-sub">&lt; 75% of working days</div></div>
-    <div class="kpi red"><div class="kpi-label">Critical Att.</div><div class="kpi-value">${nCrit}</div><div class="kpi-sub">&lt; 60% of working days</div></div>`;
+    <div class="kpi amber"><div class="kpi-label">Grade D (50–59%)</div><div class="kpi-value">${nD}</div><div class="kpi-sub">Close to failing</div></div>`;
   const body = document.getElementById('atRiskTbody');
   body.innerHTML = R.map(s => {
-    const flagHtml = s.flags.map(f => `<span class="badge ${f === 'Failed' || f.startsWith('Critical') ? 'badge-red' : 'badge-amber'}">${esc(f)}</span>`).join(' ');
+    const flagHtml = s.flags.map(f => `<span class="badge ${f === 'Failed' ? 'badge-red' : 'badge-amber'}">${esc(f)}</span>`).join(' ');
     return `<tr>
       <td style="font-weight:500">${esc(s.name)}</td>
       <td>${esc(s.cls.replace(/"/g,''))}</td>
       <td style="font-weight:600;color:${s.pct<50?'var(--red)':s.pct<60?'var(--amber)':'var(--ink)'}">${s.pct.toFixed(1)}%</td>
       <td>${gradePill(s.grade)}</td>
-      <td>${attFlag(s.att)}</td>
       <td>${flagHtml}</td>
     </tr>`;
-  }).join('') || '<tr><td colspan="6" class="empty">No at-risk students.</td></tr>';
+  }).join('') || '<tr><td colspan="5" class="empty">No at-risk students.</td></tr>';
   const failed = R.filter(s => s.flags.includes('Failed'));
   document.getElementById('failedStudents').innerHTML = failed.length
     ? `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0.75rem">` + failed.map(s => `<div style="background:var(--red-light);border-radius:var(--radius-sm);padding:1rem;border-left:3px solid var(--red)">
       <div style="font-weight:600;color:var(--red);font-size:0.85rem">${esc(s.name)}</div>
-      <div style="font-size:0.75rem;color:var(--ink2);margin-top:3px">Class ${esc(s.cls.replace(/"/g,''))} &nbsp;|&nbsp; ${s.pct.toFixed(1)}% &nbsp;|&nbsp; Att: ${s.att} days</div>
+      <div style="font-size:0.75rem;color:var(--ink2);margin-top:3px">Class ${esc(s.cls.replace(/"/g,''))} &nbsp;|&nbsp; ${s.pct.toFixed(1)}%</div>
       <div style="font-size:0.72rem;color:var(--red);margin-top:4px">Needs remedial support</div>
     </div>`).join('') + '</div>'
     : '<div class="empty">No failed students.</div>';
@@ -806,15 +786,11 @@ const insights = (function () {
   out.strengths.push([`${s.a_plus} high achievers`, `${s.total ? fmt(100 * s.a_plus / s.total) : '—'}% of students scored 90% or above. ` + (() => { const m = [...cls].sort((a, b) => (b.grade_dist['A+'] || 0) - (a.grade_dist['A+'] || 0))[0]; return m && (m.grade_dist['A+'] || 0) ? `${nm(m)} has the most A+ students (${m.grade_dist['A+']}).` : ''; })()]);
   const full = cls.filter(c => c.pass_rate === 100);
   if (full.length) out.strengths.push([`${full.length} class(es) with 100% pass`, full.map(nm).join(', ') + ' — every student passed the half-yearly exam.']);
-  const bestAtt = D.classes.filter(c => c.att_pct !== null).sort((a, b) => b.att_pct - a.att_pct)[0];
-  if (bestAtt) out.strengths.push(['Best attendance: ' + nm(bestAtt), `${nm(bestAtt)} has the highest average attendance (${fmt(bestAtt.att_pct)}% of ${WORKING} working days).`]);
 
   out.concerns.push(['Lowest class: ' + nm(low), `${nm(low)} averages ${fmt(low.avg)}%, which is ${fmt(s.avg - low.avg)} points below the school average (${fmt(s.avg)}%).`]);
   if (s.failed) out.concerns.push([`${s.failed} student(s) below 50%`, 'Failed in: ' + [...new Set(D.at_risk.filter(x => x.flags.includes('Failed')).map(x => nm(x)))].join(', ') + '. These students need targeted support before the annual exam.']);
   const below60 = D.students.filter(x => x.pct < 60).length;
   if (below60) out.concerns.push([`${below60} student(s) below 60%`, `${fmt(100 * below60 / s.total)}% of students are under 60% and are at risk of falling behind.`]);
-  const lowAtt = D.classes.filter(c => c.att_pct !== null).sort((a, b) => a.att_pct - b.att_pct)[0];
-  if (lowAtt) out.concerns.push(['Lowest attendance: ' + nm(lowAtt), `${nm(lowAtt)} averages only ${fmt(lowAtt.att_pct)}% attendance (${fmt(lowAtt.att_avg)} of ${WORKING} days).`]);
   if (s.incomplete) out.concerns.push([`${s.incomplete} incomplete result(s)`, 'These students were absent in a subject, so no overall percentage exists. They are not counted in averages, grades or pass rate.']);
 
   // sibling sections (e.g. III "A" vs III "B")
@@ -824,22 +800,13 @@ const insights = (function () {
     const sorted = [...g].sort((a, b) => b.avg - a.avg), gap = sorted[0].avg - sorted[sorted.length - 1].avg;
     if (gap >= 8) out.trends.push(['Section gap: Class ' + (nm(sorted[0]).replace(/\s*-\s*[^-]+$/, '').replace(/\s*"[A-Z]"$/, '')), `${nm(sorted[0])} (${fmt(sorted[0].avg)}%) is ${fmt(gap)} points ahead of ${nm(sorted[sorted.length - 1])} (${fmt(sorted[sorted.length - 1].avg)}%).`]);
   });
-  const pairs = D.students.filter(x => x.att !== null && WORKING);
-  if (pairs.length > 5) {
-    const xs = pairs.map(x => attPct(x.att)), ys = pairs.map(x => x.pct);
-    const mx = xs.reduce((a, b) => a + b, 0) / xs.length, my = ys.reduce((a, b) => a + b, 0) / ys.length;
-    const cov = xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0), vx = xs.reduce((a, x) => a + (x - mx) ** 2, 0), vy = ys.reduce((a, y) => a + (y - my) ** 2, 0);
-    const r = vx && vy ? cov / Math.sqrt(vx * vy) : 0;
-    out.trends.push(['Attendance vs marks', `Correlation between attendance and half-yearly percentage is ${r.toFixed(2)} (${Math.abs(r) < 0.3 ? 'weak' : Math.abs(r) < 0.6 ? 'moderate' : 'strong'}).`]);
-  }
   const spread = Math.max(...cls.map(c => c.avg)) - Math.min(...cls.map(c => c.avg));
   out.trends.push(['Spread between classes', `The gap between the best and weakest class is ${fmt(spread)} points.`]);
 
   const nLowCls = cls.filter(c => c.avg < 60).map(nm);
   out.recommendations.push(['1. Remedial support', `Start catch-up sessions for the ${below60} student(s) under 60%` + (s.failed ? `, beginning with the ${s.failed} who are below 50%.` : '.')]);
   if (nLowCls.length || low) out.recommendations.push(['2. Class review', `Review teaching and learning support in ${nLowCls.length ? nLowCls.join(', ') : nm(low)}.`]);
-  out.recommendations.push(['3. Attendance follow-up', 'Share the Low / Critical attendance list (At-Risk tab) with class teachers and contact parents.']);
-  out.recommendations.push(['4. Recognise achievers', `Felicitate the ${s.a_plus} A+ students and class toppers to motivate the rest.`]);
+  out.recommendations.push(['3. Recognise achievers', `Felicitate the ${s.a_plus} A+ students and class toppers to motivate the rest.`]);
   return out;
 })();
 

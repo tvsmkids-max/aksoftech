@@ -44,7 +44,7 @@ export default function HalfYearlyAnalyticsPage() {
 
   return (
     <Box>
-      <PageHeader title="Half-Yearly Analytics" subtitle="Academic performance dashboard built from the Half-Yearly exam results and attendance. Read-only." />
+      <PageHeader title="Half-Yearly Analytics" subtitle="Academic performance dashboard built from the Half-Yearly exam results. Read-only." />
       <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ mb: 2 }} alignItems={{ sm: "center" }}>
         {data?.exams?.length > 1 && (
           <FormControl size="small" sx={{ minWidth: 240 }}>
