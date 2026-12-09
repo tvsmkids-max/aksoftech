@@ -36,6 +36,7 @@ const verifyAccessToken = (token) => {
       payload: jwt.verify(token, env.JWT_SECRET, {
         issuer: "school-attendance-system",
         audience: "school-attendance-client",
+        algorithms: ["HS256"],
       }),
       expired: false,
     };
@@ -59,6 +60,7 @@ const verifyRefreshToken = (token) => {
       payload: jwt.verify(token, env.JWT_REFRESH_SECRET, {
         issuer: "school-attendance-system",
         audience: "school-attendance-client",
+        algorithms: ["HS256"],
       }),
       expired: false,
     };

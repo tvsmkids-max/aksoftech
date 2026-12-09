@@ -57,8 +57,7 @@ router.get("/health", (req, res) => {
     message: "School Attendance API is running",
     version: "1.0.0",
     timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV,
-    database: { connected: dbStatus.isConnected, host: dbStatus.host || "N/A" },
+    database: { connected: dbStatus.isConnected },
     uptime: `${Math.floor(process.uptime())}s`,
   });
 });

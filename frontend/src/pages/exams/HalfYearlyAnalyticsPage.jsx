@@ -40,7 +40,11 @@ export default function HalfYearlyAnalyticsPage() {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
-  const openTab = () => window.open(blobUrl(), "_blank", "noopener");
+  const openTab = () => {
+    const url = blobUrl();
+    window.open(url, "_blank", "noopener");
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  };
 
   return (
     <Box>
