@@ -31,7 +31,7 @@ const getTeacherSummary = asyncHandler(async (req, res) => {
  * GET /dashboard/teacher/defaulters?limit=5&threshold=75
  */
 const getTeacherDefaulters = asyncHandler(async (req, res) => {
-  const limit = parseInt(req.query.limit, 10) || 5;
+  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 5, 1), 100);
   const threshold = parseInt(req.query.threshold, 10) || 75;
 
   const data = await dashboardService.getTeacherDefaulters({
@@ -50,8 +50,8 @@ const getTeacherDefaulters = asyncHandler(async (req, res) => {
  * GET /dashboard/upcoming-holidays?limit=3&days=60
  */
 const getUpcomingHolidays = asyncHandler(async (req, res) => {
-  const limit = parseInt(req.query.limit, 10) || 3;
-  const days = parseInt(req.query.days, 10) || 60;
+  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 3, 1), 100);
+  const days = Math.min(Math.max(parseInt(req.query.days, 10) || 60, 1), 365);
 
   const data = await dashboardService.getUpcomingHolidays({
     limit: Math.min(limit, 10),

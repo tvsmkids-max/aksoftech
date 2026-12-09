@@ -139,7 +139,7 @@ const getDashboardAlerts = asyncHandler(async (req, res) => {
 });
 
 const getRecentActivity = asyncHandler(async (req, res) => {
-  const limit = parseInt(req.query.limit, 10) || 10;
+  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 10, 1), 100);
   const data = await attendanceService.getRecentActivity(limit);
   return sendResponse(res).success({
     message: "Recent activity fetched",

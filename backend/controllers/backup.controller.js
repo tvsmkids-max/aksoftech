@@ -19,28 +19,34 @@ const getStats = asyncHandler(async (req, res) => {
  * Create + download backup as JSON file
  */
 const createBackup = asyncHandler(async (req, res) => {
-  const backup = await backupService.createBackup(req.user, req);
+  const info = await backupService._getSchoolInfo();
+  const total = await backupService.countForHeader();
 
   // Build filename: backup_SCHOOLNAME_YYYY-MM-DD_HH-MM.json
   const date = new Date();
   const dateStr = date.toISOString().split("T")[0];
   const timeStr = `${String(date.getHours()).padStart(2, "0")}-${String(date.getMinutes()).padStart(2, "0")}`;
-
-  const schoolName = (backup.metadata.schoolInfo?.name || "school")
+  const schoolName = (info?.name || "school")
     .replace(/[^a-z0-9]/gi, "-")
     .toLowerCase()
     .slice(0, 30);
-
   const filename = `backup_${schoolName}_${dateStr}_${timeStr}.json`;
 
-  // Send as JSON download
   res.setHeader("Content-Type", "application/json");
   res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-  res.setHeader("X-Backup-Version", backup.metadata.version);
-  res.setHeader("X-Backup-Total", backup.metadata.totalDocuments);
+  res.setHeader("X-Backup-Total", total);
 
-  res.setHeader("X-Backup-Checksum", backup.metadata.checksum);
-  return res.send(JSON.stringify(backup));
+  // Written as it is read, so memory stays small however large the database is.
+  const write = (text) =>
+    res.write(text) ? undefined : new Promise((resolve) => res.once("drain", resolve));
+  try {
+    await backupService.streamBackup(req.user, req, write);
+    return res.end();
+  } catch (error) {
+    // Headers are already sent: cut the connection so the browser sees a failed
+    // download instead of a file that looks complete but is not.
+    return res.destroy(error);
+  }
 });
 
 /**

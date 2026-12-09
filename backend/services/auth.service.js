@@ -192,7 +192,10 @@ class AuthService {
         statusCode: 401,
       });
 
-    if (!user.refreshTokens.includes(refreshToken)) {
+    const knownSession =
+      user.refreshTokens.includes(userRepository.hashRefreshToken(refreshToken)) ||
+      user.refreshTokens.includes(refreshToken); // sessions saved before hashing
+    if (!knownSession) {
       await userRepository.clearRefreshTokens(user._id);
       throw Object.assign(
         new Error("Session reuse detected. Please login again."),

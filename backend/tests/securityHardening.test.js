@@ -41,3 +41,11 @@ test("dashboard page drops angle brackets from names and never embeds a raw scri
   assert.ok(!html.includes("</script><b>x"));
   assert.ok(html.includes("replace(/[<>]/g, '')"));
 });
+
+test("refresh tokens are saved as a hash, not as the token", () => {
+  const repo = require("../repositories/user.repository");
+  const h = repo.hashRefreshToken("abc.def.ghi");
+  assert.match(h, /^[0-9a-f]{64}$/);
+  assert.notEqual(h, "abc.def.ghi");
+  assert.equal(h, repo.hashRefreshToken("abc.def.ghi"));
+});
