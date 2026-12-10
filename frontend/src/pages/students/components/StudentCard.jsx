@@ -100,8 +100,8 @@ const StudentCard = ({
         borderColor: isSelected ? "primary.main" : "divider",
         bgcolor: isSelected
           ? isDark
-            ? alpha("#1E4D98", 0.12)
-            : alpha("#1E4D98", 0.04)
+            ? alpha("#654EA3", 0.12)
+            : alpha("#654EA3", 0.04)
           : "background.paper",
         overflow: "hidden",
         "&:hover": {
@@ -128,8 +128,8 @@ const StudentCard = ({
               minWidth: 32,
               height: 32,
               borderRadius: 1,
-              bgcolor: isDark ? alpha("#3B82F6", 0.15) : alpha("#1E4D98", 0.08),
-              color: isDark ? "#93C5FD" : "#1E4D98",
+              bgcolor: isDark ? alpha("#9B85DE", 0.15) : alpha("#654EA3", 0.08),
+              color: isDark ? "#C4B5F0" : "#654EA3",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -192,8 +192,8 @@ const StudentCard = ({
                   height: 18,
                   fontSize: "0.62rem",
                   fontWeight: 700,
-                  bgcolor: isDark ? alpha("#3B82F6", 0.15) : "#E0EBFF",
-                  color: isDark ? "#93C5FD" : "#1E4D98",
+                  bgcolor: isDark ? alpha("#9B85DE", 0.15) : "#EFEAF8",
+                  color: isDark ? "#C4B5F0" : "#654EA3",
                   "& .MuiChip-label": { px: 0.75 },
                 }}
               />

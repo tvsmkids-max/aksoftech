@@ -621,9 +621,9 @@ const RegisterSummaryCard = ({ register, dateFrom, dateTo, isDark }) => {
           p: 3,
           borderRadius: 4,
           textAlign: "center",
-          bgcolor: isDark ? alpha("#3B82F6", 0.05) : alpha("#3B82F6", 0.04),
+          bgcolor: isDark ? alpha("#9B85DE", 0.05) : alpha("#9B85DE", 0.04),
           border: "1px solid",
-          borderColor: isDark ? alpha("#3B82F6", 0.2) : alpha("#3B82F6", 0.2),
+          borderColor: isDark ? alpha("#9B85DE", 0.2) : alpha("#9B85DE", 0.2),
         }}
       >
         <FileDownloadOutlinedIcon

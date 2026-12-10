@@ -388,8 +388,8 @@ const StudentTable = ({
                     cursor: "pointer",
                     bgcolor: isSelected
                       ? isDark
-                        ? alpha("#1E4D98", 0.1)
-                        : alpha("#1E4D98", 0.04)
+                        ? alpha("#654EA3", 0.1)
+                        : alpha("#654EA3", 0.04)
                       : "transparent",
                     "&:hover": {
                       bgcolor: isDark
@@ -421,7 +421,7 @@ const StudentTable = ({
                       sx={{
                         fontFamily: "monospace",
                         fontSize: "0.8rem",
-                        color: isDark ? "#93C5FD" : "#1E4D98",
+                        color: isDark ? "#C4B5F0" : "#654EA3",
                       }}
                     >
                       {String(index + 1).padStart(2, "0")}
@@ -545,8 +545,8 @@ const StudentTable = ({
                       label={formatClassLabel(student.class)}
                       size="small"
                       sx={{
-                        bgcolor: isDark ? alpha("#3B82F6", 0.15) : "#E0EBFF",
-                        color: isDark ? "#93C5FD" : "#1E4D98",
+                        bgcolor: isDark ? alpha("#9B85DE", 0.15) : "#EFEAF8",
+                        color: isDark ? "#C4B5F0" : "#654EA3",
                         fontWeight: 700,
                         height: 20,
                         fontSize: "0.65rem",

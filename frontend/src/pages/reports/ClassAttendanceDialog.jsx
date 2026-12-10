@@ -252,7 +252,7 @@ const ClassAttendanceDialog = ({
                         minWidth: 26,
                         fontWeight: 700,
                         fontSize: "0.78rem",
-                        color: isDark ? "#93C5FD" : "#1E4D98",
+                        color: isDark ? "#C4B5F0" : "#654EA3",
                         fontFamily: "monospace",
                         textAlign: "center",
                         flexShrink: 0,
@@ -403,7 +403,7 @@ const ClassAttendanceDialog = ({
                           sx={{
                             fontFamily: "monospace",
                             fontSize: "0.8rem",
-                            color: isDark ? "#93C5FD" : "#1E4D98",
+                            color: isDark ? "#C4B5F0" : "#654EA3",
                           }}
                         >
                           {String(idx + 1).padStart(2, "0")}

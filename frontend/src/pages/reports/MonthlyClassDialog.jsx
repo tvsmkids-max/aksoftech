@@ -88,8 +88,8 @@ const StatusCell = ({ status, isDark, isSunday }) => {
     if (status === "H") {
       return {
         label: "H",
-        color: isDark ? "#93C5FD" : "#1E4D98",
-        bg: isDark ? alpha("#3B82F6", 0.18) : "#DBEAFE",
+        color: isDark ? "#C4B5F0" : "#654EA3",
+        bg: isDark ? alpha("#9B85DE", 0.18) : "#EFEAF8",
       };
     }
     if (status === "-" || isSunday) {
@@ -281,7 +281,7 @@ const MonthlyClassDialog = ({
       fullScreen
       PaperProps={{
         sx: {
-          bgcolor: isDark ? "#0F172A" : "#F8FAFC",
+          bgcolor: isDark ? "#131317" : "#F5F5F7",
         },
       }}
     >
@@ -378,7 +378,7 @@ const MonthlyClassDialog = ({
               <StatItem
                 value={detail.workingDays || 0}
                 label="Working Days"
-                color="#93C5FD"
+                color="#C4B5F0"
               />
               <StatItem
                 value={`${summary.overallPercentage || 0}%`}
@@ -570,8 +570,8 @@ const MonthlyClassDialog = ({
                 />
                 <LegendBox
                   letter="H"
-                  bg="#DBEAFE"
-                  color="#1E4D98"
+                  bg="#EFEAF8"
+                  color="#654EA3"
                   label="Holiday"
                 />
                 <LegendBox
@@ -624,7 +624,7 @@ const MonthlyClassDialog = ({
 // ═══════════════════════════════════════════════════════════════════
 const CalendarTable = ({ students, dates, isDark, isMobile }) => {
   const stickyBg = isDark ? "#1E293B" : "#FFFFFF";
-  const headerBg = isDark ? "#0F172A" : "#F1F5F9";
+  const headerBg = isDark ? "#131317" : "#EFEFF4";
 
   const scholarWidth = 90;
   const nameWidth = isMobile ? 100 : 180;
@@ -638,7 +638,7 @@ const CalendarTable = ({ students, dates, isDark, isMobile }) => {
       sx={{
         flex: 1,
         overflow: "auto",
-        bgcolor: isDark ? "#0F172A" : "#F8FAFC",
+        bgcolor: isDark ? "#131317" : "#F5F5F7",
       }}
     >
       <Table
@@ -712,8 +712,8 @@ const CalendarTable = ({ students, dates, isDark, isMobile }) => {
                       : "#DC2626"
                     : d.isHoliday
                       ? isDark
-                        ? "#93C5FD"
-                        : "#1E4D98"
+                        ? "#C4B5F0"
+                        : "#654EA3"
                       : "inherit",
                 }}
               >
