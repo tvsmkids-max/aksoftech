@@ -77,7 +77,7 @@ const adminNav = [
       { label: "Admit Cards", path: "/exams/section/admit-cards" },
       { label: "Marks Monitoring", path: "/exams/section/marks" },
       { label: "Results & Reports", path: "/exams/results-reports" },
-      { label: "Half-Yearly Analytics", path: "/exams/analytics", isNew: true },
+      { label: "Half-Yearly Analytics", path: "/exams/analytics" },
     ],
   },
   {
@@ -118,7 +118,7 @@ const teacherNav = [
     label: "Examinations",
     icon: <QuizOutlinedIcon />,
     children: [
-      { label: "Enter Exam Marks", path: "/exams/mine", isNew: true },
+      { label: "Enter Exam Marks", path: "/exams/mine" },
       { label: "Report Cards", path: "/exams/mine/report-cards" },
     ],
   },
