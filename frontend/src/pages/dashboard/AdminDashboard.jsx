@@ -457,8 +457,8 @@ const AdminDashboard = () => {
               height: 24,
               fontWeight: 700,
               fontSize: "0.7rem",
-              bgcolor: isDark ? alpha("#3B82F6", 0.12) : "#EFF6FF",
-              color: isDark ? "#93C5FD" : "#1D4ED8",
+              bgcolor: isDark ? alpha("#9B85DE", 0.12) : "#EFEAF8",
+              color: isDark ? "#C4B5F0" : "#654EA3",
             }}
           />
         </Stack>
@@ -681,7 +681,7 @@ const AdminDashboard = () => {
                             i % 2 === 1
                               ? isDark
                                 ? alpha("#fff", 0.02)
-                                : alpha("#0F172A", 0.02)
+                                : alpha("#654EA3", 0.04)
                               : "transparent",
                         }}
                       >
@@ -794,7 +794,7 @@ const AdminDashboard = () => {
                     ))}
                     <TableRow
                       sx={{
-                        bgcolor: isDark ? alpha("#3B82F6", 0.08) : "#F0F4FF",
+                        bgcolor: isDark ? alpha("#9B85DE", 0.08) : "#F4F0FB",
                         "& td": { borderBottom: "none", fontWeight: 700 },
                       }}
                     >

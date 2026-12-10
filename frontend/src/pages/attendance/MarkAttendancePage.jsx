@@ -62,84 +62,52 @@ const StatusToggle = React.memo(function StatusToggle({
 }) {
   const presentActive = status === "Present";
   const absentActive = status === "Absent";
+  const seg = (active, label, value, onColor) => (
+    <Box
+      role="button"
+      aria-pressed={active}
+      aria-label={value}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (!disabled) onChange(active ? null : value);
+      }}
+      sx={{
+        minWidth: { xs: 40, sm: 78 },
+        height: 34,
+        px: { xs: 1, sm: 2 },
+        borderRadius: 999,
+        bgcolor: active ? onColor : "transparent",
+        color: active ? "#FFFFFF" : isDark ? "#9A9AA2" : "#6E6E73",
+        fontWeight: 600,
+        fontSize: "0.82rem",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        cursor: disabled ? "not-allowed" : "pointer",
+        userSelect: "none",
+        transition: "all 0.15s ease",
+        "&:active": disabled ? {} : { transform: "scale(0.95)" },
+      }}
+    >
+      <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>{value}</Box>
+      <Box component="span" sx={{ display: { xs: "inline", sm: "none" } }}>{label}</Box>
+    </Box>
+  );
 
   return (
     <Stack
       direction="row"
-      spacing={1}
-      sx={{ flexShrink: 0, alignItems: "center" }}
+      sx={{
+        flexShrink: 0,
+        alignItems: "center",
+        p: "3px",
+        borderRadius: 999,
+        bgcolor: isDark ? "#2A2A30" : "#E9E9EE",
+        opacity: disabled ? 0.6 : 1,
+      }}
     >
-      <Box
-        onClick={(e) => {
-          e.stopPropagation();
-          if (!disabled) onChange(presentActive ? null : "Present");
-        }}
-        sx={{
-          width: 38,
-          height: 38,
-          borderRadius: "50%",
-          border: "1.5px solid",
-          borderColor: presentActive
-            ? "#16A34A"
-            : isDark
-              ? alpha("#16A34A", 0.3)
-              : "#BBF7D0",
-          bgcolor: presentActive
-            ? "#16A34A"
-            : isDark
-              ? alpha("#16A34A", 0.1)
-              : "#F0FDF4",
-          color: presentActive ? "#FFFFFF" : isDark ? "#86EFAC" : "#15803D",
-          fontWeight: 700,
-          fontSize: "0.85rem",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          cursor: disabled ? "not-allowed" : "pointer",
-          userSelect: "none",
-          transition: "all 0.15s ease",
-          boxShadow: presentActive ? "0 3px 10px rgba(22,163,74,0.35)" : "none",
-          "&:active": disabled ? {} : { transform: "scale(0.92)" },
-        }}
-      >
-        P
-      </Box>
-
-      <Box
-        onClick={(e) => {
-          e.stopPropagation();
-          if (!disabled) onChange(absentActive ? null : "Absent");
-        }}
-        sx={{
-          width: 38,
-          height: 38,
-          borderRadius: "50%",
-          border: "1.5px solid",
-          borderColor: absentActive
-            ? "#DC2626"
-            : isDark
-              ? alpha("#DC2626", 0.3)
-              : "#FECACA",
-          bgcolor: absentActive
-            ? "#DC2626"
-            : isDark
-              ? alpha("#DC2626", 0.1)
-              : "#FEF2F2",
-          color: absentActive ? "#FFFFFF" : isDark ? "#FCA5A5" : "#B91C1C",
-          fontWeight: 700,
-          fontSize: "0.85rem",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          cursor: disabled ? "not-allowed" : "pointer",
-          userSelect: "none",
-          transition: "all 0.15s ease",
-          boxShadow: absentActive ? "0 3px 10px rgba(220,38,38,0.35)" : "none",
-          "&:active": disabled ? {} : { transform: "scale(0.92)" },
-        }}
-      >
-        A
-      </Box>
+      {seg(presentActive, "P", "Present", "#34C759")}
+      {seg(absentActive, "A", "Absent", "#FF3B30")}
     </Stack>
   );
 });
@@ -789,7 +757,7 @@ const MarkAttendancePage = () => {
             textAlign: "center",
             border: "1px solid",
             borderColor: "info.light",
-            bgcolor: isDark ? alpha("#3B82F6", 0.05) : "#EFF6FF",
+            bgcolor: isDark ? alpha("#9B85DE", 0.05) : "#EFEAF8",
           }}
         >
           <EventNoteIcon sx={{ fontSize: 56, color: "info.main", mb: 1 }} />
@@ -863,7 +831,7 @@ const MarkAttendancePage = () => {
                         minWidth: 26,
                         fontWeight: 700,
                         fontSize: "0.78rem",
-                        color: isDark ? "#93C5FD" : "#1E4D98",
+                        color: isDark ? "#C4B5F0" : "#654EA3",
                         fontFamily: "monospace",
                         textAlign: "center",
                         flexShrink: 0,
@@ -1027,7 +995,7 @@ const MarkAttendancePage = () => {
                               fontWeight={700}
                               sx={{
                                 fontFamily: "monospace",
-                                color: isDark ? "#93C5FD" : "#1E4D98",
+                                color: isDark ? "#C4B5F0" : "#654EA3",
                                 fontSize: "0.82rem",
                               }}
                             >
@@ -1126,7 +1094,7 @@ const MarkAttendancePage = () => {
                       px: { xs: 2, sm: 3 },
                       fontWeight: 700,
                       textTransform: "none",
-                      borderRadius: 2,
+                      borderRadius: 999,
                     }}
                   >
                     {isMobile ? "" : sheet.isLocked ? "Locked" : "Lock"}
@@ -1149,16 +1117,9 @@ const MarkAttendancePage = () => {
                     py: 1.25,
                     fontSize: { xs: "0.9rem", sm: "0.95rem" },
                     fontWeight: 700,
-                    borderRadius: 2,
+                    borderRadius: 999,
                     textTransform: "none",
-                    background:
-                      stats.unmarked > 0
-                        ? undefined
-                        : "linear-gradient(135deg, #0D1B3E 0%, #1E4D98 100%)",
-                    boxShadow:
-                      stats.unmarked > 0
-                        ? "none"
-                        : "0 4px 14px rgba(13,27,62,0.35)",
+                    boxShadow: "none",
                     "&:active": { transform: "scale(0.98)" },
                   }}
                 >

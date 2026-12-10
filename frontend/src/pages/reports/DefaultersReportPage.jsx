@@ -496,8 +496,8 @@ const DefaultersReportPage = () => {
                               fontWeight: 700,
                               bgcolor: isDark
                                 ? "rgba(59, 130, 246, 0.15)"
-                                : "#E0EBFF",
-                              color: isDark ? "#93C5FD" : "#1E4D98",
+                                : "#EFEAF8",
+                              color: isDark ? "#C4B5F0" : "#654EA3",
                             }}
                           />
                           {s.class && (

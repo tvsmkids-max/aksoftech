@@ -20,34 +20,50 @@ const SHARED_COMPONENTS = {
     defaultProps: { elevation: 0 },
     styleOverrides: {
       root: ({ theme }) => ({
-        "&.MuiPaper-elevation0": { border: `1px solid ${theme.palette.divider}` },
+        "&.MuiPaper-rounded": { borderRadius: 16 },
+        "&.MuiPaper-elevation0": {
+          border: "none",
+          boxShadow:
+            theme.palette.mode === "dark"
+              ? "0 0 0 1px rgba(255,255,255,0.06)"
+              : "0 1px 2px rgba(0,0,0,0.04), 0 6px 20px rgba(0,0,0,0.05)",
+        },
+        "&.MuiPaper-outlined": { border: `1px solid ${theme.palette.divider}`, boxShadow: "none" },
       }),
     },
   },
   MuiButton: {
     styleOverrides: {
-      root: { borderRadius: 6, padding: "7px 16px", boxShadow: "none" },
-      contained: { boxShadow: "none", "&:hover": { boxShadow: "none" } },
+      root: { borderRadius: 999, padding: "7px 20px", boxShadow: "none" },
+      sizeSmall: { padding: "4px 14px" },
+      sizeLarge: { padding: "10px 26px" },
+      contained: { boxShadow: "none", "&:hover": { boxShadow: "none", opacity: 0.92 } },
     },
   },
+  MuiToggleButton: {
+    styleOverrides: { root: { textTransform: "none", fontWeight: 600 } },
+  },
   MuiTextField: {
-    styleOverrides: { root: { "& .MuiOutlinedInput-root": { borderRadius: 6 } } },
+    styleOverrides: { root: { "& .MuiOutlinedInput-root": { borderRadius: 12 } } },
+  },
+  MuiOutlinedInput: {
+    styleOverrides: { root: { borderRadius: 12 } },
   },
   MuiChip: {
-    styleOverrides: { root: { fontWeight: 600, borderRadius: 6 } },
+    styleOverrides: { root: { fontWeight: 600, borderRadius: 999 } },
   },
   MuiCard: {
-    styleOverrides: { root: { borderRadius: 8 } },
+    styleOverrides: { root: { borderRadius: 16 } },
   },
   MuiDialog: {
-    styleOverrides: { paper: { borderRadius: 10 } },
+    styleOverrides: { paper: { borderRadius: 22 } },
   },
   MuiTableCell: {
     styleOverrides: { head: { fontWeight: 600 } },
   },
   MuiMenu: {
     defaultProps: { disableAutoFocusItem: false },
-    styleOverrides: { paper: { borderRadius: 8, padding: "4px" } },
+    styleOverrides: { paper: { borderRadius: 14, padding: "4px" } },
   },
 };
 
@@ -58,9 +74,9 @@ export const lightTheme = createTheme({
   palette: {
     mode: "light",
     primary: {
-      main: "#0F172A", // Deep Slate (Premium Navy)
-      light: "#334155",
-      dark: "#020617",
+      main: "#654EA3", // Brand purple
+      light: "#8B76C4",
+      dark: "#4B3880",
       contrastText: "#FFFFFF",
     },
     secondary: {
@@ -94,18 +110,18 @@ export const lightTheme = createTheme({
       contrastText: "#FFF",
     },
     background: {
-      default: "#F8FAFC", // Off-white/slate for background depth
+      default: "#F5F5F7", // Soft Apple-style grey
       paper: "#FFFFFF",
     },
     text: {
-      primary: "#0F172A", // Slate 900
-      secondary: "#64748B", // Slate 500
+      primary: "#1D1D1F",
+      secondary: "#6E6E73",
       disabled: "#94A3B8", // Slate 400
     },
-    divider: "#E2E8F0", // Slate 200
+    divider: "rgba(0, 0, 0, 0.08)",
     action: {
-      hover: "#F1F5F9",
-      selected: "#E2E8F0",
+      hover: "rgba(0, 0, 0, 0.04)",
+      selected: "rgba(101, 78, 163, 0.10)",
       disabled: "rgba(15, 23, 42, 0.26)",
       disabledBackground: "rgba(15, 23, 42, 0.08)",
     },
@@ -118,8 +134,8 @@ export const lightTheme = createTheme({
       styleOverrides: {
         root: {
           ...SHARED_COMPONENTS.MuiCard.styleOverrides.root,
-          border: "1px solid #E2E8F0",
-          boxShadow: "none",
+          border: "none",
+          boxShadow: "0 1px 2px rgba(0,0,0,0.04), 0 6px 20px rgba(0,0,0,0.05)",
         },
       },
     },
@@ -127,8 +143,8 @@ export const lightTheme = createTheme({
       styleOverrides: {
         paper: {
           ...SHARED_COMPONENTS.MuiMenu.styleOverrides.paper,
-          boxShadow: "0px 6px 20px rgba(15, 23, 42, 0.10)",
-          border: "1px solid #E2E8F0",
+          boxShadow: "0px 8px 28px rgba(0, 0, 0, 0.12)",
+          border: "none",
         },
       },
     },
@@ -142,10 +158,10 @@ export const darkTheme = createTheme({
   palette: {
     mode: "dark",
     primary: {
-      main: "#3B82F6",
-      light: "#60A5FA",
-      dark: "#2563EB",
-      contrastText: "#FFFFFF",
+      main: "#9B85DE",
+      light: "#B8A8EA",
+      dark: "#7C65C4",
+      contrastText: "#14101F",
     },
     secondary: {
       main: "#0EA5E9",
@@ -178,18 +194,18 @@ export const darkTheme = createTheme({
       contrastText: "#FFF",
     },
     background: {
-      default: "#0B0F19", // Very deep premium blue-black
-      paper: "#111827", // Slightly lighter for cards
+      default: "#0C0C10",
+      paper: "#1C1C21",
     },
     text: {
-      primary: "#F8FAFC",
-      secondary: "#94A3B8",
+      primary: "#F5F5F7",
+      secondary: "#9A9AA2",
       disabled: "#64748B",
     },
-    divider: "#1E293B", // Visible subtle dark border
+    divider: "rgba(255, 255, 255, 0.10)",
     action: {
       hover: "rgba(255, 255, 255, 0.05)",
-      selected: "rgba(59, 130, 246, 0.12)",
+      selected: "rgba(155, 133, 222, 0.18)",
       disabled: "rgba(255, 255, 255, 0.2)",
       disabledBackground: "rgba(255, 255, 255, 0.05)",
     },
@@ -202,8 +218,8 @@ export const darkTheme = createTheme({
       styleOverrides: {
         root: {
           ...SHARED_COMPONENTS.MuiCard.styleOverrides.root,
-          border: "1px solid #1E293B",
-          boxShadow: "none",
+          border: "none",
+          boxShadow: "0 0 0 1px rgba(255,255,255,0.06)",
           backgroundImage: "none",
         },
       },
@@ -217,10 +233,10 @@ export const darkTheme = createTheme({
       styleOverrides: {
         root: {
           "& .MuiOutlinedInput-root": {
-            borderRadius: 6,
-            "& fieldset": { borderColor: "#334155" },
-            "&:hover fieldset": { borderColor: "#475569" },
-            "&.Mui-focused fieldset": { borderColor: "#3B82F6" },
+            borderRadius: 12,
+            "& fieldset": { borderColor: "rgba(255,255,255,0.16)" },
+            "&:hover fieldset": { borderColor: "rgba(255,255,255,0.28)" },
+            "&.Mui-focused fieldset": { borderColor: "#9B85DE" },
           },
         },
       },
@@ -229,8 +245,8 @@ export const darkTheme = createTheme({
       styleOverrides: {
         paper: {
           ...SHARED_COMPONENTS.MuiMenu.styleOverrides.paper,
-          backgroundColor: "#111827",
-          border: "1px solid #1E293B",
+          backgroundColor: "#1C1C21",
+          border: "1px solid rgba(255,255,255,0.10)",
           boxShadow: "0px 10px 38px rgba(0,0,0,0.5)",
         },
       },

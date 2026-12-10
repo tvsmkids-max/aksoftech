@@ -96,7 +96,7 @@ const MobileSortMenu = ({ sortBy, sortOrder, onSort, totalCount }) => {
             bgcolor: "background.paper",
             "&:hover": {
               borderColor: "primary.main",
-              bgcolor: isDark ? alpha("#3B82F6", 0.08) : alpha("#1E4D98", 0.04),
+              bgcolor: isDark ? alpha("#9B85DE", 0.08) : alpha("#654EA3", 0.04),
             },
           }}
         >
@@ -153,7 +153,7 @@ const MobileSortMenu = ({ sortBy, sortOrder, onSort, totalCount }) => {
           sx={{
             py: 1,
             fontSize: "0.85rem",
-            bgcolor: isDark ? alpha("#3B82F6", 0.08) : alpha("#1E4D98", 0.04),
+            bgcolor: isDark ? alpha("#9B85DE", 0.08) : alpha("#654EA3", 0.04),
           }}
         >
           <ListItemIcon>

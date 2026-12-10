@@ -98,8 +98,8 @@ const StatusCell = ({ status, isDark, isSunday }) => {
     if (status === "H")
       return {
         label: "H",
-        color: isDark ? "#93C5FD" : "#1E4D98",
-        bg: isDark ? alpha("#3B82F6", 0.18) : "#DBEAFE",
+        color: isDark ? "#C4B5F0" : "#654EA3",
+        bg: isDark ? alpha("#9B85DE", 0.18) : "#EFEAF8",
       };
     if (status === "-" || isSunday)
       return {
@@ -346,7 +346,7 @@ const TeacherCalendarView = ({
               <Stat
                 value={detail.workingDays || 0}
                 label="Days"
-                color="#93C5FD"
+                color="#C4B5F0"
               />
               <Stat
                 value={`${summary.overallPercentage || 0}%`}
@@ -499,7 +499,7 @@ const TeacherCalendarView = ({
             <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
               <Legend letter="P" bg="#DCFCE7" color="#15803D" label="Present" />
               <Legend letter="A" bg="#FEE2E2" color="#B91C1C" label="Absent" />
-              <Legend letter="H" bg="#DBEAFE" color="#1E4D98" label="Holiday" />
+              <Legend letter="H" bg="#EFEAF8" color="#654EA3" label="Holiday" />
               <Legend
                 letter="—"
                 bg="#F1F5F9"
@@ -547,7 +547,7 @@ const TeacherCalendarView = ({
 
 const CalendarTable = ({ students, dates, isDark, isMobile }) => {
   const stickyBg = isDark ? "#1E293B" : "#FFFFFF";
-  const headerBg = isDark ? "#0F172A" : "#F1F5F9";
+  const headerBg = isDark ? "#131317" : "#EFEFF4";
   const headStyle = {
     fontWeight: 700,
     fontSize: "0.68rem",
@@ -636,8 +636,8 @@ const CalendarTable = ({ students, dates, isDark, isMobile }) => {
                       : "#DC2626"
                     : d.isHoliday
                       ? isDark
-                        ? "#93C5FD"
-                        : "#1E4D98"
+                        ? "#C4B5F0"
+                        : "#654EA3"
                       : "inherit",
                 }}
               >

@@ -17,8 +17,8 @@ const TYPE_CONFIG = {
     icon: <FlagOutlinedIcon fontSize="small" />,
   },
   School: {
-    bg: "#E0EBFF",
-    text: "#1E4D98",
+    bg: "#EFEAF8",
+    text: "#654EA3",
     icon: <SchoolOutlinedIcon fontSize="small" />,
   },
   Vacation: {
@@ -198,7 +198,7 @@ const HolidayTable = ({ holidays, isAdmin, onEdit, onDelete }) => {
                       idx % 2 === 1
                         ? isDark
                           ? alpha("#fff", 0.02)
-                          : alpha("#0F172A", 0.02)
+                          : alpha("#654EA3", 0.04)
                         : "transparent",
                     opacity: state.opacity,
                   }}
