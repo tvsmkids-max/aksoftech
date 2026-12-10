@@ -44,8 +44,8 @@ import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import ListAltOutlinedIcon from "@mui/icons-material/ListAltOutlined";
 import EventBusyOutlinedIcon from "@mui/icons-material/EventBusyOutlined";
 import useAuth from "../../hooks/useAuth";
+import { appleTokens } from "../../themes/appleTokens";
 
-import NewBadge from "../common/NewBadge";
 
 const MobileBottomNav = () => {
   const navigate = useNavigate();
@@ -54,6 +54,7 @@ const MobileBottomNav = () => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
+  const brand = appleTokens(isDark).brand;
 
   const homeRoute = isAdmin ? "/dashboard" : "/teacher/dashboard";
 
@@ -238,7 +239,7 @@ const MobileBottomNav = () => {
               padding: "6px 4px",
               color: "text.secondary",
               "&.Mui-selected": {
-                color: "primary.main",
+                color: brand,
                 position: "relative",
                 "&::before": {
                   content: '""',
@@ -248,7 +249,7 @@ const MobileBottomNav = () => {
                   right: "20%",
                   height: 3,
                   borderRadius: "0 0 4px 4px",
-                  bgcolor: "primary.main",
+                  bgcolor: brand,
                 },
               },
             },
@@ -281,10 +282,7 @@ const MobileBottomNav = () => {
               label="Exam Marks"
               value="marks"
               icon={
-                <Box sx={{ position: "relative", display: "inline-flex" }}>
-                  <EditNoteOutlinedIcon sx={{ fontSize: 22 }} />
-                  <NewBadge corner />
-                </Box>
+                <EditNoteOutlinedIcon sx={{ fontSize: 22 }} />
               }
             />
           )}

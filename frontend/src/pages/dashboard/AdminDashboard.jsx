@@ -52,6 +52,7 @@ import HolidayBanner from "../../components/common/HolidayBanner";
 import AlertsCard from "./components/AlertsCard";
 import ActivityTimeline from "./components/ActivityTimeline";
 import { sortClasses } from "../../utils/classSort";
+import { appleTokens } from "../../themes/appleTokens";
 
 // trendInverse: true = lower is better (Absent, Pending)
 const KpiCard = ({
@@ -394,7 +395,20 @@ const AdminDashboard = () => {
   ];
 
   return (
-    <Box sx={{ pb: { xs: 10, md: 3 } }}>
+    <Box
+      sx={{
+        pb: { xs: 2, md: 1 },
+        maxWidth: 1200,
+        mx: "auto",
+        // Same look as the teacher dashboard: soft rounded cards, no hard borders.
+        "& .MuiPaper-root.MuiPaper-elevation0": {
+          borderRadius: "22px",
+          border: "none",
+          boxShadow: appleTokens(isDark).shadow,
+          bgcolor: appleTokens(isDark).card,
+        },
+      }}
+    >
       <WeeklyBackupBanner />
 
       {/* Header */}
@@ -410,11 +424,11 @@ const AdminDashboard = () => {
           <Typography
             sx={{
               fontWeight: 700,
-              fontSize: { xs: "1.05rem", sm: "1.15rem" },
-              letterSpacing: "-0.02em",
+              fontSize: { xs: "1.6rem", sm: "2rem" },
+              letterSpacing: "-0.025em",
             }}
           >
-            {greeting()}, {user?.name?.split(" ")[0]} 👋
+            {greeting()}, {user?.name?.split(" ")[0]}
           </Typography>
           {sessionName && (
             <Chip
