@@ -17,8 +17,13 @@ const schema = new mongoose.Schema({ a: Number });
 schema.plugin(tenantScope);
 const M = mongoose.model("TenantProbe", schema);
 const H = M.schema.s.hooks;
-const pre = (name, ctxObj, args = []) =>
-  new Promise((res, rej) => H.execPre(name, ctxObj, args, (e) => (e ? rej(e) : res())));
+// Run the model's hooks, minus Mongoose's own document-level sharding hooks (they
+// expect a document, not the query these tests pass in).
+const pre = (name, ctxObj, args = []) => {
+  const k = H.clone();
+  k._pres.set(name, (k._pres.get(name) || []).filter((h) => !String(h.fn?.name).startsWith("shardingPlugin")));
+  return k.execPre(name, ctxObj, args);
+};
 
 const A = new mongoose.Types.ObjectId();
 const B = new mongoose.Types.ObjectId();

@@ -79,13 +79,12 @@ attendanceSchema.index({ class: 1, date: 1 });
 attendanceSchema.index({ session: 1, date: 1 });
 
 // Normalize date to start of day before saving
-attendanceSchema.pre("save", function (next) {
+attendanceSchema.pre("save", function () {
   if (this.date) {
     const d = new Date(this.date);
     d.setHours(0, 0, 0, 0);
     this.date = d;
   }
-  next();
 });
 
 // Every record belongs to one school; queries are limited to the active school.
