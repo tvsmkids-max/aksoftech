@@ -36,7 +36,7 @@ const getSections = asyncHandler(async (req, res) => {
 });
 
 const getById = asyncHandler(async (req, res) => {
-  const student = await studentService.getById(req.params.id);
+  const student = await studentService.getById(req.params.id, req.user);
   return sendResponse(res).success({
     message: "Student fetched successfully",
     data: student,

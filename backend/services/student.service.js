@@ -141,13 +141,19 @@ class StudentService {
     return sections.filter(Boolean).sort();
   }
 
-  async getById(id) {
+  async getById(id, user) {
     const student = await studentRepository.findById(id, [
       { path: "class", select: "name section" },
       { path: "session", select: "name" },
       { path: "createdBy", select: "name" },
     ]);
     if (!student) throwError("Student not found", 404);
+    // A class account may only open students of its own class.
+    if (user && user.role === ROLES.CLASS) {
+      const linked = user.linkedClass?.toString?.() || user.linkedClass;
+      const own = student.class?._id?.toString?.() || student.class?.toString?.();
+      if (!linked || own !== String(linked)) throwError("Access denied", 403);
+    }
     return student;
   }
 

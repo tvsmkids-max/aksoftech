@@ -128,6 +128,86 @@ class BackupService {
     }
   }
 
+  /**
+   * Same backup file as createBackup(), but written piece by piece so the server
+   * never holds the whole database (or a second copy as text) in memory.
+   * The "data" part is written first, with the checksum computed on the fly over
+   * exactly those bytes; "metadata" (which carries the checksum) follows.
+   * `write(text)` may return a promise (used to wait when the network is slow).
+   */
+  async streamBackup(user, req, write) {
+    try {
+      logger.info(`[Backup] Streaming started by ${user.name}`);
+      const startTime = Date.now();
+      const hash = crypto.createHash("sha256");
+      const stats = {};
+      const out = async (text) => {
+        hash.update(text);
+        await write(text);
+      };
+
+      await write('{"data":');
+      await out("{");
+      const sections = [
+        ...BACKUP_MODELS.map((c) => ({ name: c.name, iterate: () => c.model.find({}).lean().cursor() })),
+        { name: "schoolProfile", iterate: async function* () { for (const d of await this._schoolProfile()) yield d; }.bind(this) },
+      ];
+      let firstSection = true;
+      for (const section of sections) {
+        await out(`${firstSection ? "" : ","}${JSON.stringify(section.name)}:[`);
+        firstSection = false;
+        let count = 0;
+        // A collection that cannot be read must stop the backup (see createBackup).
+        for await (const doc of section.iterate()) {
+          await out(`${count ? "," : ""}${JSON.stringify(doc)}`);
+          count += 1;
+        }
+        await out("]");
+        stats[section.name] = count;
+      }
+      await out("}");
+
+      const totalDocs = Object.values(stats).reduce((sum, n) => sum + n, 0);
+      const durationMs = Date.now() - startTime;
+      const checksum = hash.digest("hex");
+      const metadata = {
+        version: BACKUP_VERSION,
+        createdAt: new Date().toISOString(),
+        createdBy: { id: user._id, name: user.name, role: user.role },
+        schoolInfo: await this._getSchoolInfo(),
+        stats,
+        checksum,
+        totalDocuments: totalDocs,
+        durationMs,
+        source: "TVSMNEPA-Backup-v1",
+      };
+      await write(`,"metadata":${JSON.stringify(metadata)}}`);
+
+      await createAuditLog({
+        user,
+        action: "BACKUP",
+        module: "System",
+        description: `Created backup with ${totalDocs} documents across ${Object.keys(stats).length} collections (checksum ${checksum.slice(0, 12)})`,
+        resourceType: "Backup",
+        after: { stats, totalDocs, durationMs },
+        req,
+      });
+      await this._updateLastBackupTime();
+      logger.info(`[Backup] ✅ Streamed — ${totalDocs} docs in ${durationMs}ms`);
+      return metadata;
+    } catch (error) {
+      logger.error(`[Backup] Stream failed: ${error.message}`);
+      throw error;
+    }
+  }
+
+  /** Quick document counts (for the download header and the pre-flight check). */
+  async countForHeader() {
+    let total = 0;
+    for (const config of BACKUP_MODELS) total += await config.model.countDocuments({});
+    return total + (await this._schoolProfile()).length;
+  }
+
   checksum(data) {
     return crypto.createHash("sha256").update(JSON.stringify(data)).digest("hex");
   }
@@ -468,4 +548,6 @@ class BackupService {
   }
 }
 
-module.exports = new BackupService();
+const backupService = new BackupService();
+backupService.BACKUP_MODELS = BACKUP_MODELS; // exposed for tests
+module.exports = backupService;

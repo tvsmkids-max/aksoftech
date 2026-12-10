@@ -519,7 +519,13 @@ tr:hover td { background: var(--surface); }
 
 <script>
 // ── DATA (filled by the server from the live exam and attendance records) ──
-const D = /*__DATA__*/null;
+// Names typed into the system can never carry markup: angle brackets are dropped before anything is drawn.
+const D = (function clean(o) {
+  if (typeof o === 'string') return o.replace(/[<>]/g, '');
+  if (Array.isArray(o)) return o.map(clean);
+  if (o && typeof o === 'object') { const r = {}; for (const k of Object.keys(o)) r[k] = clean(o[k]); return r; }
+  return o;
+})(/*__DATA__*/null);
 const ALL_STUDENTS = D.students;
 const SUBJECT_DATA = D.subjects;
 
@@ -613,7 +619,7 @@ D.classes.forEach(c => {
   });
   gbEl.innerHTML += `
     <div class="prog-row">
-      <div class="prog-label" style="font-size:0.7rem">${c.short}</div>
+      <div class="prog-label" style="font-size:0.7rem">${esc(c.short)}</div>
       <div class="prog-track" style="height:14px;border-radius:3px;overflow:hidden">${bars}</div>
       <div class="prog-val" style="font-size:0.7rem;color:var(--muted)">${c.avg.toFixed(0)}%</div>
     </div>`;
@@ -625,7 +631,7 @@ const topEl = document.getElementById('topClassList');
 sorted.forEach((c, i) => {
   topEl.innerHTML += `
     <div class="prog-row">
-      <div class="prog-label" style="width:70px;font-size:0.78rem;font-weight:600;color:var(--ink)">${i===0?'🥇':i===1?'🥈':i===2?'🥉':'  '} ${c.short}</div>
+      <div class="prog-label" style="width:70px;font-size:0.78rem;font-weight:600;color:var(--ink)">${i===0?'🥇':i===1?'🥈':i===2?'🥉':'  '} ${esc(c.short)}</div>
       <div class="prog-track"><div class="prog-fill" style="width:${c.avg}%;background:${avgColor(c.avg)}"></div></div>
       <div class="prog-val">${c.avg.toFixed(1)}%</div>
     </div>`;
@@ -659,7 +665,7 @@ function selectClass(i) {
   const failAlert = c.fail_count > 0 ? `<span class="badge badge-red">${c.fail_count} failed</span>` : `<span class="badge badge-green">100% passed</span>`;
 
   detail.innerHTML = `
-    <div class="detail-title">${c.cls.replace(/"/g,'')} ${failAlert}</div>
+    <div class="detail-title">${esc(c.cls.replace(/"/g,''))} ${failAlert}</div>
     <div class="detail-meta">Topper: <strong>${esc(c.topper_name || '—')}</strong> ${c.topper_pct !== null ? '— ' + c.topper_pct + '%' : ''}</div>
     <div class="detail-grid">
       <div class="detail-stat"><div class="detail-stat-label">Students</div><div class="detail-stat-val">${c.total}</div></div>
@@ -668,7 +674,7 @@ function selectClass(i) {
     </div>`;
 
   // Grade chart
-  document.getElementById('gradePieTitle').textContent = `Grade distribution — ${c.short}`;
+  document.getElementById('gradePieTitle').textContent = `Grade distribution — ${esc(c.short)}`;
   if (selectedClassChart1) selectedClassChart1.destroy();
   selectedClassChart1 = new Chart(document.getElementById('classGradeChart'), {
     type: 'doughnut',
@@ -682,7 +688,7 @@ function selectClass(i) {
   // Subject averages for the selected class
   if (selectedClassChart2) selectedClassChart2.destroy();
   const subjRows = (SUBJECT_DATA[c.cls] || []);
-  document.getElementById('classSubjTitle').textContent = `Subject averages — ${c.short}`;
+  document.getElementById('classSubjTitle').textContent = `Subject averages — ${esc(c.short)}`;
   selectedClassChart2 = new Chart(document.getElementById('classProgChart'), {
     type: 'bar',
     data: {
@@ -814,8 +820,8 @@ function renderInsights(id, items, type) {
   document.getElementById(id).innerHTML = items.map(([title, text]) => `
     <div class="insight ${type}">
       <div class="insight-type">${type === 'strength' ? '✦ Strength' : type === 'concern' ? '⚑ Concern' : type === 'trend' ? '▲ Trend' : '◈ Action'}</div>
-      <div style="font-weight:600;font-size:0.85rem;color:var(--ink);margin-bottom:0.4rem">${title}</div>
-      <div class="insight-text">${text}</div>
+      <div style="font-weight:600;font-size:0.85rem;color:var(--ink);margin-bottom:0.4rem">${esc(title)}</div>
+      <div class="insight-text">${esc(text)}</div>
     </div>`).join('');
 }
 renderInsights('insightStrengths', insights.strengths, 'strength');
@@ -867,8 +873,8 @@ function renderClassSubjects(cls, selSubj) {
   const avgCombined = (filtered.reduce((s,x) => s+x.combined_pct, 0)/filtered.length).toFixed(1);
   const oralGap = filtered.reduce((s,x) => x.o_pct ? s + (x.o_pct - x.w_pct) : s, 0) / filtered.filter(x=>x.o_pct).length;
   kpiEl.innerHTML = `
-    <div class="kpi green"><div class="kpi-label">Best Subject</div><div class="kpi-value" style="font-size:1.3rem">${best.subject}</div><div class="kpi-sub">${best.combined_pct}% combined</div></div>
-    <div class="kpi red"><div class="kpi-label">Weakest Subject</div><div class="kpi-value" style="font-size:1.3rem">${worst.subject}</div><div class="kpi-sub">${worst.combined_pct}% combined</div></div>
+    <div class="kpi green"><div class="kpi-label">Best Subject</div><div class="kpi-value" style="font-size:1.3rem">${esc(best.subject)}</div><div class="kpi-sub">${best.combined_pct}% combined</div></div>
+    <div class="kpi red"><div class="kpi-label">Weakest Subject</div><div class="kpi-value" style="font-size:1.3rem">${esc(worst.subject)}</div><div class="kpi-sub">${worst.combined_pct}% combined</div></div>
     <div class="kpi blue"><div class="kpi-label">Class Avg</div><div class="kpi-value">${avgCombined}%</div><div class="kpi-sub">across subjects</div></div>
     <div class="kpi ${oralGap >= 0 ? 'amber' : 'purple'}"><div class="kpi-label">Oral vs Written</div><div class="kpi-value">${oralGap >= 0 ? '+' : ''}${oralGap.toFixed(1)}%</div><div class="kpi-sub">${oralGap >= 0 ? 'oral advantage' : 'written advantage'}</div></div>`;
 
@@ -910,7 +916,7 @@ function renderClassSubjects(cls, selSubj) {
     filtered.sort((a,b) => b.combined_pct - a.combined_pct).map(s => {
       const bar = `<div style="width:${s.combined_pct}%;height:6px;border-radius:3px;background:${s.combined_pct>=85?'#2e9e6b':s.combined_pct>=70?'#3b6fd4':s.combined_pct>=60?'#d4860f':'#c9363b'}"></div>`;
       return `<tr>
-        <td style="font-weight:600">${s.subject}</td>
+        <td style="font-weight:600">${esc(s.subject)}</td>
         <td>${s.w_mean}</td><td>${s.w_max}</td>
         <td style="font-weight:600;color:${s.w_pct>=80?'#2e9e6b':s.w_pct>=65?'#3b6fd4':'#c9363b'}">${s.w_pct}%</td>
         <td>${s.o_mean||'—'}</td><td>${s.o_max||'—'}</td>
@@ -1062,12 +1068,12 @@ function renderSubjectInsights() {
     rows.forEach(r => (bySubj[r.subject] = bySubj[r.subject] || []).push(r));
     const subj = Object.entries(bySubj).map(([name, rs]) => ({ name, avg: rs.reduce((a, r) => a + r.combined_pct, 0) / rs.length, w: rs.reduce((a, r) => a + r.w_pct, 0) / rs.length, o: rs.filter(r => r.o_pct).length ? rs.filter(r => r.o_pct).reduce((a, r) => a + r.o_pct, 0) / rs.filter(r => r.o_pct).length : null })).sort((a, b) => b.avg - a.avg);
     const best = subj[0], worst = subj[subj.length - 1];
-    items.push({ type: 'strength', title: `${best.name} is the strongest subject`, text: `${best.name} averages ${fmt(best.avg)}% across classes.` });
+    items.push({ type: 'strength', title: `${esc(best.name)} is the strongest subject`, text: `${esc(best.name)} averages ${fmt(best.avg)}% across classes.` });
     const bc = [...rows].sort((a, b) => b.combined_pct - a.combined_pct)[0];
-    items.push({ type: 'strength', title: `Best result: ${bc.cls} ${bc.subject}`, text: `${bc.cls} scored ${fmt(bc.combined_pct)}% in ${bc.subject}.` });
-    if (subj.length > 1) items.push({ type: 'concern', title: `${worst.name} is the weakest subject`, text: `${worst.name} averages ${fmt(worst.avg)}% across classes.` });
+    items.push({ type: 'strength', title: `Best result: ${esc(bc.cls)} ${esc(bc.subject)}`, text: `${esc(bc.cls)} scored ${fmt(bc.combined_pct)}% in ${esc(bc.subject)}.` });
+    if (subj.length > 1) items.push({ type: 'concern', title: `${esc(worst.name)} is the weakest subject`, text: `${esc(worst.name)} averages ${fmt(worst.avg)}% across classes.` });
     const wc = [...rows].sort((a, b) => a.combined_pct - b.combined_pct)[0];
-    items.push({ type: 'concern', title: `Weakest result: ${wc.cls} ${wc.subject}`, text: `${wc.cls} scored only ${fmt(wc.combined_pct)}% in ${wc.subject}.` });
+    items.push({ type: 'concern', title: `Weakest result: ${esc(wc.cls)} ${esc(wc.subject)}`, text: `${esc(wc.cls)} scored only ${fmt(wc.combined_pct)}% in ${esc(wc.subject)}.` });
     const withO = subj.filter(x => x.o !== null);
     if (withO.length) {
       const gap = withO.reduce((a, x) => a + (x.o - x.w), 0) / withO.length;

@@ -53,6 +53,10 @@ const errorHandler = (err, req, res, next) => {
     message = `File upload error: ${err.message}`;
   }
 
+  // Unexpected server errors never show internal detail (database text, library
+  // messages) to the browser in production; the full error is already in the log.
+  if (statusCode >= 500 && env.IS_PRODUCTION) message = "Something went wrong on the server. Please try again.";
+
   const response = {
     success: false,
     statusCode,

@@ -29,6 +29,7 @@ const getStudent = asyncHandler(async (req, res) => {
     studentId: req.params.id,
     dateFrom: req.query.dateFrom,
     dateTo: req.query.dateTo,
+    user: req.user,
   });
   return sendResponse(res).success({ message: "Student report", data });
 });

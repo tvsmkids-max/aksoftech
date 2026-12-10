@@ -1031,4 +1031,6 @@ export const printPdf = (doc) => {
   const blob = doc.output("blob");
   const url = URL.createObjectURL(blob);
   window.open(url, "_blank");
+  // Free the in-memory PDF once the new tab has had time to load it.
+  setTimeout(() => URL.revokeObjectURL(url), 120000);
 };

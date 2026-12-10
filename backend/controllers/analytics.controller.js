@@ -13,7 +13,7 @@ const getQuickStats = asyncHandler(async (req, res) => {
 });
 
 const getTrend = asyncHandler(async (req, res) => {
-  const days = parseInt(req.query.days, 10) || 30;
+  const days = Math.min(Math.max(parseInt(req.query.days, 10) || 30, 1), 365);
   const data = await analyticsService.getTrend(req.user, days);
   return sendResponse(res).success({
     message: "Trend data fetched",
@@ -38,7 +38,7 @@ const getDistribution = asyncHandler(async (req, res) => {
 });
 
 const getTopDefaulters = asyncHandler(async (req, res) => {
-  const limit = parseInt(req.query.limit, 10) || 10;
+  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 10, 1), 100);
   const data = await analyticsService.getTopDefaulters(req.user, limit);
   return sendResponse(res).success({
     message: "Top defaulters fetched",

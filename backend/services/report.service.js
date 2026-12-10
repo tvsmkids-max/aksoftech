@@ -711,11 +711,16 @@ class ReportService {
   // ═══════════════════════════════════════════════════════════════
   //  STUDENT REPORT
   // ═══════════════════════════════════════════════════════════════
-  async getStudentReport({ studentId, dateFrom, dateTo }) {
+  async getStudentReport({ studentId, dateFrom, dateTo, user }) {
     const student = await Student.findById(studentId)
       .populate("class", "name section")
       .lean();
     if (!student) throwError("Student not found", 404);
+    // A class account may only see students of its own class.
+    if (user && user.role === "class") {
+      const linked = String(user.linkedClass?._id || user.linkedClass || "");
+      if (!linked || String(student.class?._id || student.class) !== linked) throwError("Access denied", 403);
+    }
 
     const filter = { student: studentId };
     if (dateFrom || dateTo) {

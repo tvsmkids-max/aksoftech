@@ -51,7 +51,7 @@ const corsOptions = {
     }
 
     logger.warn(`CORS blocked: ${origin}`);
-    return callback(new Error(`Origin ${origin} not allowed`), false);
+    return callback(Object.assign(new Error("Origin not allowed"), { statusCode: 403 }), false);
   },
 
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
