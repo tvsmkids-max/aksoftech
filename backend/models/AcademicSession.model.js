@@ -60,14 +60,13 @@ academicSessionSchema.index({ isActive: 1 });
 // A session name is unique within a school (was unique across the whole database).
 academicSessionSchema.index({ name: 1, school: 1 }, { unique: true });
 
-academicSessionSchema.pre("save", async function (next) {
+academicSessionSchema.pre("save", async function () {
   if (this.isModified("isActive") && this.isActive) {
     await this.constructor.updateMany(
       { _id: { $ne: this._id } },
       { $set: { isActive: false } },
     );
   }
-  next();
 });
 
 academicSessionSchema.statics.getActiveSession = async function () {

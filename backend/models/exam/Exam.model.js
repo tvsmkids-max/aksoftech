@@ -61,12 +61,11 @@ const examSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-examSchema.pre("validate", function (next) {
+examSchema.pre("validate", function () {
   if (this.name) this.nameKey = this.name.trim().toLowerCase();
   if (this.startDate && this.endDate && this.endDate < this.startDate) {
     this.invalidate("endDate", "End date cannot be before start date");
   }
-  next();
 });
 
 // One exam name per session.

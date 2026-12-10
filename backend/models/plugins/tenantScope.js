@@ -66,15 +66,14 @@ function tenantScope(schema, options = {}) {
     if (id && this.isNew) this.school = id;
   });
 
-  schema.pre("insertMany", function stampMany(next, docs) {
+  schema.pre("insertMany", function stampMany(docs) {
     const id = activeSchool();
     if (id) (Array.isArray(docs) ? docs : [docs]).forEach((d) => stamp(d, id));
-    next();
   });
 
-  schema.pre("bulkWrite", function scopeBulk(next, ops) {
+  schema.pre("bulkWrite", function scopeBulk(ops) {
     const id = activeSchool();
-    if (!id || !Array.isArray(ops)) return next();
+    if (!id || !Array.isArray(ops)) return;
     const c = cond(id);
     for (const op of ops) {
       const [kind] = Object.keys(op);
@@ -96,7 +95,6 @@ function tenantScope(schema, options = {}) {
         body.filter = { ...(body.filter || {}), school: c };
       }
     }
-    next();
   });
 
   schema.pre("aggregate", function scopeAggregate() {

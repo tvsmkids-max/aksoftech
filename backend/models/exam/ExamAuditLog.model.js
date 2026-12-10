@@ -26,8 +26,8 @@ const examAuditLogSchema = new mongoose.Schema(
 );
 
 // Append-only: block updates/deletes through the model API.
-const blocked = function (next) {
-  next(new Error("Examination audit records are append-only"));
+const blocked = function () {
+  throw new Error("Examination audit records are append-only");
 };
 ["updateOne", "updateMany", "findOneAndUpdate", "findOneAndDelete",
  "deleteOne", "deleteMany", "findOneAndReplace", "replaceOne"].forEach((op) =>

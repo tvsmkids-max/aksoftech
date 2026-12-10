@@ -31,11 +31,10 @@ const examTimetableEntrySchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-examTimetableEntrySchema.pre("validate", function (next) {
+examTimetableEntrySchema.pre("validate", function () {
   if (this.startTime && this.endTime && this.endTime <= this.startTime) {
     this.invalidate("endTime", "End time must be after start time");
   }
-  next();
 });
 
 // Duplicate prevention: a subject appears once per class per examination.
