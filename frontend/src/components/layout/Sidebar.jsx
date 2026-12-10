@@ -28,6 +28,7 @@ import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import useAuth from "../../hooks/useAuth";
 import useThemeMode from "../../hooks/useThemeMode";
 import NewBadge from "../common/NewBadge";
+import { appleTokens } from "../../themes/appleTokens";
 
 // A nav entry is either a plain link ({ path }) or a group ({ children }) that
 // keeps related pages under one heading.
@@ -172,21 +173,22 @@ const SidebarContent = ({ collapsed }) => {
   const [flyout, setFlyout] = useState(null); // { id, anchor }
 
   // Colours come from the theme so light and dark stay in step with the rest of the app.
-  const accent = theme.palette.primary.main;
-  const sidebarBg = isDark ? theme.palette.background.default : theme.palette.background.paper;
-  const borderColor = theme.palette.divider;
-  const idle = theme.palette.text.secondary;
-  const strong = theme.palette.text.primary;
+  const tk = appleTokens(isDark);
+  const accent = tk.brand;
+  const sidebarBg = tk.side;
+  const borderColor = tk.line;
+  const idle = tk.mute;
+  const strong = tk.ink;
   const hoverBg = theme.palette.action.hover;
-  const activeBg = alpha(accent, isDark ? 0.16 : 0.08);
+  const activeBg = tk.brandSoft;
   const focusRing = `2px solid ${alpha(accent, 0.6)}`;
 
   const rowSx = (active, extra = {}) => ({
     mx: 1,
     mb: 0.25,
-    borderRadius: 2,
+    borderRadius: "12px",
     minHeight: 40,
-    color: active ? strong : idle,
+    color: active ? accent : idle,
     bgcolor: active ? activeBg : "transparent",
     transition: "background-color .15s ease, color .15s ease",
     "&:hover": { bgcolor: active ? activeBg : hoverBg, color: strong },
@@ -201,7 +203,7 @@ const SidebarContent = ({ collapsed }) => {
     color: "inherit",
   });
   // The accent bar that marks where you are.
-  const bar = (on) => ({
+  const bar = () => ({
     position: "absolute",
     left: 0,
     top: 8,
@@ -209,7 +211,7 @@ const SidebarContent = ({ collapsed }) => {
     width: 3,
     borderRadius: 3,
     bgcolor: accent,
-    opacity: on ? 1 : 0,
+    opacity: 0,
     transition: "opacity .15s ease",
   });
 

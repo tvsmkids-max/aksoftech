@@ -4,7 +4,6 @@ import {
   Box,
   Button,
   Divider,
-  Paper,
   Skeleton,
   Stack,
   ToggleButton,
@@ -13,7 +12,6 @@ import {
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
-import { getDailyQuoteForUser } from "../../utils/quoteUtils";
 
 import useAuth from "../../hooks/useAuth";
 import {
@@ -24,7 +22,9 @@ import {
 } from "../../hooks/useDashboard";
 import HolidayBanner from "../../components/common/HolidayBanner";
 import TeacherQuickActions from "./components/TeacherQuickActions";
-import TeacherExamCard from "./components/TeacherExamCard";
+import TeacherExamProgress from "./components/TeacherExamProgress";
+import useThemeMode from "../../hooks/useThemeMode";
+import { appleTokens, cardSx, pillBtnSx } from "../../themes/appleTokens";
 
 const greetingText = () => {
   const hour = new Date().getHours();
@@ -43,132 +43,157 @@ const getClassAccountLabel = (user) => {
   return "CLASS ACCOUNT";
 };
 
-const SectionTitle = ({ children, action }) => (
-  <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 1 }}>
-    <Typography sx={{ fontWeight: 700, fontSize: "0.95rem" }}>{children}</Typography>
-    {action}
-  </Stack>
-);
+const useTk = () => appleTokens(useThemeMode().isDark);
 
-/** Today's attendance: the main thing on this page. One row per class. */
-const AttendanceSection = ({ classes, onMark }) => {
+const SectionTitle = ({ children, action }) => {
+  const t = useTk();
+  return (
+    <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 1.5 }}>
+      <Typography component="h2" sx={{ fontWeight: 700, fontSize: "1.15rem", letterSpacing: "-0.01em", color: t.ink }}>
+        {children}
+      </Typography>
+      {action}
+    </Stack>
+  );
+};
+
+/** Today's attendance: the main thing on this page. One card per class. */
+const AttendanceSection = ({ classes, onMark, classLabel, greeting, todayLabel }) => {
+  const t = useTk();
   const rows = classes || [];
   const pending = rows.filter((c) => !c.isMarkedToday).length;
   return (
-    <Box sx={{ mb: 3 }}>
-      <SectionTitle>Today's attendance</SectionTitle>
-      <Paper variant="outlined" sx={{ borderRadius: 1.5, overflow: "hidden" }}>
-        {rows.map((cls, i) => {
-          const marked = cls.isMarkedToday;
-          return (
-            <Stack
-              key={cls._id}
-              direction={{ xs: "column", sm: "row" }}
-              spacing={1.5}
-              sx={{
-                p: { xs: 2, sm: 2.5 },
-                alignItems: { xs: "stretch", sm: "center" },
-                justifyContent: "space-between",
-                borderTop: i === 0 ? "none" : "1px solid",
-                borderColor: "divider",
-              }}
-            >
-              <Box sx={{ minWidth: 0 }}>
-                <Typography sx={{ fontWeight: 700, fontSize: "1.05rem" }}>
-                  {cls.name}
-                  {cls.section ? ` - ${cls.section}` : ""}
-                </Typography>
-                <Typography
-                  variant="body2"
-                  sx={{ color: marked ? "success.main" : "warning.main", fontWeight: 600, mt: 0.25 }}
-                >
-                  {marked
-                    ? `Marked: ${cls.present} present, ${cls.absent} absent (${cls.percentage}%)`
-                    : `Not marked yet · ${cls.studentCount} students`}
-                </Typography>
-              </Box>
-              <Button
-                variant={marked ? "outlined" : "contained"}
-                size="large"
-                disableElevation
-                onClick={onMark}
-                sx={{ textTransform: "none", fontWeight: 700, minWidth: 170 }}
+    <Box sx={{ mb: 3, display: "grid", gap: 1.5 }}>
+      {rows.map((cls) => {
+        const marked = cls.isMarkedToday;
+        return (
+          <Box
+            key={cls._id}
+            sx={{
+              ...cardSx(t),
+              p: { xs: 2.25, sm: 3.5 },
+              display: "flex",
+              flexDirection: { xs: "column", sm: "row" },
+              gap: 2,
+              alignItems: { xs: "stretch", sm: "center" },
+              justifyContent: "space-between",
+            }}
+          >
+            <Box sx={{ minWidth: 0 }}>
+              <Typography sx={{ fontSize: { xs: "0.85rem", sm: "0.95rem" }, color: t.mute }}>{todayLabel}</Typography>
+              <Typography component="h1" sx={{ fontWeight: 700, fontSize: { xs: "1.7rem", sm: "2.1rem" }, letterSpacing: "-0.025em", lineHeight: 1.15, color: t.ink }}>
+                {greeting}, {classLabel || `${cls.name}${cls.section ? ` - ${cls.section}` : ""}`}
+              </Typography>
+              <Box
+                sx={{
+                  display: "inline-flex",
+                  mt: 1.5,
+                  px: 1.75,
+                  py: 0.6,
+                  borderRadius: 999,
+                  fontSize: "0.85rem",
+                  fontWeight: 600,
+                  bgcolor: marked ? t.okBg : t.warnBg,
+                  color: marked ? t.ok : t.warn,
+                }}
               >
-                {marked ? "Edit attendance" : "Take attendance"}
-              </Button>
-            </Stack>
-          );
-        })}
-        {rows.length > 1 && (
-          <Box sx={{ px: 2.5, py: 1, borderTop: "1px solid", borderColor: "divider", bgcolor: "action.hover" }}>
-            <Typography variant="caption" sx={{ color: "text.secondary" }}>
-              {pending === 0 ? "All classes marked" : `${pending} of ${rows.length} classes pending`}
-            </Typography>
+                {marked
+                  ? `Marked: ${cls.present} present, ${cls.absent} absent (${cls.percentage}%)`
+                  : `Not marked yet · ${cls.studentCount} students`}
+              </Box>
+              {rows.length > 1 && (
+                <Typography sx={{ fontSize: "0.78rem", color: t.mute, mt: 0.75 }}>
+                  {pending === 0 ? "All classes marked" : `${pending} of ${rows.length} classes pending`}
+                </Typography>
+              )}
+            </Box>
+            <Button
+              variant="contained"
+              size="large"
+              onClick={onMark}
+              sx={{ ...pillBtnSx(t), minWidth: 190, height: 52, fontSize: "1rem", ...(marked && { bgcolor: t.brandSoft, color: t.brand, "&:hover": { bgcolor: t.brandSoft } }) }}
+            >
+              {marked ? "Edit attendance" : "Take attendance"}
+            </Button>
           </Box>
-        )}
-      </Paper>
+        );
+      })}
     </Box>
   );
 };
 
-const Stat = ({ label, value }) => (
-  <Box sx={{ flex: 1, minWidth: 0, textAlign: "center", py: 1.5 }}>
-    <Typography sx={{ fontWeight: 700, fontSize: "1.4rem", lineHeight: 1.1 }}>{value}</Typography>
-    <Typography variant="caption" sx={{ color: "text.secondary" }}>
-      {label}
-    </Typography>
-  </Box>
-);
+const Stat = ({ label, value, dot }) => {
+  const t = useTk();
+  return (
+    <Box sx={{ ...cardSx(t), px: { xs: 1.75, sm: 2.5 }, py: { xs: 1.5, sm: 2.25 } }}>
+      <Typography sx={{ fontSize: "0.8rem", fontWeight: 500, color: t.mute, display: "flex", alignItems: "center", gap: 0.75 }}>
+        {dot && <Box component="span" sx={{ width: 8, height: 8, borderRadius: "50%", bgcolor: dot }} />}
+        {label}
+      </Typography>
+      <Typography sx={{ fontWeight: 700, fontSize: { xs: "1.6rem", sm: "1.9rem" }, letterSpacing: "-0.02em", lineHeight: 1.2, color: t.ink }}>{value}</Typography>
+    </Box>
+  );
+};
 
-const SummaryStrip = ({ summary, period, setPeriod }) => (
-  <Box sx={{ mb: 3 }}>
-    <SectionTitle
-      action={
-        <ToggleButtonGroup
-          value={period}
-          exclusive
-          size="small"
-          onChange={(_, v) => v && setPeriod(v)}
-          sx={{ "& .MuiToggleButton-root": { textTransform: "none", px: 1.5, py: 0.25, fontSize: "0.8rem" } }}
-        >
-          <ToggleButton value="today">Today</ToggleButton>
-          <ToggleButton value="week">Week</ToggleButton>
-          <ToggleButton value="month">Month</ToggleButton>
-        </ToggleButtonGroup>
-      }
-    >
-      Summary
-    </SectionTitle>
-    <Paper variant="outlined" sx={{ borderRadius: 1.5 }}>
-      <Stack direction="row" divider={<Divider orientation="vertical" flexItem />}>
+const SummaryStrip = ({ summary, period, setPeriod }) => {
+  const t = useTk();
+  return (
+    <Box sx={{ mb: 3 }}>
+      <SectionTitle
+        action={
+          <ToggleButtonGroup
+            value={period}
+            exclusive
+            size="small"
+            onChange={(_, v) => v && setPeriod(v)}
+            sx={{
+              bgcolor: t.line,
+              borderRadius: "10px",
+              p: "2px",
+              "& .MuiToggleButtonGroup-grouped": { border: 0, borderRadius: "8px !important", textTransform: "none", px: 1.75, py: 0.4, fontSize: "0.8rem", fontWeight: 600, color: t.mute },
+              "& .Mui-selected": { bgcolor: `${t.card} !important`, color: `${t.ink} !important`, boxShadow: "0 1px 3px rgba(0,0,0,.18)" },
+            }}
+          >
+            <ToggleButton value="today">Today</ToggleButton>
+            <ToggleButton value="week">Week</ToggleButton>
+            <ToggleButton value="month">Month</ToggleButton>
+          </ToggleButtonGroup>
+        }
+      >
+        Summary
+      </SectionTitle>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr 1fr", sm: "repeat(4, 1fr)" }, gap: { xs: 1.25, sm: 1.75 } }}>
         <Stat label="Students" value={summary?.totalStudents || 0} />
-        <Stat label="Present" value={summary?.present || 0} />
-        <Stat label="Absent" value={summary?.absent || 0} />
-        <Stat label="Rate" value={`${summary?.percentage || 0}%`} />
-      </Stack>
-    </Paper>
-  </Box>
-);
+        <Stat label="Present" value={summary?.present || 0} dot="#34C759" />
+        <Stat label="Absent" value={summary?.absent || 0} dot="#FF3B30" />
+        <Stat label="Attendance rate" value={`${summary?.percentage || 0}%`} />
+      </Box>
+    </Box>
+  );
+};
 
-const ListPanel = ({ title, loading, empty, children, action }) => (
-  <Box>
-    <SectionTitle action={action}>{title}</SectionTitle>
-    <Paper variant="outlined" sx={{ borderRadius: 1.5, overflow: "hidden" }}>
-      {loading ? (
-        <Box sx={{ p: 2 }}>
-          <Skeleton height={28} />
-          <Skeleton height={28} />
-        </Box>
-      ) : empty ? (
-        <Typography variant="body2" sx={{ p: 2, color: "text.secondary" }}>
-          {empty}
-        </Typography>
-      ) : (
-        <Stack divider={<Divider />}>{children}</Stack>
-      )}
-    </Paper>
-  </Box>
-);
+const ListPanel = ({ title, loading, empty, children, action }) => {
+  const t = useTk();
+  return (
+    <Box>
+      <SectionTitle action={action}>{title}</SectionTitle>
+      <Box sx={cardSx(t)}>
+        {loading ? (
+          <Box sx={{ p: 2 }}>
+            <Skeleton height={28} />
+            <Skeleton height={28} />
+          </Box>
+        ) : empty && !children ? (
+          <Typography variant="body2" sx={{ p: 2.25, color: t.mute }}>
+            {empty}
+          </Typography>
+        ) : (
+          <Stack divider={<Divider sx={{ borderColor: t.line }} />}>{children}</Stack>
+        )}
+      </Box>
+    </Box>
+  );
+};
 
 const TeacherDashboard = () => {
   const navigate = useNavigate();
@@ -181,8 +206,8 @@ const TeacherDashboard = () => {
   const { data: defaulters = [], isLoading: defaultersLoading } = useTeacherDefaulters(5, 75);
   const { data: holidays = [], isLoading: holidaysLoading } = useUpcomingHolidays(3, 60);
 
+  const t = useTk();
   const classLabel = useMemo(() => getClassAccountLabel(user), [user]);
-  const quote = useMemo(() => getDailyQuoteForUser(user)?.quote || "", [user]);
   const todayLabel = useMemo(
     () =>
       new Date().toLocaleDateString("en-IN", {
@@ -240,7 +265,7 @@ const TeacherDashboard = () => {
   } else {
     attendanceArea = (
       <>
-        <AttendanceSection classes={summary?.classBreakdown} onMark={goMark} />
+        <AttendanceSection classes={summary?.classBreakdown} onMark={goMark} classLabel={classLabel} greeting={greetingText()} todayLabel={todayLabel} />
         <SummaryStrip summary={summary} period={period} setPeriod={setPeriod} />
       </>
     );
@@ -249,33 +274,17 @@ const TeacherDashboard = () => {
   const showDetails = !loading && hasLinkedClass && hasClasses && !isNonWorking;
 
   return (
-    <Box sx={{ width: "100%", maxWidth: 900 }}>
-      <Box sx={{ textAlign: { xs: "center", md: "left" }, mb: 3 }}>
-        <Typography component="h1" sx={{ fontWeight: 700, fontSize: { xs: "1.6rem", sm: "1.75rem" }, lineHeight: 1.2 }}>
-          {classLabel}
-        </Typography>
-        <Typography sx={{ color: "text.secondary", mt: 0.5, fontSize: "0.95rem" }}>
-          {greetingText()} · {todayLabel}
-        </Typography>
-        {quote && (
-          <Typography
-            variant="caption"
-            sx={{ display: "block", color: "text.secondary", fontStyle: "italic", mt: 0.75, maxWidth: 520, mx: { xs: "auto", md: 0 }, lineHeight: 1.45 }}
-          >
-            “{quote}”
-          </Typography>
-        )}
-      </Box>
-
+    <Box sx={{ width: "100%", maxWidth: 1000, mx: "auto" }}>
       {attendanceArea}
 
-      <TeacherExamCard />
+      <TeacherExamProgress />
       <TeacherQuickActions />
 
       {showDetails && (
-        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 3 }}>
+        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 2.5 }}>
           <ListPanel
-            title="Low attendance (below 75%)"
+            title="Low attendance"
+            action={<Typography variant="caption" sx={{ color: t.mute }}>below 75%</Typography>}
             loading={defaultersLoading}
             empty="No students below 75%."
           >
@@ -286,7 +295,7 @@ const TeacherDashboard = () => {
                   direction="row"
                   spacing={2}
                   onClick={() => navigate("/students")}
-                  sx={{ px: 2, py: 1.25, cursor: "pointer", alignItems: "center", "&:hover": { bgcolor: "action.hover" } }}
+                  sx={{ px: 2.25, py: 1.5, cursor: "pointer", alignItems: "center", "&:hover": { bgcolor: "action.hover" } }}
                 >
                   <Box sx={{ flex: 1, minWidth: 0 }}>
                     <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
@@ -296,7 +305,7 @@ const TeacherDashboard = () => {
                       {s.className}-{s.section} · Scholar {s.scholarNumber || "—"}
                     </Typography>
                   </Box>
-                  <Typography variant="body2" sx={{ fontWeight: 700, color: "error.main" }}>
+                  <Typography variant="body2" sx={{ fontWeight: 700, color: t.bad }}>
                     {s.percentage || 0}%
                   </Typography>
                 </Stack>
@@ -306,7 +315,7 @@ const TeacherDashboard = () => {
           <ListPanel title="Upcoming holidays" loading={holidaysLoading} empty="No holidays in the next 60 days.">
             {holidays.length > 0 &&
               holidays.map((h) => (
-                <Stack key={h._id || h.name} direction="row" spacing={2} sx={{ px: 2, py: 1.25, alignItems: "center" }}>
+                <Stack key={h._id || h.name} direction="row" spacing={2} sx={{ px: 2.25, py: 1.5, alignItems: "center" }}>
                   <Box sx={{ flex: 1, minWidth: 0 }}>
                     <Typography variant="body2" noWrap sx={{ fontWeight: 600 }}>
                       {h.name}

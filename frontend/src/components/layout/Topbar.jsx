@@ -22,6 +22,7 @@ import useSettings from "../../hooks/useSettings";
 import useThemeMode from "../../hooks/useThemeMode";
 import useSchoolProfile from "../../hooks/useSchoolProfile";
 import SchoolInfoSheet from "./SchoolInfoSheet";
+import { appleTokens } from "../../themes/appleTokens";
 
 // ✅ Correct quote import
 import { getDailyQuoteForUser } from "../../utils/quoteUtils";
@@ -47,6 +48,7 @@ const Topbar = ({ onMenuClick }) => {
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
+  const tk = appleTokens(isDark);
   const isClassUser = user?.role === "class";
 
   const [schoolSheetOpen, setSchoolSheetOpen] = useState(false);
@@ -90,14 +92,13 @@ const Topbar = ({ onMenuClick }) => {
         position="fixed"
         elevation={0}
         sx={{
-          bgcolor: isDark ? alpha("#0F172A", 0.92) : alpha("#FFFFFF", 0.92),
-          backdropFilter: "blur(12px)",
-          WebkitBackdropFilter: "blur(12px)",
+          bgcolor: tk.bar,
+          backdropFilter: "saturate(180%) blur(20px)",
+          WebkitBackdropFilter: "saturate(180%) blur(20px)",
           color: "text.primary",
           zIndex: (t) => t.zIndex.drawer + 1,
           width: "100%",
-          borderBottom: "1px solid",
-          borderColor: "divider",
+          borderBottom: `1px solid ${tk.line}`,
         }}
       >
         <Toolbar
@@ -137,17 +138,16 @@ const Topbar = ({ onMenuClick }) => {
           >
             <Box
               sx={{
-                width: 32,
-                height: 32,
-                borderRadius: 1.5,
+                width: 36,
+                height: 36,
+                borderRadius: "11px",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 flexShrink: 0,
-                bgcolor: isDark ? alpha("#fff", 0.95) : alpha("#0F172A", 0.04),
-                border: "1px solid",
-                borderColor: "divider",
-                p: 0.4,
+                bgcolor: "#FFFFFF",
+                boxShadow: tk.shadow,
+                p: 0.5,
               }}
             >
               {SCHOOL_LOGO && (
@@ -234,13 +234,14 @@ const Topbar = ({ onMenuClick }) => {
               <Chip
                 label={sessionName}
                 size="small"
-                variant="outlined"
                 sx={{
-                  height: 24,
+                  height: 28,
                   fontWeight: 600,
-                  fontSize: "0.68rem",
-                  borderColor: "divider",
-                  color: "text.secondary",
+                  fontSize: "0.75rem",
+                  borderRadius: 999,
+                  bgcolor: tk.card,
+                  boxShadow: tk.shadow,
+                  color: tk.ink,
                 }}
               />
             )}
@@ -252,7 +253,7 @@ const Topbar = ({ onMenuClick }) => {
                   height: 22,
                   fontWeight: 700,
                   fontSize: "0.62rem",
-                  bgcolor: isDark ? alpha("#fff", 0.06) : "#F1F5F9",
+                  bgcolor: tk.card,
                   color: "text.secondary",
                   "& .MuiChip-label": { px: 0.75 },
                 }}
@@ -265,7 +266,7 @@ const Topbar = ({ onMenuClick }) => {
                 onClick={toggleTheme}
                 size="small"
                 aria-label="Toggle theme"
-                sx={{ color: "text.secondary", mr: 0.5 }}
+                sx={{ color: tk.mute, mr: 0.5 }}
               >
                 {isDark ? (
                   <LightModeOutlinedIcon sx={{ fontSize: 20 }} />
@@ -285,9 +286,9 @@ const Topbar = ({ onMenuClick }) => {
                   color: "error.main",
                   border: "1px solid",
                   borderColor: alpha(theme.palette.error.main, 0.35),
-                  borderRadius: 2,
-                  width: 34,
-                  height: 34,
+                  borderRadius: "50%",
+                  width: 36,
+                  height: 36,
                   "&:hover": { bgcolor: alpha(theme.palette.error.main, 0.1) },
                 }}
               >
