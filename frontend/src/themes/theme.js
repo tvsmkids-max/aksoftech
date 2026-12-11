@@ -28,7 +28,10 @@ const SHARED_COMPONENTS = {
               ? "0 0 0 1px rgba(255,255,255,0.06)"
               : "0 1px 2px rgba(0,0,0,0.04), 0 6px 20px rgba(0,0,0,0.05)",
         },
-        "&.MuiPaper-outlined": { border: `1px solid ${theme.palette.divider}`, boxShadow: "none" },
+        "&.MuiPaper-outlined": {
+          border: `1px solid ${theme.palette.divider}`,
+          boxShadow: "none",
+        },
       }),
     },
   },
@@ -37,14 +40,19 @@ const SHARED_COMPONENTS = {
       root: { borderRadius: 999, padding: "7px 20px", boxShadow: "none" },
       sizeSmall: { padding: "4px 14px" },
       sizeLarge: { padding: "10px 26px" },
-      contained: { boxShadow: "none", "&:hover": { boxShadow: "none", opacity: 0.92 } },
+      contained: {
+        boxShadow: "none",
+        "&:hover": { boxShadow: "none", opacity: 0.92 },
+      },
     },
   },
   MuiToggleButton: {
     styleOverrides: { root: { textTransform: "none", fontWeight: 600 } },
   },
   MuiTextField: {
-    styleOverrides: { root: { "& .MuiOutlinedInput-root": { borderRadius: 12 } } },
+    styleOverrides: {
+      root: { "& .MuiOutlinedInput-root": { borderRadius: 12 } },
+    },
   },
   MuiOutlinedInput: {
     styleOverrides: { root: { borderRadius: 12 } },

@@ -4,7 +4,6 @@ import { lightTheme, darkTheme } from "../themes/theme";
 import { storage } from "../utils/storageUtils";
 import { ThemeContext } from "./contexts";
 
-
 const THEME_MODES = {
   LIGHT: "light",
   DARK: "dark",
@@ -19,7 +18,8 @@ export const ThemeProvider = ({ children }) => {
     }
     // No saved choice: follow the device setting
     try {
-      if (window.matchMedia?.("(prefers-color-scheme: dark)").matches) return THEME_MODES.DARK;
+      if (window.matchMedia?.("(prefers-color-scheme: dark)").matches)
+        return THEME_MODES.DARK;
     } catch {
       // ignore
     }

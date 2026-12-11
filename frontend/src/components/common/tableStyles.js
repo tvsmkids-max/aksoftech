@@ -17,7 +17,12 @@ export const gridTableSx = {
   "& tbody tr:last-child > td, & tfoot tr:last-child > td": { borderBottom: 0 },
   "& thead th": { bgcolor: headBg, fontWeight: 700 },
   "@media (max-width:899.95px)": {
-    "& tr > :first-of-type": { position: "sticky", left: 0, zIndex: 1, bgcolor: "background.paper" },
+    "& tr > :first-of-type": {
+      position: "sticky",
+      left: 0,
+      zIndex: 1,
+      bgcolor: "background.paper",
+    },
     "& thead tr > :first-of-type": { bgcolor: headBg, zIndex: 2 },
   },
 };

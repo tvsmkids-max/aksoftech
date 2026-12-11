@@ -26,7 +26,8 @@ const WeeklyBackupBanner = () => {
     try {
       const dismissedAt = localStorage.getItem(DISMISS_KEY);
       if (!dismissedAt) return false;
-      if (Date.now() - parseInt(dismissedAt, 10) < DISMISS_DURATION_MS) return true;
+      if (Date.now() - parseInt(dismissedAt, 10) < DISMISS_DURATION_MS)
+        return true;
       localStorage.removeItem(DISMISS_KEY);
     } catch {
       // localStorage unavailable
