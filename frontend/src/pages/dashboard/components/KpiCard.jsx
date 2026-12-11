@@ -22,11 +22,11 @@ const KpiCard = ({
   // Color palette mapping
   const palette = {
     primary: {
-      bg: isDark ? "rgba(59,130,246,0.12)" : "#F0F4FF",
-      iconBg: isDark ? "rgba(59,130,246,0.2)" : "#DBEAFE",
-      iconColor: isDark ? "#60A5FA" : "#1E4D98",
-      text: isDark ? "#93C5FD" : "#1E4D98",
-      border: isDark ? "rgba(59,130,246,0.3)" : "#BFDBFE",
+      bg: isDark ? "rgba(155, 133, 222,0.12)" : "#F4F0FB",
+      iconBg: isDark ? "rgba(155, 133, 222,0.2)" : "#EFEAF8",
+      iconColor: isDark ? "#60A5FA" : "#654EA3",
+      text: isDark ? "#C4B5F0" : "#654EA3",
+      border: isDark ? "rgba(155, 133, 222,0.3)" : "#BFDBFE",
     },
     success: {
       bg: isDark ? "rgba(34,197,94,0.12)" : "#E6F4EA",

@@ -35,7 +35,7 @@ const BottomNav = ({ activePage, onChange, alertCount = 0 }) => {
         zIndex: 100,
         borderTop: "1px solid",
         borderColor: "divider",
-        bgcolor: isDark ? "#0F172A" : "#FFFFFF",
+        bgcolor: isDark ? "#131317" : "#FFFFFF",
         boxShadow: isDark
           ? "0 -4px 20px rgba(0,0,0,0.4)"
           : "0 -4px 12px rgba(0,0,0,0.08)",
@@ -56,7 +56,7 @@ const BottomNav = ({ activePage, onChange, alertCount = 0 }) => {
             color: "text.secondary",
             transition: "all 0.2s",
             "&.Mui-selected": {
-              color: isDark ? "#93C5FD" : "#1E4D98",
+              color: isDark ? "#C4B5F0" : "#654EA3",
               fontWeight: 700,
               "& .MuiBottomNavigationAction-label": {
                 fontWeight: 700,

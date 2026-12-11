@@ -56,7 +56,7 @@ const UnauthorizedPage = () => {
           borderColor: isDark
             ? "rgba(255, 255, 255, 0.08)"
             : "rgba(0, 0, 0, 0.08)",
-          bgcolor: isDark ? "#1E293B" : "#FFFFFF",
+          bgcolor: isDark ? "#1C1C21" : "#FFFFFF",
         }}
       >
         {/* Friendly Security Lock Icon */}
@@ -88,7 +88,7 @@ const UnauthorizedPage = () => {
           variant="h5"
           fontWeight={700}
           letterSpacing="-0.5px"
-          sx={{ mb: 1.5, color: isDark ? "#F1F5F9" : "#0F172A" }}
+          sx={{ mb: 1.5, color: isDark ? "#EFEFF4" : "#131317" }}
         >
           Admin Access Required
         </Typography>
@@ -97,7 +97,7 @@ const UnauthorizedPage = () => {
         <Typography
           variant="body2"
           sx={{
-            color: isDark ? "#94A3B8" : "#64748B",
+            color: isDark ? "#9A9AA2" : "#64748B",
             mb: 4,
             lineHeight: 1.6,
             maxWidth: "380px",
@@ -115,7 +115,7 @@ const UnauthorizedPage = () => {
               p: 2.5,
               mb: 4,
               borderRadius: "12px",
-              bgcolor: isDark ? "rgba(15, 23, 42, 0.4)" : "#F8FAFC",
+              bgcolor: isDark ? "rgba(19, 19, 23, 0.4)" : "#F5F5F7",
               border: "1px solid",
               borderColor: isDark
                 ? "rgba(255, 255, 255, 0.04)"
@@ -187,7 +187,7 @@ const UnauthorizedPage = () => {
             startIcon={<HomeOutlinedIcon />}
             onClick={() => navigate(dashboardPath)}
             sx={{
-              background: "#0D1B3E",
+              background: "#4B3880",
               color: "#FFFFFF",
               fontWeight: 700,
               textTransform: "none",

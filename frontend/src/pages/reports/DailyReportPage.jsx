@@ -612,7 +612,7 @@ const DailyReportPage = () => {
                               fontWeight: 700,
                               fontSize: "0.7rem",
                               textTransform: "uppercase",
-                              bgcolor: isDark ? "#1E293B" : "#F8FAFC",
+                              bgcolor: isDark ? "#1C1C21" : "#F5F5F7",
                               width: 65,
                               py: 1.2,
                             }}
@@ -624,7 +624,7 @@ const DailyReportPage = () => {
                               fontWeight: 700,
                               fontSize: "0.7rem",
                               textTransform: "uppercase",
-                              bgcolor: isDark ? "#1E293B" : "#F8FAFC",
+                              bgcolor: isDark ? "#1C1C21" : "#F5F5F7",
                               py: 1.2,
                             }}
                           >
@@ -635,7 +635,7 @@ const DailyReportPage = () => {
                               fontWeight: 700,
                               fontSize: "0.7rem",
                               textTransform: "uppercase",
-                              bgcolor: isDark ? "#1E293B" : "#F8FAFC",
+                              bgcolor: isDark ? "#1C1C21" : "#F5F5F7",
                               py: 1.2,
                             }}
                           >
@@ -647,7 +647,7 @@ const DailyReportPage = () => {
                               fontWeight: 700,
                               fontSize: "0.7rem",
                               textTransform: "uppercase",
-                              bgcolor: isDark ? "#1E293B" : "#F8FAFC",
+                              bgcolor: isDark ? "#1C1C21" : "#F5F5F7",
                               py: 1.2,
                               width: 100,
                             }}
@@ -1007,7 +1007,7 @@ const ClassCard = memo(({ cls, isDark, onClick }) => {
           transform: "none",
           boxShadow: isDark
             ? "0 12px 24px rgba(0,0,0,0.4)"
-            : "0 12px 24px rgba(15,23,42,0.06)",
+            : "0 12px 24px rgba(19, 19, 23,0.06)",
         },
       }}
     >

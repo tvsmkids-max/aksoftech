@@ -279,7 +279,7 @@ const StudentImportDialog = ({ open, onClose, onImported }) => {
                 disabled={downloading}
                 sx={{
                   background:
-                    "#0D1B3E",
+                    "#4B3880",
                   px: 4,
                   py: 1.5,
                   fontWeight: 700,
@@ -338,7 +338,7 @@ const StudentImportDialog = ({ open, onClose, onImported }) => {
                   cursor: "pointer",
                   border: "2px dashed",
                   borderColor: isDragActive ? "primary.main" : "divider",
-                  bgcolor: isDragActive ? "#F0F4FF" : "#F8FAFF",
+                  bgcolor: isDragActive ? "#F4F0FB" : "#F8FAFF",
                   transition: "all 0.2s",
                   "&:hover": {
                     borderColor: "primary.main",
@@ -891,7 +891,7 @@ const StudentImportDialog = ({ open, onClose, onImported }) => {
                 onClick={() => setActiveStep(1)}
                 sx={{
                   background:
-                    "#0D1B3E",
+                    "#4B3880",
                 }}
               >
                 Next: Upload File
@@ -912,7 +912,7 @@ const StudentImportDialog = ({ open, onClose, onImported }) => {
                 disabled={!file || validating}
                 sx={{
                   background:
-                    "#0D1B3E",
+                    "#4B3880",
                 }}
               >
                 {validating ? "Validating..." : "Validate File"}

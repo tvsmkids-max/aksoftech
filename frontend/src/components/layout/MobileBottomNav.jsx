@@ -413,7 +413,7 @@ const MobileBottomNav = () => {
                   bgcolor: active
                     ? isDark
                       ? alpha(theme.palette.primary.main, 0.12)
-                      : "#F0F4FF"
+                      : "#F4F0FB"
                     : "transparent",
                 }}
               >

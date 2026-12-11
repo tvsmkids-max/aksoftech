@@ -72,7 +72,7 @@ const KpiCard = ({
 
   let arrow = null;
   let deltaColor = "text.secondary";
-  let deltaBg = isDark ? alpha("#94A3B8", 0.1) : "#F1F5F9";
+  let deltaBg = isDark ? alpha("#9A9AA2", 0.1) : "#EFEFF4";
 
   if (isPositive) {
     arrow = <TrendingUpIcon sx={{ fontSize: 12 }} />;
@@ -217,11 +217,11 @@ const STATUS_CONFIG = {
   excellent: { dot: "#16A34A" },
   good: { dot: "#F59E0B" },
   low: { dot: "#DC2626" },
-  notMarked: { dot: "#94A3B8" },
+  notMarked: { dot: "#9A9AA2" },
 };
 
 const headSx = (isDark) => ({
-  bgcolor: isDark ? "#111827" : "#F8FAFC",
+  bgcolor: isDark ? "#111827" : "#F5F5F7",
   fontWeight: 700,
   fontSize: "0.72rem",
   textTransform: "uppercase",
@@ -657,7 +657,7 @@ const TodayPage = ({ secretKey }) => {
           subtext="Students marked in range"
           delta={kpis.coverage.delta}
           icon={<EventNoteIcon fontSize="small" />}
-          color="#2563EB"
+          color="#654EA3"
           sparkline={kpis.coverage.sparkline}
           isDark={isDark}
         />
@@ -851,7 +851,7 @@ const TodayPage = ({ secretKey }) => {
                             minWidth: 34,
                             height: 28,
                             borderRadius: 1.5,
-                            bgcolor: isDark ? alpha("#fff", 0.05) : "#F1F5F9",
+                            bgcolor: isDark ? alpha("#fff", 0.05) : "#EFEFF4",
                             color: "text.primary",
                             fontWeight: 700,
                             fontSize: "0.9rem",
@@ -1024,14 +1024,14 @@ const TodayPage = ({ secretKey }) => {
                     x2="0"
                     y2="1"
                   >
-                    <stop offset="5%" stopColor="#2563EB" stopOpacity={0.3} />
-                    <stop offset="95%" stopColor="#2563EB" stopOpacity={0} />
+                    <stop offset="5%" stopColor="#654EA3" stopOpacity={0.3} />
+                    <stop offset="95%" stopColor="#654EA3" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid
                   strokeDasharray="3 3"
                   vertical={false}
-                  stroke={isDark ? "#334155" : "#E2E8F0"}
+                  stroke={isDark ? "#3A3A42" : "#E2E8F0"}
                 />
                 <XAxis
                   dataKey="date"
@@ -1053,19 +1053,19 @@ const TodayPage = ({ secretKey }) => {
                     boxShadow: "0 4px 20px rgba(0,0,0,0.15)",
                     fontWeight: 700,
                   }}
-                  itemStyle={{ color: "#2563EB" }}
+                  itemStyle={{ color: "#654EA3" }}
                 />
                 <Line
                   type="monotone"
                   dataKey="percentage"
                   name="Attendance %"
-                  stroke="#2563EB"
+                  stroke="#654EA3"
                   strokeWidth={3}
                   dot={{
                     r: 4,
                     fill: theme.palette.background.paper,
                     strokeWidth: 2,
-                    stroke: "#2563EB",
+                    stroke: "#654EA3",
                   }}
                   activeDot={{ r: 6 }}
                 />

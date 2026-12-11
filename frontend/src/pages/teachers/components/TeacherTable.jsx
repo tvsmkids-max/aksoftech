@@ -160,7 +160,7 @@ const TeacherTable = ({
   onSort,
 }) => {
   const { isDark } = useThemeMode();
-  const headerBg = isDark ? alpha("#fff", 0.04) : "#F8FAFC";
+  const headerBg = isDark ? alpha("#fff", 0.04) : "#F5F5F7";
 
   const cellStyles = {
     py: 0.7,
@@ -261,7 +261,7 @@ const TeacherTable = ({
                       sx={{
                         fontFamily: "monospace",
                         fontSize: "0.8rem",
-                        color: isDark ? "#93C5FD" : "#1E4D98",
+                        color: isDark ? "#C4B5F0" : "#654EA3",
                       }}
                     >
                       {String(index + 1).padStart(2, "0")}
@@ -342,9 +342,9 @@ const TeacherTable = ({
                             size="small"
                             sx={{
                               bgcolor: isDark
-                                ? "rgba(59, 130, 246, 0.15)"
-                                : "#E0EBFF",
-                              color: isDark ? "#93C5FD" : "#1E4D98",
+                                ? "rgba(155, 133, 222, 0.15)"
+                                : "#EFEAF8",
+                              color: isDark ? "#C4B5F0" : "#654EA3",
                               fontSize: "0.65rem",
                               height: 18,
                               fontWeight: 700,

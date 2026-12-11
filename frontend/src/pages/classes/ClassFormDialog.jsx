@@ -262,7 +262,7 @@ const ClassFormDialog = ({
               )
             }
             sx={{
-              background: "#0D1B3E",
+              background: "#4B3880",
             }}
           >
             {editingClass ? "Update Class" : "Create Class"}

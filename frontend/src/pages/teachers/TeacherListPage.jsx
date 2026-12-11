@@ -247,7 +247,7 @@ const TeacherListPage = () => {
                   display: "flex",
                   alignItems: "center",
                   gap: 0.8,
-                  boxShadow: "0 4px 12px rgba(13,27,62,0.2)",
+                  boxShadow: "0 4px 12px rgba(75, 56, 128,0.2)",
                 }}
               >
                 <CircularProgress size={10} sx={{ color: "white" }} />

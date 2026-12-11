@@ -259,7 +259,7 @@ const StudentTable = ({
   onSort,
 }) => {
   const { isDark } = useThemeMode();
-  const headerBg = isDark ? alpha("#fff", 0.04) : "#F8FAFC";
+  const headerBg = isDark ? alpha("#fff", 0.04) : "#F5F5F7";
 
   // ✅ REDUCED ROW HEIGHT STYLES — py: 0.7 instead of 0.9 for tighter compact look
   const cellStyles = {

@@ -130,7 +130,7 @@ const MobileSortMenu = ({ sortBy, sortOrder, onSort, totalCount }) => {
             py: 1.25,
             borderBottom: "1px solid",
             borderColor: "divider",
-            bgcolor: isDark ? alpha("#fff", 0.02) : "#FAFBFC",
+            bgcolor: isDark ? alpha("#fff", 0.02) : "#FAFAFC",
           }}
         >
           <Typography

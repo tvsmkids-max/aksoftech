@@ -181,14 +181,14 @@ const StudentPicker = ({
                   borderColor: "divider",
                   bgcolor: isSelected
                     ? isDark
-                      ? "rgba(59,130,246,0.12)"
+                      ? "rgba(155, 133, 222,0.12)"
                       : "primary.50"
                     : "transparent",
                   transition: "background-color 0.15s",
                   "&:hover": {
                     bgcolor: isSelected
                       ? isDark
-                        ? "rgba(59,130,246,0.18)"
+                        ? "rgba(155, 133, 222,0.18)"
                         : "primary.100"
                       : "action.hover",
                   },
@@ -207,8 +207,8 @@ const StudentPicker = ({
                   size="small"
                   sx={{
                     minWidth: 40,
-                    bgcolor: isDark ? "rgba(59,130,246,0.2)" : "#E0EBFF",
-                    color: isDark ? "#93C5FD" : "#1E4D98",
+                    bgcolor: isDark ? "rgba(155, 133, 222,0.2)" : "#EFEAF8",
+                    color: isDark ? "#C4B5F0" : "#654EA3",
                     fontWeight: 700,
                     fontSize: "0.72rem",
                   }}
@@ -219,7 +219,7 @@ const StudentPicker = ({
                     width: 36,
                     height: 36,
                     bgcolor:
-                      student.gender === "Female" ? "#EC4899" : "#1E4D98",
+                      student.gender === "Female" ? "#EC4899" : "#654EA3",
                     fontSize: "0.85rem",
                     fontWeight: 700,
                     flexShrink: 0,

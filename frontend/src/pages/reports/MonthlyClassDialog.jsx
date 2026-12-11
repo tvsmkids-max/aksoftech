@@ -95,8 +95,8 @@ const StatusCell = ({ status, isDark, isSunday }) => {
     if (status === "-" || isSunday) {
       return {
         label: "—",
-        color: isDark ? "#6B7280" : "#94A3B8",
-        bg: isDark ? alpha("#fff", 0.03) : "#F1F5F9",
+        color: isDark ? "#6B7280" : "#9A9AA2",
+        bg: isDark ? alpha("#fff", 0.03) : "#EFEFF4",
       };
     }
     return {
@@ -292,7 +292,7 @@ const MonthlyClassDialog = ({
         component="div"
         sx={{
           p: 0,
-          background: "#0D1B3E",
+          background: "#4B3880",
           color: "white",
           position: "sticky",
           top: 0,
@@ -420,7 +420,7 @@ const MonthlyClassDialog = ({
               sx={{
                 px: { xs: 1.5, sm: 2 },
                 py: 1.25,
-                bgcolor: isDark ? "#1E293B" : "#FFFFFF",
+                bgcolor: isDark ? "#1C1C21" : "#FFFFFF",
                 borderBottom: "1px solid",
                 borderColor: "divider",
                 flexShrink: 0,
@@ -543,7 +543,7 @@ const MonthlyClassDialog = ({
               sx={{
                 px: { xs: 1.5, sm: 2 },
                 py: 0.75,
-                bgcolor: isDark ? alpha("#fff", 0.02) : "#F8FAFC",
+                bgcolor: isDark ? alpha("#fff", 0.02) : "#F5F5F7",
                 borderBottom: "1px solid",
                 borderColor: "divider",
                 flexShrink: 0,
@@ -576,8 +576,8 @@ const MonthlyClassDialog = ({
                 />
                 <LegendBox
                   letter="—"
-                  bg="#F1F5F9"
-                  color="#94A3B8"
+                  bg="#EFEFF4"
+                  color="#9A9AA2"
                   label="Sunday / Non-working"
                 />
               </Stack>
@@ -598,7 +598,7 @@ const MonthlyClassDialog = ({
                 py: 1,
                 borderTop: "1px solid",
                 borderColor: "divider",
-                bgcolor: isDark ? "#1E293B" : "#FFFFFF",
+                bgcolor: isDark ? "#1C1C21" : "#FFFFFF",
                 flexShrink: 0,
               }}
             >
@@ -623,7 +623,7 @@ const MonthlyClassDialog = ({
 //  Mobile: hides Scholar column, sticky Name + Father only
 // ═══════════════════════════════════════════════════════════════════
 const CalendarTable = ({ students, dates, isDark, isMobile }) => {
-  const stickyBg = isDark ? "#1E293B" : "#FFFFFF";
+  const stickyBg = isDark ? "#1C1C21" : "#FFFFFF";
   const headerBg = isDark ? "#131317" : "#EFEFF4";
 
   const scholarWidth = 90;

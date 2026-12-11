@@ -486,7 +486,7 @@ const RegisterSummaryCard = ({ register, dateFrom, dateTo, isDark }) => {
         <Box
           sx={{
             p: { xs: 2.5, sm: 3 },
-            bgcolor: isDark ? "rgba(255,255,255,0.02)" : "#FAFBFC",
+            bgcolor: isDark ? "rgba(255,255,255,0.02)" : "#FAFAFC",
             borderBottom: "1px solid",
             borderColor: "divider",
             display: "flex",

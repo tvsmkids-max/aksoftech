@@ -118,7 +118,7 @@ const ClassAttendanceDialog = ({
         component="div"
         sx={{
           p: 0,
-          background: "#0D1B3E",
+          background: "#4B3880",
           color: "white",
         }}
       >
@@ -318,7 +318,7 @@ const ClassAttendanceDialog = ({
                       textTransform: "uppercase",
                       width: 65,
                       py: 1,
-                      bgcolor: isDark ? "#1E293B" : "#F8FAFC",
+                      bgcolor: isDark ? "#1C1C21" : "#F5F5F7",
                     }}
                   >
                     S.NO.
@@ -330,7 +330,7 @@ const ClassAttendanceDialog = ({
                       textTransform: "uppercase",
                       width: 100,
                       py: 1,
-                      bgcolor: isDark ? "#1E293B" : "#F8FAFC",
+                      bgcolor: isDark ? "#1C1C21" : "#F5F5F7",
                     }}
                   >
                     Scholar
@@ -341,7 +341,7 @@ const ClassAttendanceDialog = ({
                       fontSize: "0.68rem",
                       textTransform: "uppercase",
                       py: 1,
-                      bgcolor: isDark ? "#1E293B" : "#F8FAFC",
+                      bgcolor: isDark ? "#1C1C21" : "#F5F5F7",
                     }}
                   >
                     Name
@@ -352,7 +352,7 @@ const ClassAttendanceDialog = ({
                       fontSize: "0.68rem",
                       textTransform: "uppercase",
                       py: 1,
-                      bgcolor: isDark ? "#1E293B" : "#F8FAFC",
+                      bgcolor: isDark ? "#1C1C21" : "#F5F5F7",
                     }}
                   >
                     Father Name
@@ -365,7 +365,7 @@ const ClassAttendanceDialog = ({
                         textTransform: "uppercase",
                         width: 110,
                         py: 1,
-                        bgcolor: isDark ? "#1E293B" : "#F8FAFC",
+                        bgcolor: isDark ? "#1C1C21" : "#F5F5F7",
                       }}
                     >
                       Mobile
@@ -379,7 +379,7 @@ const ClassAttendanceDialog = ({
                       textTransform: "uppercase",
                       width: 70,
                       py: 1,
-                      bgcolor: isDark ? "#1E293B" : "#F8FAFC",
+                      bgcolor: isDark ? "#1C1C21" : "#F5F5F7",
                     }}
                   >
                     Status
@@ -492,7 +492,7 @@ const ClassAttendanceDialog = ({
               py: 1.5,
               borderTop: "1px solid",
               borderColor: "divider",
-              bgcolor: isDark ? alpha("#fff", 0.02) : "#FAFBFC",
+              bgcolor: isDark ? alpha("#fff", 0.02) : "#FAFAFC",
               position: "sticky",
               bottom: 0,
             }}

@@ -612,7 +612,7 @@ const MarkAttendancePage = () => {
                     sx={{
                       width: 34,
                       height: 34,
-                      bgcolor: isDark ? alpha("#fff", 0.06) : "#F1F5F9",
+                      bgcolor: isDark ? alpha("#fff", 0.06) : "#EFEFF4",
                       color: "text.secondary",
                       borderRadius: 1.5,
                       "&:hover": {
@@ -902,7 +902,7 @@ const MarkAttendancePage = () => {
                         sx={{
                           fontWeight: 700,
                           fontSize: "0.7rem",
-                          bgcolor: isDark ? alpha("#fff", 0.04) : "#F8FAFC",
+                          bgcolor: isDark ? alpha("#fff", 0.04) : "#F5F5F7",
                           width: 65,
                           textTransform: "uppercase",
                           color: "text.secondary",
@@ -915,7 +915,7 @@ const MarkAttendancePage = () => {
                         sx={{
                           fontWeight: 700,
                           fontSize: "0.7rem",
-                          bgcolor: isDark ? alpha("#fff", 0.04) : "#F8FAFC",
+                          bgcolor: isDark ? alpha("#fff", 0.04) : "#F5F5F7",
                           textTransform: "uppercase",
                         }}
                       >
@@ -932,7 +932,7 @@ const MarkAttendancePage = () => {
                         sx={{
                           fontWeight: 700,
                           fontSize: "0.7rem",
-                          bgcolor: isDark ? alpha("#fff", 0.04) : "#F8FAFC",
+                          bgcolor: isDark ? alpha("#fff", 0.04) : "#F5F5F7",
                           width: 120,
                           minWidth: 100,
                           whiteSpace: "nowrap",
@@ -955,7 +955,7 @@ const MarkAttendancePage = () => {
                         sx={{
                           fontWeight: 700,
                           fontSize: "0.7rem",
-                          bgcolor: isDark ? alpha("#fff", 0.04) : "#F8FAFC",
+                          bgcolor: isDark ? alpha("#fff", 0.04) : "#F5F5F7",
                           width: 110,
                           textTransform: "uppercase",
                           color: "text.secondary",

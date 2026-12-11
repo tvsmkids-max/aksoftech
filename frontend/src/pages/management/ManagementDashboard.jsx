@@ -66,7 +66,7 @@ const ManagementDashboard = () => {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          bgcolor: isDark ? "#0F172A" : "#F8FAFC",
+          bgcolor: isDark ? "#131317" : "#F5F5F7",
           gap: 2,
         }}
       >
@@ -102,7 +102,7 @@ const ManagementDashboard = () => {
     <Box
       sx={{
         minHeight: "100vh",
-        bgcolor: isDark ? "#0F172A" : "#F8FAFC",
+        bgcolor: isDark ? "#131317" : "#F5F5F7",
         display: "flex",
         flexDirection: "column",
       }}
@@ -153,7 +153,7 @@ const ManagementDashboard = () => {
             © {new Date().getFullYear()} · Developed by{" "}
             <Box
               component="span"
-              sx={{ fontWeight: 700, color: isDark ? "#93C5FD" : "#1E4D98" }}
+              sx={{ fontWeight: 700, color: isDark ? "#C4B5F0" : "#654EA3" }}
             >
               Abhishek
             </Box>

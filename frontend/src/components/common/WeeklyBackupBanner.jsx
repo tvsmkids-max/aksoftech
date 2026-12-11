@@ -67,8 +67,8 @@ const WeeklyBackupBanner = () => {
   if (!neverBackedUp && (daysSince === null || daysSince < 7)) return null;
 
   const title = neverBackedUp
-    ? "💾 Create your first backup"
-    : `💾 Weekly backup reminder`;
+    ? "Create your first backup"
+    : `Weekly backup reminder`;
 
   const message = neverBackedUp
     ? "Protect your school data by creating a backup. Takes less than a minute."

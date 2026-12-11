@@ -116,7 +116,7 @@ const HolidayTable = ({ holidays, isAdmin, onEdit, onDelete }) => {
     fontSize: "0.68rem",
     textTransform: "uppercase",
     letterSpacing: "0.05em",
-    bgcolor: isDark ? "#1E293B" : "#F8FAFC",
+    bgcolor: isDark ? "#1C1C21" : "#F5F5F7",
     color: "text.secondary",
     borderBottom: "1px solid",
     borderColor: "divider",

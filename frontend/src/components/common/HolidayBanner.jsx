@@ -47,7 +47,7 @@ const HolidayBanner = ({
         subtitle: holiday?.type || "Holiday",
         message:
           holiday?.description ||
-          `Happy ${holiday?.name || "Holiday"}! 🎉 No attendance required today.`,
+          `Happy ${holiday?.name || "Holiday"}! No attendance required today.`,
       }
     : {
         color: "#0EA5E9",

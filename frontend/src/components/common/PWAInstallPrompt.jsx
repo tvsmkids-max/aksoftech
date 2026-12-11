@@ -85,11 +85,11 @@ const PWAInstallPrompt = () => {
     >
       <Box
         sx={{
-          background: "#0D1B3E",
+          background: "#4B3880",
           color: "white",
           borderRadius: 3,
           p: 2,
-          boxShadow: "0 12px 32px rgba(13,27,62,0.4)",
+          boxShadow: "0 12px 32px rgba(75, 56, 128,0.4)",
           border: "1px solid rgba(255,255,255,0.1)",
           width: "100%",
           position: "relative",
@@ -125,7 +125,7 @@ const PWAInstallPrompt = () => {
               boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
             }}
           >
-            <SchoolOutlinedIcon sx={{ color: "#0D1B3E", fontSize: 24 }} />
+            <SchoolOutlinedIcon sx={{ color: "#4B3880", fontSize: 24 }} />
           </Avatar>
 
           <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -157,7 +157,7 @@ const PWAInstallPrompt = () => {
                 onClick={handleInstall}
                 sx={{
                   bgcolor: "#F5A623",
-                  color: "#0D1B3E",
+                  color: "#4B3880",
                   fontWeight: 700,
                   fontSize: "0.78rem",
                   textTransform: "none",

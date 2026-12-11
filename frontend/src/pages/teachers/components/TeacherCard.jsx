@@ -67,7 +67,7 @@ const TeacherCard = ({ teacher, onEdit, onResetPassword, onDelete }) => {
         "&:hover": {
           borderColor: "primary.main",
           transform: "none",
-          boxShadow: "0 8px 16px rgba(13,27,62,0.12)",
+          boxShadow: "0 8px 16px rgba(75, 56, 128,0.12)",
         },
       }}
     >
@@ -282,7 +282,7 @@ const TeacherCard = ({ teacher, onEdit, onResetPassword, onDelete }) => {
                   size="small"
                   sx={{
                     bgcolor: (t) => alpha(t.palette.info.main, 0.14),
-                    color: "#1E4D98",
+                    color: "#654EA3",
                     fontSize: "0.65rem",
                     height: 20,
                     fontWeight: 700,
