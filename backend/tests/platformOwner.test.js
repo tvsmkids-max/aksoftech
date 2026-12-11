@@ -51,13 +51,14 @@ class FakeSchool {
 }
 FakeSchool.SCHOOL_STATUS = { ACTIVE: "active", SUSPENDED: "suspended" };
 stub("models/School.model", FakeSchool);
+stub("services/schoolUser.service", { _createAdmin: async () => ({}), _audit: async () => {} });
 const schools = fresh("services/school.service");
 
 test("school create validates code, name and uniqueness", async () => {
   await assert.rejects(() => schools.create("o", { code: "a", name: "X" }), /2–12/);
   await assert.rejects(() => schools.create("o", { code: "TV SM", name: "X" }), /2–12/);
   await assert.rejects(() => schools.create("o", { code: "TVSM", name: "  " }), /name is required/);
-  const s = await schools.create("o", { code: "tvsm", name: "TVSM School", udiseCode: "1", nameLines: ["A", "B"] });
+  const s = await schools.create("o", { code: "tvsm", name: "TVSM School", udiseCode: "1", nameLines: ["A", "B"], adminName: "Principal", adminPassword: "Str0ng!Pass" });
   assert.strictEqual(s.code, "TVSM");
   await assert.rejects(() => schools.create("o", { code: "TVSM", name: "Again" }), /already used/);
   await assert.rejects(() => schools.create("o", { code: "ABC", name: "Z", nameLines: ["1", "2", "3"] }), /at most 2/);

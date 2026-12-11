@@ -29,7 +29,7 @@ const resolveForSchoolId = async (schoolId) => {
     ? await cached(`id:${userSchoolId}`, () => School.findById(userSchoolId).lean())
     : await cached(`code:${defaultCode}`, () => School.findOne({ code: defaultCode }).lean());
   if (!school) throw fail("This school is not set up yet. Please contact support.", 503);
-  if (school.status !== "active") throw fail("This school's access is suspended. Please contact support.", 403);
+  if (school.status !== "active") throw fail(school.status === "archived" ? "This school is no longer active. Please contact support." : "This school's access is suspended. Please contact support.", 403);
   return { school, isDefault: school.code === defaultCode };
 };
 
@@ -39,7 +39,7 @@ const resolveByCode = async (rawCode) => {
   if (!/^[A-Z0-9]{2,12}$/.test(code) || isOwnerCode(code)) throw fail("School code not recognised", 404);
   const school = await cached(`code:${code}`, () => School.findOne({ code }).lean());
   if (!school) throw fail("School code not recognised", 404);
-  if (school.status !== "active") throw fail("This school's access is suspended. Please contact support.", 403);
+  if (school.status !== "active") throw fail(school.status === "archived" ? "This school is no longer active. Please contact support." : "This school's access is suspended. Please contact support.", 403);
   return { school, isDefault: school.code === tenancy.defaultSchoolCode() };
 };
 

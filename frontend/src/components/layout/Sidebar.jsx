@@ -96,6 +96,7 @@ const adminNav = [
     icon: <AdminPanelSettingsOutlinedIcon />,
     children: [
       { label: "User Management", path: "/users" },
+      { label: "Notices", path: "/notices" },
       { label: "Activity Logs", path: "/activity-logs" },
     ],
   },

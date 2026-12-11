@@ -148,17 +148,33 @@ class ExamService {
 
   async update(id, body, user, req) {
     const exam = await this._getExam(id);
-    if (
-      ![
-        EXAM_STATUS.DRAFT,
-        EXAM_STATUS.CONFIGURATION_PENDING,
-        EXAM_STATUS.SCHEDULED,
-      ].includes(exam.status)
-    ) {
-      throwError(
-        `Examination details cannot be edited while status is ${label(exam.status)}`,
-        409,
+    const fullyEditable = [
+      EXAM_STATUS.DRAFT,
+      EXAM_STATUS.CONFIGURATION_PENDING,
+      EXAM_STATUS.SCHEDULED,
+    ].includes(exam.status);
+    if (!fullyEditable) {
+      // Once started, only the start/end dates may change (not after results are published).
+      if (exam.status === EXAM_STATUS.RESULTS_PUBLISHED) {
+        throwError(
+          `Examination dates cannot be changed once results are published`,
+          409,
+        );
+      }
+      const other = Object.keys(body).filter(
+        (k) => !["startDate", "endDate"].includes(k),
       );
+      if (other.length > 0) {
+        throwError(
+          `Only the examination dates can be edited while status is ${label(exam.status)}`,
+          409,
+        );
+      }
+      const start = body.startDate !== undefined ? body.startDate : exam.startDate;
+      const end = body.endDate !== undefined ? body.endDate : exam.endDate;
+      if (!start || !end) {
+        throwError("Start and end dates are required once an examination has started", 400);
+      }
     }
     if (
       body.examType &&

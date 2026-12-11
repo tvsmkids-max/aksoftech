@@ -2,7 +2,7 @@
 
 const mongoose = require("mongoose");
 
-const SCHOOL_STATUS = Object.freeze({ ACTIVE: "active", SUSPENDED: "suspended" });
+const SCHOOL_STATUS = Object.freeze({ ACTIVE: "active", SUSPENDED: "suspended", ARCHIVED: "archived" });
 
 // A school that uses the product. Phase 2 only creates the record and its
 // public identity; data separation between schools comes in a later phase.

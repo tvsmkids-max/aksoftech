@@ -1,6 +1,7 @@
 "use strict";
 
 const express = require("express");
+const schoolUserService = require("../services/schoolUser.service");
 const router = express.Router();
 const asyncHandler = require("../utils/asyncHandler");
 const { sendResponse } = require("../utils/apiResponse");
@@ -106,7 +107,7 @@ router.get(
 router.post(
   "/schools",
   asyncHandler(async (req, res) =>
-    sendResponse(res).created({ message: "School created", data: await schoolService.create(req.owner._id, req.body || {}) }),
+    sendResponse(res).created({ message: "School created", data: await schoolService.create(req.owner._id, req.body || {}, req.owner) }),
   ),
 );
 router.get(
@@ -123,11 +124,46 @@ router.put(
     sendResponse(res).success({ message: "Saved", data: await schoolService.update(req.owner._id, req.params.id, req.body || {}) }),
   ),
 );
+router.get(
+  "/schools/:id/users",
+  okId,
+  asyncHandler(async (req, res) =>
+    sendResponse(res).success({ message: "OK", data: await schoolUserService.list(req.params.id) }),
+  ),
+);
+router.post(
+  "/schools/:id/users",
+  okId,
+  asyncHandler(async (req, res) =>
+    sendResponse(res).created({ message: "Admin account created", data: await schoolUserService.createAdmin(req.owner, req.params.id, req.body || {}, clientIp(req)) }),
+  ),
+);
+router.patch(
+  "/schools/:id/users/:uid/status",
+  okId,
+  asyncHandler(async (req, res) =>
+    sendResponse(res).success({ message: "Account updated", data: await schoolUserService.setActive(req.owner, req.params.id, req.params.uid, (req.body || {}).isActive === true, clientIp(req)) }),
+  ),
+);
+router.post(
+  "/schools/:id/users/:uid/reset-password",
+  okId,
+  asyncHandler(async (req, res) =>
+    sendResponse(res).success({ message: "Password reset. The user has been signed out.", data: await schoolUserService.resetPassword(req.owner, req.params.id, req.params.uid, req.body || {}, clientIp(req)) }),
+  ),
+);
+router.delete(
+  "/schools/:id/users/:uid",
+  okId,
+  asyncHandler(async (req, res) =>
+    sendResponse(res).success({ message: "Account deleted", data: await schoolUserService.remove(req.owner, req.params.id, req.params.uid, req.body || {}, clientIp(req)) }),
+  ),
+);
 router.patch(
   "/schools/:id/status",
   okId,
   asyncHandler(async (req, res) =>
-    sendResponse(res).success({ message: "Status updated", data: await schoolService.setStatus(req.owner._id, req.params.id, (req.body || {}).status) }),
+    sendResponse(res).success({ message: "Status updated", data: await schoolService.setStatus(req.owner._id, req.params.id, (req.body || {}).status, req.owner) }),
   ),
 );
 

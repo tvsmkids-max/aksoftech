@@ -64,6 +64,11 @@ const ownerApi = {
   getSchool: (id) => http.get(`/schools/${id}`),
   createSchool: (data) => http.post("/schools", data),
   updateSchool: (id, data) => http.put(`/schools/${id}`, data),
+  listSchoolUsers: (id) => http.get(`/schools/${id}/users`),
+  createSchoolAdmin: (id, data) => http.post(`/schools/${id}/users`, data),
+  setSchoolUserActive: (id, uid, isActive) => http.patch(`/schools/${id}/users/${uid}/status`, { isActive }),
+  resetSchoolUserPassword: (id, uid, password) => http.post(`/schools/${id}/users/${uid}/reset-password`, { password }),
+  deleteSchoolUser: (id, uid, confirmName) => http.delete(`/schools/${id}/users/${uid}`, { data: { confirmName } }),
   setSchoolStatus: (id, status) => http.patch(`/schools/${id}/status`, { status }),
 };
 
