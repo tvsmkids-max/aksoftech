@@ -1,5 +1,6 @@
 import { Suspense, lazy } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { OWNER_LOGIN_REDIRECT } from "../utils/ownerOrg";
 import ProtectedRoute from "./ProtectedRoute";
 import RoleRoute from "./RoleRoute";
 import { Box, LinearProgress } from "@mui/material";
@@ -68,11 +69,11 @@ const ExamMyClassPage = lazy(() => import("../pages/exams/ExamMyClassPage"));
 const ExamMarksEntryPage = lazy(() => import("../pages/exams/ExamMarksEntryPage"));
 const ExamMyResultsPage = lazy(() => import("../pages/exams/ExamMyResultsPage"));
 const ExamSectionPage = lazy(() => import("../pages/exams/ExamSectionPage"));
-const OwnerLoginPage = lazy(() => import("../pages/owner/OwnerLoginPage"));
 const OwnerShell = lazy(() => import("../pages/owner/OwnerShell"));
 const OwnerSchoolsPage = lazy(() => import("../pages/owner/OwnerSchoolsPage"));
 const OwnerPlatformPage = lazy(() => import("../pages/owner/OwnerPlatformPage"));
 const OwnerAccountPage = lazy(() => import("../pages/owner/OwnerAccountPage"));
+const OwnerAccountsPage = lazy(() => import("../pages/owner/OwnerAccountsPage"));
 const HalfYearlyAnalyticsPage = lazy(() => import("../pages/exams/HalfYearlyAnalyticsPage"));
 const ExamResultsHubPage = lazy(() => import("../pages/exams/ExamResultsHubPage"));
 const ExamMyReportCardsPage = lazy(() => import("../pages/exams/ExamMyReportCardsPage"));
@@ -134,11 +135,13 @@ const AppRouter = () => (
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
         {/* ═══ PLATFORM OWNER (separate login, not a school user) ═══ */}
-        <Route path="/owner/login" element={<OwnerLoginPage />} />
+        {/* Owners now sign in on /login (code AKSOFTECH); old bookmarks keep working. */}
+        <Route path="/owner/login" element={<Navigate to={OWNER_LOGIN_REDIRECT} replace />} />
         <Route path="/owner" element={<OwnerShell />}>
           <Route index element={<Navigate to="schools" replace />} />
           <Route path="schools" element={<OwnerSchoolsPage />} />
           <Route path="platform" element={<OwnerPlatformPage />} />
+          <Route path="owners" element={<OwnerAccountsPage />} />
           <Route path="account" element={<OwnerAccountPage />} />
         </Route>
         <Route

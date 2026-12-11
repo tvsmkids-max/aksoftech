@@ -15,8 +15,8 @@ const authenticateOwner = async (req, res, next) => {
   if (!owner || !owner.isActive) {
     return sendResponse(res).unauthorized({ message: "Owner account not available." });
   }
-  // A password change invalidates older tokens.
-  if (owner.passwordChangedAt && payload.iat * 1000 < owner.passwordChangedAt.getTime()) {
+  // A password reset or deactivation invalidates every earlier token.
+  if ((payload.tv || 0) !== (owner.tokenVersion || 0)) {
     return sendResponse(res).unauthorized({ message: "Session expired. Please login again." });
   }
   req.owner = owner;

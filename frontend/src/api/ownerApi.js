@@ -1,4 +1,5 @@
 import axios from "axios";
+import { OWNER_SIGN_IN_PATH } from "../utils/ownerOrg";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api/v1";
 export const OWNER_TOKEN_KEY = "sams_owner_token";
@@ -37,10 +38,11 @@ http.interceptors.request.use((c) => {
 http.interceptors.response.use(
   (r) => r,
   (err) => {
-    const onLogin = window.location.pathname === "/owner/login";
+    // The sign-in itself happens on /login, where a 401 just means a wrong password.
+    const onLogin = window.location.pathname === "/login";
     if (err.response?.status === 401 && !onLogin) {
       ownerToken.clear();
-      window.location.href = "/owner/login";
+      window.location.href = OWNER_SIGN_IN_PATH;
     }
     return Promise.reject(err);
   },
@@ -48,6 +50,12 @@ http.interceptors.response.use(
 
 const ownerApi = {
   login: (data) => http.post("/login", data),
+  loginOptions: (code) => http.get("/login-options", { params: { code } }),
+  listOwners: () => http.get("/accounts"),
+  createOwner: (data) => http.post("/accounts", data),
+  updateOwner: (id, data) => http.put(`/accounts/${id}`, data),
+  resetOwnerPassword: (id, newPassword) => http.post(`/accounts/${id}/reset-password`, { newPassword }),
+  deleteOwner: (id, confirmUsername) => http.delete(`/accounts/${id}`, { data: { confirmUsername } }),
   me: () => http.get("/me"),
   changePassword: (data) => http.post("/change-password", data),
   getPlatform: () => http.get("/platform"),

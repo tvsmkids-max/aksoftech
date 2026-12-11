@@ -19,6 +19,8 @@ const ownerSchema = new mongoose.Schema(
     password: { type: String, required: true, select: false },
     isActive: { type: Boolean, default: true },
     lastLogin: { type: Date, default: null },
+    // Bumped on password reset / deactivation: every token issued before is rejected.
+    tokenVersion: { type: Number, default: 0 },
     passwordChangedAt: { type: Date, default: null },
     loginAttempts: { type: Number, default: 0, select: false },
     lockUntil: { type: Date, default: null, select: false },

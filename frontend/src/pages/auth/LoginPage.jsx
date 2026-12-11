@@ -27,6 +27,8 @@ import CallOutlinedIcon from "@mui/icons-material/CallOutlined";
 import { useSnackbar } from "notistack";
 import useAuth from "../../hooks/useAuth";
 import authApi from "../../api/authApi";
+import ownerApi, { ownerToken } from "../../api/ownerApi";
+import { isOwnerCode } from "../../utils/ownerOrg";
 import usePlatformBrand from "../../hooks/usePlatformBrand";
 import { canOpenPath } from "../../utils/routeAccess";
 
@@ -42,6 +44,11 @@ const readCode = () => {
   }
 };
 const CODE_RE = /^[A-Z0-9]{2,12}$/;
+// ?school=CODE pre-fills the code (used by old owner links and expired owner sessions).
+const codeFromQuery = (params) => {
+  const raw = (params.get("school") || "").trim().toUpperCase();
+  return CODE_RE.test(raw) ? raw : "";
+};
 
 // ── Flat design tokens (match the reference) ──
 const PURPLE = "#654EA3";
@@ -146,8 +153,9 @@ const LoginPage = () => {
   const customLogo = brand.logo; // uploaded by the owner in Owner > Platform; falls back to the built-in AK logo
   const [loginOptions, setLoginOptions] = useState([]);
   const [loadingOptions, setLoadingOptions] = useState(true);
-  const [codeInput, setCodeInput] = useState(readCode);
-  const [schoolCode, setSchoolCode] = useState(readCode); // the code the lists below belong to
+  const [initialCode] = useState(() => codeFromQuery(searchParams) || readCode());
+  const [codeInput, setCodeInput] = useState(initialCode);
+  const [schoolCode, setSchoolCode] = useState(initialCode); // the code the lists below belong to
   const [codeError, setCodeError] = useState("");
 
   const [selectedUserId, setSelectedUserId] = useState("");
@@ -180,16 +188,30 @@ const LoginPage = () => {
       setCodeError("");
 
       try {
-        const res = await authApi.getLoginOptions(schoolCode);
+        // AKSOFTECH is the platform owner, not a school: it lists owner accounts.
+        const ownerCode = isOwnerCode(schoolCode);
+        const res = ownerCode
+          ? await ownerApi.loginOptions(schoolCode)
+          : await authApi.getLoginOptions(schoolCode);
 
         if (!cancelled) {
-          const options = res.data?.data || [];
+          const options = ownerCode
+            ? (res.data?.data || []).map((o) => ({
+                _id: o.username,
+                username: o.username,
+                role: "owner",
+                displayName: `${o.name} (${o.username})`,
+              }))
+            : res.data?.data || [];
           setLoginOptions(options);
           setSelectedUserId(options.length > 0 ? options[0]._id : "");
-          try {
-            localStorage.setItem(CODE_KEY, schoolCode);
-          } catch {
-            /* ignore */
+          if (!ownerCode) {
+            // The owner code is never remembered: the next visit starts on the school.
+            try {
+              localStorage.setItem(CODE_KEY, schoolCode);
+            } catch {
+              /* ignore */
+            }
           }
           setLoadingOptions(false);
         }
@@ -265,8 +287,10 @@ const LoginPage = () => {
   useEffect(() => () => clearError(), [clearError]);
 
   const selectedUserObj = loginOptions.find((o) => o._id === selectedUserId);
+  const isOwnerLogin = selectedUserObj?.role === "owner";
   const isAdminLogin = selectedUserObj?.role === "admin";
   const isClassLogin = selectedUserObj?.role === "class";
+  const usesPassword = isAdminLogin || isOwnerLogin;
   const classPin = pinDigits.join("");
 
   const handleAccountChange = (event) => {
@@ -323,6 +347,20 @@ const LoginPage = () => {
     }
 
     try {
+      if (isOwnerLogin) {
+        if (!password) {
+          enqueueSnackbar("Please enter password", { variant: "warning" });
+          return;
+        }
+        setSubmitting(true);
+        clearError();
+        // Owner sign-in is separate from school sign-in: its own token, its own portal.
+        const res = await ownerApi.login({ username: selectedUserId, password });
+        ownerToken.set(res.data.data.token);
+        navigate("/owner", { replace: true });
+        return;
+      }
+
       if (isAdminLogin) {
         if (!password) {
           enqueueSnackbar("Please enter password", {
@@ -362,7 +400,7 @@ const LoginPage = () => {
   const codeOk = loginOptions.length > 0 && !codeError;
   const busy = submitting || isLoading;
   const canSubmit =
-    !!selectedUserId && !submitting && (isAdminLogin ? !!password : isClassLogin ? classPin.length === 5 : false);
+    !!selectedUserId && !submitting && (usesPassword ? !!password : isClassLogin ? classPin.length === 5 : false);
 
   const heading = (
     <Box sx={{ textAlign: "center", mb: isMobile ? HEAD_GAP : "32px" }}>
@@ -387,7 +425,7 @@ const LoginPage = () => {
           disabled={busy}
           onChange={(e) => setCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12))}
           error={!!codeError}
-          helperText={codeError || (codeOk ? "School code accepted" : " ")}
+          helperText={codeError || (codeOk ? (isOwnerCode(schoolCode) ? "Platform owner sign-in" : "School code accepted") : " ")}
           autoComplete="off"
           inputProps={{ "aria-label": "School code" }}
           FormHelperTextProps={{ sx: { color: codeError ? "#D32F2F" : GREEN } }}
@@ -441,7 +479,7 @@ const LoginPage = () => {
               type={showPassword ? "text" : "password"}
               fullWidth
               value={password}
-              disabled={!isAdminLogin || busy}
+              disabled={!usesPassword || busy}
               onChange={(e) => setPassword(e.target.value)}
               sx={fieldSx}
               InputProps={{

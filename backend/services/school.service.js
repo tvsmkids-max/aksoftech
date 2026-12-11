@@ -1,5 +1,7 @@
 "use strict";
 
+const { isOwnerCode } = require("../constants/ownerOrg");
+
 const School = require("../models/School.model");
 const { SCHOOL_STATUS } = require("../models/School.model");
 const { checkImageDataUrl } = require("../utils/imageData");
@@ -53,6 +55,7 @@ class SchoolService {
   async create(ownerId, body) {
     const code = String(body.code || "").trim().toUpperCase();
     if (!CODE_RE.test(code)) throw fail("School code must be 2–12 letters or digits");
+    if (isOwnerCode(code)) throw fail("This code is reserved for the platform owner", 400);
     if (!String(body.name || "").trim()) throw fail("School name is required");
     if (await School.exists({ code })) throw fail("This school code is already used", 409);
     const doc = new School({ code, name: String(body.name).trim(), createdBy: ownerId, updatedBy: ownerId });

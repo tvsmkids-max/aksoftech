@@ -12,7 +12,7 @@ const secret = () =>
 const OPTS = { issuer: "school-attendance-system", audience: "platform-owner-client" };
 
 const signOwnerToken = (owner) =>
-  jwt.sign({ id: String(owner._id), role: "owner" }, secret(), {
+  jwt.sign({ id: String(owner._id), role: "owner", tv: owner.tokenVersion || 0 }, secret(), {
     ...OPTS,
     expiresIn: process.env.OWNER_JWT_EXPIRES_IN || "8h",
   });

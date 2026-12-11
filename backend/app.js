@@ -125,6 +125,7 @@ app.use("/api/", (req, res, next) => {
 app.use("/api/", globalLimiter);
 app.use("/api/v1/auth/login", loginLimiter);
 app.use("/api/v1/owner/login", loginLimiter);
+app.use("/api/v1/owner/login-options", loginLimiter);
 app.use("/api/v1/auth/school", loginLimiter);
 app.use("/api/v1/auth/login-options", loginLimiter);
 app.use("/api/v1/auth/refresh", refreshLimiter);
