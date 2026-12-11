@@ -80,9 +80,9 @@ export const lightTheme = createTheme({
       contrastText: "#FFFFFF",
     },
     secondary: {
-      main: "#3B82F6", // Vivid Blue accent
-      light: "#60A5FA",
-      dark: "#2563EB",
+      main: "#9B85DE", // Soft violet accent
+      light: "#B3A0EA",
+      dark: "#654EA3",
       contrastText: "#FFFFFF",
     },
     success: {
@@ -104,9 +104,9 @@ export const lightTheme = createTheme({
       contrastText: "#FFF",
     },
     info: {
-      main: "#0EA5E9",
-      light: "#38BDF8",
-      dark: "#0284C7",
+      main: "#B3A0EA",
+      light: "#C4B5F0",
+      dark: "#9B85DE",
       contrastText: "#FFF",
     },
     background: {
@@ -116,7 +116,7 @@ export const lightTheme = createTheme({
     text: {
       primary: "#1D1D1F",
       secondary: "#6E6E73",
-      disabled: "#94A3B8", // Slate 400
+      disabled: "#9A9AA2",
     },
     divider: "rgba(0, 0, 0, 0.08)",
     action: {

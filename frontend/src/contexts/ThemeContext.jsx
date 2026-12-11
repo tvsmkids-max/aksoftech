@@ -55,7 +55,7 @@ export const ThemeProvider = ({ children }) => {
 
   // Apply meta theme-color for mobile browsers
   useEffect(() => {
-    const themeColor = isDark ? "#0B0F19" : "#F8FAFC";
+    const themeColor = isDark ? "#0C0C10" : "#F5F5F7";
     let metaTag = document.querySelector('meta[name="theme-color"]');
     if (!metaTag) {
       metaTag = document.createElement("meta");

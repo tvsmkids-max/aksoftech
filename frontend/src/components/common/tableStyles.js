@@ -1,4 +1,4 @@
-const headBg = (t) => (t.palette.mode === "dark" ? "#1f2937" : "#f1f5f9");
+const headBg = (t) => (t.palette.mode === "dark" ? "#26262C" : "#EFEFF4");
 
 /**
  * Bordered, shaded-header table look used for the exam data tables.
