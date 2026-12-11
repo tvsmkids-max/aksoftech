@@ -64,7 +64,7 @@ const WeeklyBackupBanner = () => {
   const neverBackedUp = stats.lastBackupAt === null;
 
   // Show only if never backed up OR 7+ days since last backup
-  if (!neverBackedUp && (daysSince === null || daysSince < 7)) return null;
+  if (!neverBackedUp && (daysSince == null || daysSince < 7)) return null;
 
   const title = neverBackedUp
     ? "Create your first backup"

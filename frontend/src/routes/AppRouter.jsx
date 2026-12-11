@@ -108,7 +108,7 @@ const PageLoader = () => (
         height: 3,
         "& .MuiLinearProgress-bar": {
           background:
-            "linear-gradient(90deg, #1565C0 0%, #3B82F6 50%, #1565C0 100%)",
+            "linear-gradient(90deg, #4B3880 0%, #9B85DE 50%, #4B3880 100%)",
         },
       }}
     />
