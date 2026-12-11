@@ -28,7 +28,10 @@ const SHARED_COMPONENTS = {
               ? "0 0 0 1px rgba(255,255,255,0.06)"
               : "0 1px 2px rgba(0,0,0,0.04), 0 6px 20px rgba(0,0,0,0.05)",
         },
-        "&.MuiPaper-outlined": { border: `1px solid ${theme.palette.divider}`, boxShadow: "none" },
+        "&.MuiPaper-outlined": {
+          border: `1px solid ${theme.palette.divider}`,
+          boxShadow: "none",
+        },
       }),
     },
   },
@@ -37,14 +40,19 @@ const SHARED_COMPONENTS = {
       root: { borderRadius: 999, padding: "7px 20px", boxShadow: "none" },
       sizeSmall: { padding: "4px 14px" },
       sizeLarge: { padding: "10px 26px" },
-      contained: { boxShadow: "none", "&:hover": { boxShadow: "none", opacity: 0.92 } },
+      contained: {
+        boxShadow: "none",
+        "&:hover": { boxShadow: "none", opacity: 0.92 },
+      },
     },
   },
   MuiToggleButton: {
     styleOverrides: { root: { textTransform: "none", fontWeight: 600 } },
   },
   MuiTextField: {
-    styleOverrides: { root: { "& .MuiOutlinedInput-root": { borderRadius: 12 } } },
+    styleOverrides: {
+      root: { "& .MuiOutlinedInput-root": { borderRadius: 12 } },
+    },
   },
   MuiOutlinedInput: {
     styleOverrides: { root: { borderRadius: 12 } },
@@ -80,9 +88,9 @@ export const lightTheme = createTheme({
       contrastText: "#FFFFFF",
     },
     secondary: {
-      main: "#3B82F6", // Vivid Blue accent
-      light: "#60A5FA",
-      dark: "#2563EB",
+      main: "#9B85DE", // Soft violet accent
+      light: "#B3A0EA",
+      dark: "#654EA3",
       contrastText: "#FFFFFF",
     },
     success: {
@@ -104,9 +112,9 @@ export const lightTheme = createTheme({
       contrastText: "#FFF",
     },
     info: {
-      main: "#0EA5E9",
-      light: "#38BDF8",
-      dark: "#0284C7",
+      main: "#B3A0EA",
+      light: "#C4B5F0",
+      dark: "#9B85DE",
       contrastText: "#FFF",
     },
     background: {
@@ -116,7 +124,7 @@ export const lightTheme = createTheme({
     text: {
       primary: "#1D1D1F",
       secondary: "#6E6E73",
-      disabled: "#94A3B8", // Slate 400
+      disabled: "#9A9AA2",
     },
     divider: "rgba(0, 0, 0, 0.08)",
     action: {

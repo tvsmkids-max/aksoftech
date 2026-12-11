@@ -34,7 +34,9 @@ import { canOpenPath } from "../../utils/routeAccess";
 
 // The login page belongs to the software (AKSoftech), not to any school.
 // School details are shown only after sign-in.
-const DEFAULT_SCHOOL_CODE = (import.meta.env.VITE_DEFAULT_SCHOOL_CODE || "TVSM").toUpperCase();
+const DEFAULT_SCHOOL_CODE = (
+  import.meta.env.VITE_DEFAULT_SCHOOL_CODE || "TVSM"
+).toUpperCase();
 const CODE_KEY = "sams_school_code";
 const readCode = () => {
   try {
@@ -52,7 +54,7 @@ const codeFromQuery = (params) => {
 
 // ── Flat design tokens (match the reference) ──
 const PURPLE = "#654EA3";
-const BLUE = "#0084FF";
+const BLUE = PURPLE; // primary action colour (brand purple)
 const GREEN = "#2E8B57";
 const ICON = "#555555";
 
@@ -67,7 +69,14 @@ const BTN_GAP = "clamp(8px, 1.8dvh, 16px)";
 // How far the card's lower-right circle hangs below the card (≈ 15% of the card width).
 const CIRCLE_OVERHANG = "calc(min(90vw, 420px) * 0.15)";
 
-const labelSx = { display: "block", fontSize: 12, fontWeight: 600, color: "#111827", mb: "6px", lineHeight: "18px" };
+const labelSx = {
+  display: "block",
+  fontSize: 12,
+  fontWeight: 600,
+  color: "#111827",
+  mb: "6px",
+  lineHeight: "18px",
+};
 
 const fieldSx = {
   "& .MuiOutlinedInput-root": {
@@ -81,8 +90,17 @@ const fieldSx = {
     "&:hover fieldset": { borderColor: "#C7CCD1" },
     "&.Mui-focused fieldset": { borderColor: BLUE, borderWidth: 1 },
   },
-  "& .MuiInputBase-input": { p: 0, height: "100%", fontSize: 14, "&::placeholder": { color: "#6B7280", opacity: 1 } },
-  "& .MuiFormHelperText-root": { m: "6px 0 0", fontSize: 12, lineHeight: "16px" },
+  "& .MuiInputBase-input": {
+    p: 0,
+    height: "100%",
+    fontSize: 14,
+    "&::placeholder": { color: "#6B7280", opacity: 1 },
+  },
+  "& .MuiFormHelperText-root": {
+    m: "6px 0 0",
+    fontSize: 12,
+    lineHeight: "16px",
+  },
   "& .MuiSvgIcon-root": { fontSize: 16, color: ICON },
 };
 
@@ -94,36 +112,121 @@ const selectSx = {
   color: "#374151",
   "& fieldset": { borderColor: "#C7CCD1", borderWidth: 1 },
   "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "#C7CCD1" },
-  "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: BLUE, borderWidth: 1 },
+  "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
+    borderColor: BLUE,
+    borderWidth: 1,
+  },
   "&.Mui-disabled": { bgcolor: "#FFFFFF" },
-  "& .MuiSelect-select": { height: "100% !important", boxSizing: "border-box", p: "0 28px 0 0 !important", display: "flex", alignItems: "center", fontSize: 14 },
+  "& .MuiSelect-select": {
+    height: "100% !important",
+    boxSizing: "border-box",
+    p: "0 28px 0 0 !important",
+    display: "flex",
+    alignItems: "center",
+    fontSize: 14,
+  },
   "& .MuiSelect-icon": { fontSize: 16, color: ICON, right: 14 },
 };
 
 const BouncingDots = () => (
-  <Box aria-hidden sx={{ display: "flex", gap: "4px", height: 6, alignItems: "center", "@keyframes dotBounce": { "0%,80%,100%": { transform: "translateY(0)" }, "40%": { transform: "translateY(-3px)" } } }}>
+  <Box
+    aria-hidden
+    sx={{
+      display: "flex",
+      gap: "4px",
+      height: 6,
+      alignItems: "center",
+      "@keyframes dotBounce": {
+        "0%,80%,100%": { transform: "translateY(0)" },
+        "40%": { transform: "translateY(-3px)" },
+      },
+    }}
+  >
     {[0, 1, 2].map((i) => (
-      <Box key={i} component="span" sx={{ width: 5, height: 5, borderRadius: "50%", bgcolor: "#FFFFFF", animation: "dotBounce 1s infinite ease-in-out", animationDelay: `${i * 0.15}s` }} />
+      <Box
+        key={i}
+        component="span"
+        sx={{
+          width: 5,
+          height: 5,
+          borderRadius: "50%",
+          bgcolor: "#FFFFFF",
+          animation: "dotBounce 1s infinite ease-in-out",
+          animationDelay: `${i * 0.15}s`,
+        }}
+      />
     ))}
   </Box>
 );
 
 const HelpBlock = ({ sx }) => (
-  <Stack direction="row" sx={{ alignItems: "center", justifyContent: "center", gap: "12px", ...sx }}>
-    <LockOutlinedIcon sx={{ fontSize: 16, color: "#3B6E9C", flexShrink: 0 }} />
+  <Stack
+    direction="row"
+    sx={{ alignItems: "center", justifyContent: "center", gap: "12px", ...sx }}
+  >
+    <LockOutlinedIcon sx={{ fontSize: 16, color: "#654EA3", flexShrink: 0 }} />
     <Box sx={{ textAlign: "center" }}>
-      <Typography sx={{ fontSize: 12, fontWeight: 700, color: "#111827", lineHeight: 1.25 }}>Need help signing in?</Typography>
-      <Typography sx={{ fontSize: 12, color: "#4B5563", mt: "2px", lineHeight: 1.3 }}>Contact the school for account details.</Typography>
+      <Typography
+        sx={{
+          fontSize: 12,
+          fontWeight: 700,
+          color: "#111827",
+          lineHeight: 1.25,
+        }}
+      >
+        Need help signing in?
+      </Typography>
+      <Typography
+        sx={{ fontSize: 12, color: "#4B5563", mt: "2px", lineHeight: 1.3 }}
+      >
+        Contact the school for account details.
+      </Typography>
     </Box>
   </Stack>
 );
 
-const footerLink = { color: "inherit", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "6px" };
+const footerLink = {
+  color: "inherit",
+  textDecoration: "none",
+  display: "inline-flex",
+  alignItems: "center",
+  gap: "6px",
+};
 
 const FooterBar = ({ compact }) => (
-  <Box component="footer" sx={{ position: "relative", zIndex: 1, flexShrink: 0, width: "100%", boxSizing: "border-box", bgcolor: "#F8F9FA", borderTop: "1px solid #D1D5DB", py: compact ? "8px" : "12px", px: "16px", textAlign: "center", color: "#6B7280" }}>
-    <Typography sx={{ fontSize: compact ? 11 : 13, color: "#6B7280", lineHeight: 1.3 }}>Powered by AKSOFTECH - Software Solutions</Typography>
-    <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", columnGap: "12px", rowGap: "2px", mt: compact ? "2px" : "4px", fontSize: compact ? 11 : 12 }}>
+  <Box
+    component="footer"
+    sx={{
+      position: "relative",
+      zIndex: 1,
+      flexShrink: 0,
+      width: "100%",
+      boxSizing: "border-box",
+      bgcolor: "#F8F9FA",
+      borderTop: "1px solid #D1D5DB",
+      py: compact ? "8px" : "12px",
+      px: "16px",
+      textAlign: "center",
+      color: "#6B7280",
+    }}
+  >
+    <Typography
+      sx={{ fontSize: compact ? 11 : 13, color: "#6B7280", lineHeight: 1.3 }}
+    >
+      Powered by AKSOFTECH - Software Solutions
+    </Typography>
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        flexWrap: "wrap",
+        columnGap: "12px",
+        rowGap: "2px",
+        mt: compact ? "2px" : "4px",
+        fontSize: compact ? 11 : 12,
+      }}
+    >
       <Box component="a" href="mailto:01abhishekwani@gmail.com" sx={footerLink}>
         <MailOutlineIcon sx={{ fontSize: 14 }} /> 01abhishekwani@gmail.com
       </Box>
@@ -136,7 +239,17 @@ const FooterBar = ({ compact }) => (
 
 // A flat purple circle. `sx` positions it; it never blocks clicks.
 const Circle = ({ sx }) => (
-  <Box aria-hidden sx={{ position: "absolute", borderRadius: "50%", bgcolor: PURPLE, pointerEvents: "none", zIndex: 0, ...sx }} />
+  <Box
+    aria-hidden
+    sx={{
+      position: "absolute",
+      borderRadius: "50%",
+      bgcolor: PURPLE,
+      pointerEvents: "none",
+      zIndex: 0,
+      ...sx,
+    }}
+  />
 );
 
 const LoginPage = () => {
@@ -153,7 +266,9 @@ const LoginPage = () => {
   const customLogo = brand.logo; // uploaded by the owner in Owner > Platform; falls back to the built-in AK logo
   const [loginOptions, setLoginOptions] = useState([]);
   const [loadingOptions, setLoadingOptions] = useState(true);
-  const [initialCode] = useState(() => codeFromQuery(searchParams) || readCode());
+  const [initialCode] = useState(
+    () => codeFromQuery(searchParams) || readCode(),
+  );
   const [codeInput, setCodeInput] = useState(initialCode);
   const [schoolCode, setSchoolCode] = useState(initialCode); // the code the lists below belong to
   const [codeError, setCodeError] = useState("");
@@ -221,7 +336,9 @@ const LoginPage = () => {
           setLoginOptions([]);
           setSelectedUserId("");
           if (err.response?.status === 404 || err.response?.status === 403) {
-            setCodeError(err.response?.data?.message || "School code not recognised");
+            setCodeError(
+              err.response?.data?.message || "School code not recognised",
+            );
           } else {
             enqueueSnackbar("Failed to load login accounts", {
               variant: "error",
@@ -355,7 +472,10 @@ const LoginPage = () => {
         setSubmitting(true);
         clearError();
         // Owner sign-in is separate from school sign-in: its own token, its own portal.
-        const res = await ownerApi.login({ username: selectedUserId, password });
+        const res = await ownerApi.login({
+          username: selectedUserId,
+          password,
+        });
         ownerToken.set(res.data.data.token);
         navigate("/owner", { replace: true });
         return;
@@ -400,14 +520,34 @@ const LoginPage = () => {
   const codeOk = loginOptions.length > 0 && !codeError;
   const busy = submitting || isLoading;
   const canSubmit =
-    !!selectedUserId && !submitting && (usesPassword ? !!password : isClassLogin ? classPin.length === 5 : false);
+    !!selectedUserId &&
+    !submitting &&
+    (usesPassword ? !!password : isClassLogin ? classPin.length === 5 : false);
 
   const heading = (
     <Box sx={{ textAlign: "center", mb: isMobile ? HEAD_GAP : "32px" }}>
-      <Typography sx={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: "#3B5984", lineHeight: 1.5 }}>
+      <Typography
+        sx={{
+          fontSize: 11,
+          fontWeight: 600,
+          letterSpacing: "0.14em",
+          textTransform: "uppercase",
+          color: "#654EA3",
+          lineHeight: 1.5,
+        }}
+      >
         Welcome back
       </Typography>
-      <Typography component="h1" sx={{ fontSize: isMobile ? 21 : 21, fontWeight: 700, color: "#111827", lineHeight: 1.3, mt: "2px" }}>
+      <Typography
+        component="h1"
+        sx={{
+          fontSize: isMobile ? 21 : 21,
+          fontWeight: 700,
+          color: "#111827",
+          lineHeight: 1.3,
+          mt: "2px",
+        }}
+      >
         Sign in to your account
       </Typography>
     </Box>
@@ -416,24 +556,51 @@ const LoginPage = () => {
   const submitLabel = isClassLogin ? "Enter Class" : "Sign in";
 
   const form = (
-    <Box component="form" onSubmit={handleSubmit} noValidate sx={{ display: "flex", flexDirection: "column", gap: isMobile ? FIELD_GAP : "16px" }}>
+    <Box
+      component="form"
+      onSubmit={handleSubmit}
+      noValidate
+      sx={{
+        display: "flex",
+        flexDirection: "column",
+        gap: isMobile ? FIELD_GAP : "16px",
+      }}
+    >
       <Box>
         <Typography sx={labelSx}>School code</Typography>
         <TextField
           fullWidth
           value={codeInput}
           disabled={busy}
-          onChange={(e) => setCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12))}
+          onChange={(e) =>
+            setCodeInput(
+              e.target.value
+                .toUpperCase()
+                .replace(/[^A-Z0-9]/g, "")
+                .slice(0, 12),
+            )
+          }
           error={!!codeError}
-          helperText={codeError || (codeOk ? (isOwnerCode(schoolCode) ? "Platform owner sign-in" : "School code accepted") : " ")}
+          helperText={
+            codeError ||
+            (codeOk
+              ? isOwnerCode(schoolCode)
+                ? "Platform owner sign-in"
+                : "School code accepted"
+              : " ")
+          }
           autoComplete="off"
           inputProps={{ "aria-label": "School code" }}
           FormHelperTextProps={{ sx: { color: codeError ? "#D32F2F" : GREEN } }}
           InputProps={{
             endAdornment: loadingOptions ? (
-              <InputAdornment position="end"><CircularProgress size={16} /></InputAdornment>
+              <InputAdornment position="end">
+                <CircularProgress size={16} />
+              </InputAdornment>
             ) : codeOk ? (
-              <InputAdornment position="end"><CheckIcon sx={{ fontSize: 16, color: GREEN }} /></InputAdornment>
+              <InputAdornment position="end">
+                <CheckIcon sx={{ fontSize: 16, color: GREEN }} />
+              </InputAdornment>
             ) : null,
           }}
           sx={fieldSx}
@@ -450,7 +617,13 @@ const LoginPage = () => {
             displayEmpty
             renderValue={(v) => {
               const o = loginOptions.find((x) => x._id === v);
-              return o ? o.displayName : <Box component="span" sx={{ color: "#6B7280" }}>Select account</Box>;
+              return o ? (
+                o.displayName
+              ) : (
+                <Box component="span" sx={{ color: "#6B7280" }}>
+                  Select account
+                </Box>
+              );
             }}
             IconComponent={KeyboardArrowDownIcon}
             startAdornment={
@@ -461,7 +634,11 @@ const LoginPage = () => {
             sx={selectSx}
           >
             {loginOptions.map((opt) => (
-              <MenuItem key={opt._id} value={opt._id} sx={{ fontSize: 14, minHeight: 40 }}>
+              <MenuItem
+                key={opt._id}
+                value={opt._id}
+                sx={{ fontSize: 14, minHeight: 40 }}
+              >
                 {opt.displayName}
               </MenuItem>
             ))}
@@ -484,12 +661,26 @@ const LoginPage = () => {
               sx={fieldSx}
               InputProps={{
                 startAdornment: (
-                  <InputAdornment position="start" sx={{ mr: "10px" }}><LockOutlinedIcon /></InputAdornment>
+                  <InputAdornment position="start" sx={{ mr: "10px" }}>
+                    <LockOutlinedIcon />
+                  </InputAdornment>
                 ),
                 endAdornment: (
                   <InputAdornment position="end">
-                    <IconButton size="small" edge="end" sx={{ p: 0.25 }} onClick={() => setShowPassword((p) => !p)} aria-label={showPassword ? "Hide password" : "Show password"}>
-                      {showPassword ? <VisibilityOffOutlinedIcon /> : <VisibilityOutlinedIcon />}
+                    <IconButton
+                      size="small"
+                      edge="end"
+                      sx={{ p: 0.25 }}
+                      onClick={() => setShowPassword((p) => !p)}
+                      aria-label={
+                        showPassword ? "Hide password" : "Show password"
+                      }
+                    >
+                      {showPassword ? (
+                        <VisibilityOffOutlinedIcon />
+                      ) : (
+                        <VisibilityOutlinedIcon />
+                      )}
                     </IconButton>
                   </InputAdornment>
                 ),
@@ -500,13 +691,35 @@ const LoginPage = () => {
 
         {isClassLogin && (
           <>
-            <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center" }}>
+            <Stack
+              direction="row"
+              sx={{ justifyContent: "space-between", alignItems: "center" }}
+            >
               <Typography sx={labelSx}>5-digit PIN</Typography>
-              <Button size="small" onClick={() => setShowPassword((p) => !p)} sx={{ p: 0, minWidth: 0, minHeight: 18, mb: "6px", fontSize: 12, lineHeight: "18px", textTransform: "none", color: BLUE }}>
+              <Button
+                size="small"
+                onClick={() => setShowPassword((p) => !p)}
+                sx={{
+                  p: 0,
+                  minWidth: 0,
+                  minHeight: 18,
+                  mb: "6px",
+                  fontSize: 12,
+                  lineHeight: "18px",
+                  textTransform: "none",
+                  color: BLUE,
+                }}
+              >
                 {showPassword ? "Hide PIN" : "Show PIN"}
               </Button>
             </Stack>
-            <Box sx={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: "8px" }}>
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: "repeat(5, 1fr)",
+                gap: "8px",
+              }}
+            >
               {pinDigits.map((d, i) => (
                 <TextField
                   key={i}
@@ -517,7 +730,17 @@ const LoginPage = () => {
                   onPaste={handlePinPaste}
                   inputRef={(el) => (pinRefs.current[i] = el)}
                   type={showPassword ? "text" : "password"}
-                  inputProps={{ inputMode: "numeric", maxLength: 1, "aria-label": `PIN digit ${i + 1}`, style: { textAlign: "center", fontWeight: 600, fontSize: 16, padding: 0 } }}
+                  inputProps={{
+                    inputMode: "numeric",
+                    maxLength: 1,
+                    "aria-label": `PIN digit ${i + 1}`,
+                    style: {
+                      textAlign: "center",
+                      fontWeight: 600,
+                      fontSize: 16,
+                      padding: 0,
+                    },
+                  }}
                   sx={[fieldSx, { "& .MuiOutlinedInput-root": { px: 0 } }]}
                 />
               ))}
@@ -546,13 +769,26 @@ const LoginPage = () => {
           justifyContent: "center",
           gap: "8px",
           transition: "background-color 150ms ease",
-          "&:hover": { bgcolor: "#0073E6" },
-          "&.Mui-disabled": { bgcolor: BLUE, color: "#FFFFFF", opacity: busy ? 1 : 0.6 },
+          "&:hover": { bgcolor: "#4B3880" },
+          "&.Mui-disabled": {
+            bgcolor: BLUE,
+            color: "#FFFFFF",
+            opacity: busy ? 1 : 0.6,
+          },
         }}
       >
         {busy ? (
-          <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "6px" }}>
-            <Box component="span" sx={{ lineHeight: "16px" }}>{submitLabel}</Box>
+          <Box
+            sx={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: "6px",
+            }}
+          >
+            <Box component="span" sx={{ lineHeight: "16px" }}>
+              {submitLabel}
+            </Box>
             <BouncingDots />
           </Box>
         ) : (
@@ -569,7 +805,11 @@ const LoginPage = () => {
     <>
       {heading}
       {error && (
-        <Alert severity="error" sx={{ mb: "12px", py: 0, fontSize: 12 }} onClose={clearError}>
+        <Alert
+          severity="error"
+          sx={{ mb: "12px", py: 0, fontSize: 12 }}
+          onClose={clearError}
+        >
           {error}
         </Alert>
       )}
@@ -580,7 +820,21 @@ const LoginPage = () => {
   // ───────────── Phones (< 768px) ─────────────
   if (isMobile) {
     return (
-      <Box sx={{ "--emblem": EMBLEM, "--field-h": FIELD_H, position: "relative", height: "100dvh", width: "100%", boxSizing: "border-box", bgcolor: "#FFFFFF", overflowX: "hidden", overflowY: "auto", display: "flex", flexDirection: "column" }}>
+      <Box
+        sx={{
+          "--emblem": EMBLEM,
+          "--field-h": FIELD_H,
+          position: "relative",
+          height: "100dvh",
+          width: "100%",
+          boxSizing: "border-box",
+          bgcolor: "#FFFFFF",
+          overflowX: "hidden",
+          overflowY: "auto",
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
         <Box sx={{ flex: 1, display: "flex", flexDirection: "column" }}>
           <Box
             sx={{
@@ -599,22 +853,87 @@ const LoginPage = () => {
             }}
           >
             {!brandLoading && (
-              <Box component="img" src={customLogo || "/ak-logo-full.png"} alt={brand.productName || "AKSoftech Software Solutions"} sx={{ height: "84%", maxWidth: "80%", width: "auto", objectFit: "contain" }} />
+              <Box
+                component="img"
+                src={customLogo || "/ak-logo-full.png"}
+                alt={brand.productName || "AKSoftech Software Solutions"}
+                sx={{
+                  height: "84%",
+                  maxWidth: "80%",
+                  width: "auto",
+                  objectFit: "contain",
+                }}
+              />
             )}
           </Box>
 
           {/* Every circle is positioned from the card's own corners, so they follow the card at any screen size */}
-          <Box sx={{ position: "relative", width: "90%", maxWidth: 420, mx: "auto", mt: CARD_GAP, flexShrink: 0 }}>
-            <Circle sx={{ width: "53%", aspectRatio: "1", right: 0, bottom: `calc(100% + ${CARD_GAP} + var(--emblem) / 2)`, transform: "translateX(27%)" }} />
-            <Circle sx={{ width: "53%", aspectRatio: "1", top: 0, left: 0, transform: "translate(-32%, -36%)" }} />
-            <Circle sx={{ width: "53%", aspectRatio: "1", bottom: 0, right: 0, transform: "translate(27%, 27%)" }} />
-            <Box sx={{ position: "relative", zIndex: 1, boxSizing: "border-box", bgcolor: "#F2F2F2", borderRadius: "32px", px: "clamp(20px, 7vw, 32px)", py: CARD_PY, boxShadow: "0 14px 34px rgba(0,0,0,0.12)" }}>
+          <Box
+            sx={{
+              position: "relative",
+              width: "90%",
+              maxWidth: 420,
+              mx: "auto",
+              mt: CARD_GAP,
+              flexShrink: 0,
+            }}
+          >
+            <Circle
+              sx={{
+                width: "53%",
+                aspectRatio: "1",
+                right: 0,
+                bottom: `calc(100% + ${CARD_GAP} + var(--emblem) / 2)`,
+                transform: "translateX(27%)",
+              }}
+            />
+            <Circle
+              sx={{
+                width: "53%",
+                aspectRatio: "1",
+                top: 0,
+                left: 0,
+                transform: "translate(-32%, -36%)",
+              }}
+            />
+            <Circle
+              sx={{
+                width: "53%",
+                aspectRatio: "1",
+                bottom: 0,
+                right: 0,
+                transform: "translate(27%, 27%)",
+              }}
+            />
+            <Box
+              sx={{
+                position: "relative",
+                zIndex: 1,
+                boxSizing: "border-box",
+                bgcolor: "#F2F2F2",
+                borderRadius: "32px",
+                px: "clamp(20px, 7vw, 32px)",
+                py: CARD_PY,
+                boxShadow: "0 14px 34px rgba(0,0,0,0.12)",
+              }}
+            >
               {cardBody}
             </Box>
           </Box>
 
           {/* Keeps the help text clear of the card's lower-right circle */}
-          <Box sx={{ flex: 1, minHeight: 0, display: "flex", alignItems: "center", justifyContent: "center", pt: `min(${CIRCLE_OVERHANG}, 4dvh)`, position: "relative", zIndex: 1 }}>
+          <Box
+            sx={{
+              flex: 1,
+              minHeight: 0,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              pt: `min(${CIRCLE_OVERHANG}, 4dvh)`,
+              position: "relative",
+              zIndex: 1,
+            }}
+          >
             <HelpBlock sx={{ px: "16px" }} />
           </Box>
         </Box>
@@ -626,19 +945,81 @@ const LoginPage = () => {
 
   // ───────────── Desktop / tablet (>= 768px) ─────────────
   return (
-    <Box sx={{ display: "flex", minHeight: "100dvh", width: "100%", overflow: "hidden" }}>
-      <Box sx={{ width: { md: "48%", lg: "50%" }, flex: "0 0 auto", bgcolor: PURPLE, display: "flex", alignItems: "center", justifyContent: "center", p: "40px", boxSizing: "border-box" }}>
+    <Box
+      sx={{
+        display: "flex",
+        minHeight: "100dvh",
+        width: "100%",
+        overflow: "hidden",
+      }}
+    >
+      <Box
+        sx={{
+          width: { md: "48%", lg: "50%" },
+          flex: "0 0 auto",
+          bgcolor: PURPLE,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          p: "40px",
+          boxSizing: "border-box",
+        }}
+      >
         {!brandLoading && (
-          <Box component="img" src={customLogo || "/ak-logo-full-white.png"} alt={brand.productName || "AKSoftech Software Solutions"} sx={{ width: "100%", maxWidth: 380, height: "auto", maxHeight: "80%", objectFit: "contain" }} />
+          <Box
+            component="img"
+            src={customLogo || "/ak-logo-full-white.png"}
+            alt={brand.productName || "AKSoftech Software Solutions"}
+            sx={{
+              width: "100%",
+              maxWidth: 380,
+              height: "auto",
+              maxHeight: "80%",
+              objectFit: "contain",
+            }}
+          />
         )}
       </Box>
 
-      <Box sx={{ flex: 1, minWidth: 0, bgcolor: "#FFFFFF", position: "relative", overflow: "hidden", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+      <Box
+        sx={{
+          flex: 1,
+          minWidth: 0,
+          bgcolor: "#FFFFFF",
+          position: "relative",
+          overflow: "hidden",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+        }}
+      >
         <Circle sx={{ width: 260, height: 260, top: "3%", left: "2%" }} />
         <Circle sx={{ width: 210, height: 210, bottom: "9%", right: "4%" }} />
 
-        <Box sx={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", px: "24px", py: "32px", position: "relative", zIndex: 1 }}>
-          <Box sx={{ width: "100%", maxWidth: 390, boxSizing: "border-box", bgcolor: "#F2F2F2", borderRadius: "28px", px: "32px", py: "32px", boxShadow: "0 14px 34px rgba(0,0,0,0.12)" }}>
+        <Box
+          sx={{
+            flex: 1,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            px: "24px",
+            py: "32px",
+            position: "relative",
+            zIndex: 1,
+          }}
+        >
+          <Box
+            sx={{
+              width: "100%",
+              maxWidth: 390,
+              boxSizing: "border-box",
+              bgcolor: "#F2F2F2",
+              borderRadius: "28px",
+              px: "32px",
+              py: "32px",
+              boxShadow: "0 14px 34px rgba(0,0,0,0.12)",
+            }}
+          >
             {cardBody}
             <HelpBlock sx={{ mt: "24px" }} />
           </Box>

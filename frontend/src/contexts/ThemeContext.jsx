@@ -4,7 +4,6 @@ import { lightTheme, darkTheme } from "../themes/theme";
 import { storage } from "../utils/storageUtils";
 import { ThemeContext } from "./contexts";
 
-
 const THEME_MODES = {
   LIGHT: "light",
   DARK: "dark",
@@ -19,7 +18,8 @@ export const ThemeProvider = ({ children }) => {
     }
     // No saved choice: follow the device setting
     try {
-      if (window.matchMedia?.("(prefers-color-scheme: dark)").matches) return THEME_MODES.DARK;
+      if (window.matchMedia?.("(prefers-color-scheme: dark)").matches)
+        return THEME_MODES.DARK;
     } catch {
       // ignore
     }
@@ -55,7 +55,7 @@ export const ThemeProvider = ({ children }) => {
 
   // Apply meta theme-color for mobile browsers
   useEffect(() => {
-    const themeColor = isDark ? "#0B0F19" : "#F8FAFC";
+    const themeColor = isDark ? "#0C0C10" : "#F5F5F7";
     let metaTag = document.querySelector('meta[name="theme-color"]');
     if (!metaTag) {
       metaTag = document.createElement("meta");

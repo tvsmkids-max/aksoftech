@@ -22,7 +22,9 @@ const TeacherDashboard = lazy(
 
 // ─── Management ───
 const ClassListPage = lazy(() => import("../pages/classes/ClassListPage"));
-const StudentReportPage = lazy(() => import("../pages/students/StudentReportPage"));
+const StudentReportPage = lazy(
+  () => import("../pages/students/StudentReportPage"),
+);
 const StudentListPage = lazy(() => import("../pages/students/StudentListPage"));
 const StudentDetailPage = lazy(
   () => import("../pages/students/StudentDetailPage"),
@@ -69,17 +71,31 @@ const UnmarkedAttendancePage = lazy(
 const ExamListPage = lazy(() => import("../pages/exams/ExamListPage"));
 const ExamDetailPage = lazy(() => import("../pages/exams/ExamDetailPage"));
 const ExamMyClassPage = lazy(() => import("../pages/exams/ExamMyClassPage"));
-const ExamMarksEntryPage = lazy(() => import("../pages/exams/ExamMarksEntryPage"));
-const ExamMyResultsPage = lazy(() => import("../pages/exams/ExamMyResultsPage"));
+const ExamMarksEntryPage = lazy(
+  () => import("../pages/exams/ExamMarksEntryPage"),
+);
+const ExamMyResultsPage = lazy(
+  () => import("../pages/exams/ExamMyResultsPage"),
+);
 const ExamSectionPage = lazy(() => import("../pages/exams/ExamSectionPage"));
 const OwnerShell = lazy(() => import("../pages/owner/OwnerShell"));
 const OwnerSchoolsPage = lazy(() => import("../pages/owner/OwnerSchoolsPage"));
-const OwnerPlatformPage = lazy(() => import("../pages/owner/OwnerPlatformPage"));
+const OwnerPlatformPage = lazy(
+  () => import("../pages/owner/OwnerPlatformPage"),
+);
 const OwnerAccountPage = lazy(() => import("../pages/owner/OwnerAccountPage"));
-const OwnerAccountsPage = lazy(() => import("../pages/owner/OwnerAccountsPage"));
-const HalfYearlyAnalyticsPage = lazy(() => import("../pages/exams/HalfYearlyAnalyticsPage"));
-const ExamResultsHubPage = lazy(() => import("../pages/exams/ExamResultsHubPage"));
-const ExamMyReportCardsPage = lazy(() => import("../pages/exams/ExamMyReportCardsPage"));
+const OwnerAccountsPage = lazy(
+  () => import("../pages/owner/OwnerAccountsPage"),
+);
+const HalfYearlyAnalyticsPage = lazy(
+  () => import("../pages/exams/HalfYearlyAnalyticsPage"),
+);
+const ExamResultsHubPage = lazy(
+  () => import("../pages/exams/ExamResultsHubPage"),
+);
+const ExamMyReportCardsPage = lazy(
+  () => import("../pages/exams/ExamMyReportCardsPage"),
+);
 
 // ─── Analytics ───
 const AnalyticsDashboard = lazy(
@@ -93,7 +109,9 @@ const ManagementDashboard = lazy(
 
 // ─── Activity Logs ───
 const ActivityLogPage = lazy(() => import("../pages/activity/ActivityLogPage"));
-const UserManagementPage = lazy(() => import("../pages/users/UserManagementPage"));
+const UserManagementPage = lazy(
+  () => import("../pages/users/UserManagementPage"),
+);
 
 // ─── Promotion ───
 const PromotionPage = lazy(() => import("../pages/promotion/PromotionPage"));
@@ -108,7 +126,7 @@ const PageLoader = () => (
         height: 3,
         "& .MuiLinearProgress-bar": {
           background:
-            "linear-gradient(90deg, #1565C0 0%, #3B82F6 50%, #1565C0 100%)",
+            "linear-gradient(90deg, #4B3880 0%, #9B85DE 50%, #4B3880 100%)",
         },
       }}
     />
@@ -139,7 +157,10 @@ const AppRouter = () => (
 
         {/* ═══ PLATFORM OWNER (separate login, not a school user) ═══ */}
         {/* Owners now sign in on /login (code AKSOFTECH); old bookmarks keep working. */}
-        <Route path="/owner/login" element={<Navigate to={OWNER_LOGIN_REDIRECT} replace />} />
+        <Route
+          path="/owner/login"
+          element={<Navigate to={OWNER_LOGIN_REDIRECT} replace />}
+        />
         <Route path="/owner" element={<OwnerShell />}>
           <Route index element={<Navigate to="schools" replace />} />
           <Route path="schools" element={<OwnerSchoolsPage />} />
@@ -190,7 +211,14 @@ const AppRouter = () => (
           {/* ─── Students ─── */}
           <Route path="students" element={<StudentListPage />} />
           <Route path="students/:id" element={<StudentDetailPage />} />
-          <Route path="student-report" element={<RoleRoute roles={["admin"]}><StudentReportPage /></RoleRoute>} />
+          <Route
+            path="student-report"
+            element={
+              <RoleRoute roles={["admin"]}>
+                <StudentReportPage />
+              </RoleRoute>
+            }
+          />
 
           {/* ─── Section Shift (Admin only) ─── */}
           <Route
@@ -315,9 +343,20 @@ const AppRouter = () => (
             }
           />
           {/* Old links */}
-          <Route path="exams/report-cards" element={<Navigate to="/exams/results-reports?tab=cards" replace />} />
-          <Route path="exams/reports" element={<Navigate to="/exams/results-reports?tab=reports" replace />} />
-          <Route path="exams/section/results" element={<Navigate to="/exams/results-reports" replace />} />
+          <Route
+            path="exams/report-cards"
+            element={<Navigate to="/exams/results-reports?tab=cards" replace />}
+          />
+          <Route
+            path="exams/reports"
+            element={
+              <Navigate to="/exams/results-reports?tab=reports" replace />
+            }
+          />
+          <Route
+            path="exams/section/results"
+            element={<Navigate to="/exams/results-reports" replace />}
+          />
           <Route
             path="exams/mine/report-cards"
             element={

@@ -26,7 +26,8 @@ const WeeklyBackupBanner = () => {
     try {
       const dismissedAt = localStorage.getItem(DISMISS_KEY);
       if (!dismissedAt) return false;
-      if (Date.now() - parseInt(dismissedAt, 10) < DISMISS_DURATION_MS) return true;
+      if (Date.now() - parseInt(dismissedAt, 10) < DISMISS_DURATION_MS)
+        return true;
       localStorage.removeItem(DISMISS_KEY);
     } catch {
       // localStorage unavailable
@@ -64,7 +65,7 @@ const WeeklyBackupBanner = () => {
   const neverBackedUp = stats.lastBackupAt === null;
 
   // Show only if never backed up OR 7+ days since last backup
-  if (!neverBackedUp && (daysSince === null || daysSince < 7)) return null;
+  if (!neverBackedUp && (daysSince == null || daysSince < 7)) return null;
 
   const title = neverBackedUp
     ? "Create your first backup"
