@@ -86,6 +86,8 @@ const ExamListPage = () => {
 
   const isNew = editing === "new";
   const detailsEditable = isNew || (editing && DETAILS_EDITABLE.includes(editing.status));
+  // After the exam has started, only the dates stay editable (until results are published).
+  const datesEditable = detailsEditable || (!!editing && editing.status !== "results_published");
 
   const openCreate = () => {
     setForm({ ...emptyForm, session: sessionId });
@@ -113,13 +115,18 @@ const ExamListPage = () => {
         await examApi.create(payload);
         enqueueSnackbar("Examination created", { variant: "success" });
       } else {
-        await examApi.update(editing._id, {
-          name: payload.name,
-          examType: payload.examType,
-          startDate: payload.startDate,
-          endDate: payload.endDate,
-          instructions: payload.instructions,
-        });
+        await examApi.update(
+          editing._id,
+          detailsEditable
+            ? {
+                name: payload.name,
+                examType: payload.examType,
+                startDate: payload.startDate,
+                endDate: payload.endDate,
+                instructions: payload.instructions,
+              }
+            : { startDate: payload.startDate, endDate: payload.endDate },
+        );
         enqueueSnackbar("Examination updated", { variant: "success" });
       }
       close();
@@ -234,7 +241,7 @@ const ExamListPage = () => {
         <DialogContent>
           <Stack spacing={2} sx={{ mt: 1 }}>
             {!detailsEditable && (
-              <Alert severity="info">Name, dates and instructions are locked once the examination has started.</Alert>
+              <Alert severity="info">Name and instructions are locked once the examination has started. You can still change the start and end dates.</Alert>
             )}
             <TextField label="Examination name" placeholder="e.g. Quarterly Examination 1" value={form.name} onChange={set("name")} required fullWidth disabled={!detailsEditable} />
             <FormControl fullWidth disabled={!detailsEditable}>
@@ -260,8 +267,8 @@ const ExamListPage = () => {
               </FormControl>
             )}
             <Stack direction={{ xs: "column", sm: "row" }} spacing={2}>
-              <TextField label="Start date" type="date" value={form.startDate} onChange={set("startDate")} InputLabelProps={{ shrink: true }} fullWidth disabled={!detailsEditable} />
-              <TextField label="End date" type="date" value={form.endDate} onChange={set("endDate")} InputLabelProps={{ shrink: true }} fullWidth disabled={!detailsEditable} />
+              <TextField label="Start date" type="date" value={form.startDate} onChange={set("startDate")} InputLabelProps={{ shrink: true }} fullWidth disabled={!datesEditable} />
+              <TextField label="End date" type="date" value={form.endDate} onChange={set("endDate")} InputLabelProps={{ shrink: true }} fullWidth disabled={!datesEditable} />
             </Stack>
             <TextField label="Instructions (optional)" value={form.instructions} onChange={set("instructions")} multiline minRows={3} fullWidth disabled={!detailsEditable} />
 
@@ -293,8 +300,8 @@ const ExamListPage = () => {
         </DialogContent>
         <DialogActions>
           <Button onClick={close}>Close</Button>
-          {(isNew || detailsEditable) && (
-            <Button variant="contained" onClick={save} disabled={saving || !form.name.trim() || !form.session}>
+          {(isNew || datesEditable) && (
+            <Button variant="contained" onClick={save} disabled={saving || !form.name.trim() || !form.session || (!detailsEditable && (!form.startDate || !form.endDate))}>
               {isNew ? "Create" : "Save"}
             </Button>
           )}

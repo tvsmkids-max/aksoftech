@@ -22,6 +22,7 @@ import {
 } from "../../hooks/useDashboard";
 import HolidayBanner from "../../components/common/HolidayBanner";
 import TeacherQuickActions from "./components/TeacherQuickActions";
+import TeacherNotices from "./components/TeacherNotices";
 import TeacherExamProgress from "./components/TeacherExamProgress";
 import useThemeMode from "../../hooks/useThemeMode";
 import { appleTokens, cardSx, pillBtnSx } from "../../themes/appleTokens";
@@ -275,6 +276,8 @@ const TeacherDashboard = () => {
 
   return (
     <Box sx={{ width: "100%", maxWidth: 1000, mx: "auto" }}>
+      <TeacherNotices />
+
       {attendanceArea}
 
       <TeacherExamProgress />

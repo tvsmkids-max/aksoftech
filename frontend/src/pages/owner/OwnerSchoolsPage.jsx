@@ -3,6 +3,7 @@ import {
   Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, LinearProgress, Paper,
   Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography,
 } from "@mui/material";
+import SchoolUsersDialog from "./SchoolUsersDialog";
 import ownerApi from "../../api/ownerApi";
 import { fileToLogoDataUrl } from "../../utils/imageFile";
 
@@ -17,7 +18,7 @@ const TEXT = [
   ["email", "Email"],
   ["footer", "Footer line on printed documents"],
 ];
-const blank = { code: "", name: "", timezone: "Asia/Kolkata", nameLines: ["", ""], logo: null, principalSignature: null, address: "", recognition: "", udiseCode: "", affiliationCode: "", phone: "", email: "", footer: "" };
+const blank = { code: "", name: "", timezone: "Asia/Kolkata", nameLines: ["", ""], logo: null, principalSignature: null, address: "", recognition: "", udiseCode: "", affiliationCode: "", phone: "", email: "", footer: "", adminName: "", adminPassword: "" };
 
 function SchoolDialog({ id, onClose, onSaved }) {
   const [form, setForm] = useState(id ? null : blank);
@@ -45,7 +46,7 @@ function SchoolDialog({ id, onClose, onSaved }) {
     setBusy(true);
     setErr("");
     const body = { ...form, nameLines: form.nameLines.filter((l) => l.trim()) };
-    if (id) delete body.code;
+    if (id) { delete body.code; delete body.adminName; delete body.adminPassword; }
     try {
       if (id) await ownerApi.updateSchool(id, body);
       else await ownerApi.createSchool(body);
@@ -67,6 +68,12 @@ function SchoolDialog({ id, onClose, onSaved }) {
           <Stack spacing={2} sx={{ mt: 1 }}>
             {err && <Alert severity="error">{err}</Alert>}
             <TextField size="small" label="Login code * (letters/digits, e.g. TVSM)" value={form.code} disabled={!!id} onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })} helperText={id ? "The login code cannot be changed" : "Users type this code to sign in. It cannot be changed later."} inputProps={{ maxLength: 12 }} />
+            {!id && (
+              <>
+                <TextField size="small" label="First admin name *" value={form.adminName} onChange={(e) => setForm({ ...form, adminName: e.target.value })} helperText="This account appears in the school's login list" inputProps={{ maxLength: 100 }} />
+                <TextField size="small" type="password" label="First admin password *" value={form.adminPassword} onChange={(e) => setForm({ ...form, adminPassword: e.target.value })} helperText="8+ characters with upper, lower, number and a symbol" autoComplete="new-password" />
+              </>
+            )}
             {TEXT.map(([k, label]) => (
               <TextField key={k} size="small" label={label} value={form[k] || ""} onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
             ))}
@@ -100,6 +107,8 @@ export default function OwnerSchoolsPage() {
   const [rows, setRows] = useState(null);
   const [dialog, setDialog] = useState(null); // null | "new" | id
   const [msg, setMsg] = useState("");
+  const [usersOf, setUsersOf] = useState(null);
+  const [showArchived, setShowArchived] = useState(false);
 
   const load = useCallback(() => {
     ownerApi
@@ -108,6 +117,17 @@ export default function OwnerSchoolsPage() {
       .catch(() => setMsg("Could not load schools"));
   }, []);
   useEffect(load, [load]);
+
+  const archive = async (s) => {
+    const restoring = s.status === "archived";
+    if (!restoring && !window.confirm(`Archive ${s.name}? Its users can no longer sign in. All data is kept and you can restore it later.`)) return;
+    try {
+      await ownerApi.setSchoolStatus(s._id, restoring ? "active" : "archived");
+      load();
+    } catch (e) {
+      setMsg(e.response?.data?.message || "Could not change status");
+    }
+  };
 
   const toggle = async (s) => {
     const next = s.status === "active" ? "suspended" : "active";
@@ -124,6 +144,7 @@ export default function OwnerSchoolsPage() {
     <>
       <Stack direction="row" alignItems="center" sx={{ mb: 2 }}>
         <Typography variant="h6" fontWeight={700} sx={{ flexGrow: 1 }}>Schools</Typography>
+        <Button size="small" sx={{ mr: 1 }} onClick={() => setShowArchived((v) => !v)}>{showArchived ? "Hide archived" : "Show archived"}</Button>
         <Button variant="contained" size="small" onClick={() => setDialog("new")}>Add school</Button>
       </Stack>
       {msg && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setMsg("")}>{msg}</Alert>}
@@ -140,16 +161,22 @@ export default function OwnerSchoolsPage() {
               </TableRow>
             </TableHead>
             <TableBody>
-              {rows.map((s) => (
+              {rows.filter((s) => showArchived || s.status !== "archived").map((s) => (
                 <TableRow key={s._id}>
                   <TableCell sx={{ fontWeight: 700 }}>{s.code}</TableCell>
                   <TableCell>{s.name}</TableCell>
                   <TableCell>{s.udiseCode || "—"}</TableCell>
-                  <TableCell><Chip size="small" label={s.status} color={s.status === "active" ? "success" : "warning"} /></TableCell>
+                  <TableCell><Chip size="small" label={s.status} color={s.status === "active" ? "success" : s.status === "archived" ? "default" : "warning"} /></TableCell>
                   <TableCell align="right">
                     <Button size="small" onClick={() => setDialog(s._id)}>Edit</Button>
-                    <Button size="small" color={s.status === "active" ? "warning" : "success"} onClick={() => toggle(s)}>
-                      {s.status === "active" ? "Suspend" : "Activate"}
+                    <Button size="small" onClick={() => setUsersOf(s)}>Users</Button>
+                    {s.status !== "archived" && (
+                      <Button size="small" color={s.status === "active" ? "warning" : "success"} onClick={() => toggle(s)}>
+                        {s.status === "active" ? "Suspend" : "Activate"}
+                      </Button>
+                    )}
+                    <Button size="small" color={s.status === "archived" ? "success" : "error"} onClick={() => archive(s)}>
+                      {s.status === "archived" ? "Restore" : "Archive"}
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -161,6 +188,7 @@ export default function OwnerSchoolsPage() {
           </Table>
         </Paper>
       )}
+      {usersOf && <SchoolUsersDialog school={usersOf} onClose={() => setUsersOf(null)} />}
       {dialog && (
         <SchoolDialog
           id={dialog === "new" ? null : dialog}

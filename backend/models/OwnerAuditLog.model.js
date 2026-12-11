@@ -11,7 +11,7 @@ const ownerAuditLogSchema = new mongoose.Schema(
     action: {
       type: String,
       required: true,
-      enum: ["OWNER_CREATED", "OWNER_UPDATED", "OWNER_ACTIVATED", "OWNER_DEACTIVATED", "OWNER_PASSWORD_RESET", "OWNER_DELETED"],
+      enum: ["OWNER_CREATED", "OWNER_UPDATED", "OWNER_ACTIVATED", "OWNER_DEACTIVATED", "OWNER_PASSWORD_RESET", "OWNER_DELETED", "SCHOOL_USER_CREATED", "SCHOOL_USER_ACTIVATED", "SCHOOL_USER_DEACTIVATED", "SCHOOL_USER_PASSWORD_RESET", "SCHOOL_USER_DELETED", "SCHOOL_ARCHIVED", "SCHOOL_RESTORED"],
     },
     target: { type: mongoose.Schema.Types.ObjectId, required: true },
     targetUsername: { type: String, required: true },

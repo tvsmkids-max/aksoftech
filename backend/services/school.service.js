@@ -3,6 +3,8 @@
 const { isOwnerCode } = require("../constants/ownerOrg");
 
 const School = require("../models/School.model");
+const schoolUserService = require("./schoolUser.service");
+const { validatePasswordStrength } = require("../utils/passwordHelper");
 const { SCHOOL_STATUS } = require("../models/School.model");
 const { checkImageDataUrl } = require("../utils/imageData");
 const escapeRegex = require("../utils/escapeRegex");
@@ -52,7 +54,7 @@ class SchoolService {
     if (doc.email && !/^\S+@\S+\.\S+$/.test(doc.email)) throw fail("Enter a valid email");
   }
 
-  async create(ownerId, body) {
+  async create(ownerId, body, actor = { _id: ownerId, username: "owner" }) {
     const code = String(body.code || "").trim().toUpperCase();
     if (!CODE_RE.test(code)) throw fail("School code must be 2–12 letters or digits");
     if (isOwnerCode(code)) throw fail("This code is reserved for the platform owner", 400);
@@ -60,7 +62,18 @@ class SchoolService {
     if (await School.exists({ code })) throw fail("This school code is already used", 409);
     const doc = new School({ code, name: String(body.name).trim(), createdBy: ownerId, updatedBy: ownerId });
     this._apply(doc, body);
+    // The first admin is created together with the school, so the school can sign in straight away.
+    const adminName = String(body.adminName || "").trim();
+    if (adminName.length < 2 || adminName.length > 100) throw fail("Admin name is required (2–100 characters)");
+    const strength = validatePasswordStrength(String(body.adminPassword || ""));
+    if (!strength.isValid) throw fail(`Admin password: ${strength.errors.join(". ")}`);
     await doc.save();
+    try {
+      await schoolUserService._createAdmin(actor, doc, { name: adminName, password: body.adminPassword });
+    } catch (err) {
+      await School.deleteOne({ _id: doc._id }); // nothing else exists yet; do not leave a school nobody can sign in to
+      throw err;
+    }
     return doc.toObject();
   }
 
@@ -75,10 +88,14 @@ class SchoolService {
     return doc.toObject();
   }
 
-  async setStatus(ownerId, id, status) {
+  async setStatus(ownerId, id, status, actor) {
     if (!Object.values(SCHOOL_STATUS).includes(status)) throw fail("Invalid status");
     const doc = await School.findByIdAndUpdate(id, { $set: { status, updatedBy: ownerId } }, { new: true });
     if (!doc) throw fail("School not found", 404);
+    require("./tenant.service").clearCache();
+    if (actor && (status === "archived" || status === "active")) {
+      await schoolUserService._audit(actor, status === "archived" ? "SCHOOL_ARCHIVED" : "SCHOOL_RESTORED", doc, doc.name);
+    }
     return doc.toObject();
   }
 }

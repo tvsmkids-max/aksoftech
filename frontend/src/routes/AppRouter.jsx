@@ -42,6 +42,9 @@ const MarkAttendancePage = lazy(
   () => import("../pages/attendance/MarkAttendancePage"),
 );
 
+// ─── Notices ───
+const NoticesPage = lazy(() => import("../pages/notices/NoticesPage"));
+
 // ─── Holidays ───
 const HolidayManagePage = lazy(
   () => import("../pages/holidays/HolidayManagePage"),
@@ -231,6 +234,15 @@ const AppRouter = () => (
 
           {/* ─── Attendance ─── */}
           <Route path="attendance/mark" element={<MarkAttendancePage />} />
+
+          <Route
+            path="notices"
+            element={
+              <RoleRoute roles={["admin"]}>
+                <NoticesPage />
+              </RoleRoute>
+            }
+          />
 
           {/* ─── Holidays ─── */}
           <Route path="holidays" element={<HolidayManagePage />} />

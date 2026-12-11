@@ -31,6 +31,7 @@ export const storage = {
     localStorage.removeItem(REFRESH_TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
     localStorage.removeItem(IDLE_LAST_ACTIVITY_KEY);
+    try { sessionStorage.removeItem("sams_closed_notices"); } catch { /* ignore */ }
     // Note: theme preference is NOT cleared on logout (user pref persists)
     // Note: PWA dismiss is NOT cleared on logout (user pref persists)
   },
