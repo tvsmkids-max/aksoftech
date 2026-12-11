@@ -37,12 +37,12 @@ const BulkActionToolbar = ({
           p: { xs: 1, sm: 1.5 },
           mb: 2,
           borderRadius: 3,
-          background: "#0D1B3E",
+          background: "#4B3880",
           color: "#fff",
           position: "sticky",
           top: 8,
           zIndex: 10,
-          boxShadow: "0 8px 24px rgba(13,27,62,0.25)",
+          boxShadow: "0 8px 24px rgba(75, 56, 128,0.25)",
         }}
       >
         <Stack

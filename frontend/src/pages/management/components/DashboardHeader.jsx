@@ -25,7 +25,7 @@ const DashboardHeader = ({ isRefetching, onRefresh, onPrint }) => {
   return (
     <Box
       sx={{
-        bgcolor: isDark ? "#0F172A" : "#FFFFFF",
+        bgcolor: isDark ? "#131317" : "#FFFFFF",
         borderBottom: "1px solid",
         borderColor: "divider",
         position: "sticky",
@@ -105,10 +105,10 @@ const DashboardHeader = ({ isRefetching, onRefresh, onPrint }) => {
                 sx={{
                   color: "text.secondary",
                   "&:hover": {
-                    color: isDark ? "#93C5FD" : "#1E4D98",
+                    color: isDark ? "#C4B5F0" : "#654EA3",
                     bgcolor: isDark
-                      ? alpha("#3B82F6", 0.1)
-                      : alpha("#1E4D98", 0.06),
+                      ? alpha("#9B85DE", 0.1)
+                      : alpha("#654EA3", 0.06),
                   },
                 }}
               >
@@ -135,10 +135,10 @@ const DashboardHeader = ({ isRefetching, onRefresh, onPrint }) => {
                 sx={{
                   color: "text.secondary",
                   "&:hover": {
-                    color: isDark ? "#93C5FD" : "#1E4D98",
+                    color: isDark ? "#C4B5F0" : "#654EA3",
                     bgcolor: isDark
-                      ? alpha("#3B82F6", 0.1)
-                      : alpha("#1E4D98", 0.06),
+                      ? alpha("#9B85DE", 0.1)
+                      : alpha("#654EA3", 0.06),
                   },
                 }}
               >

@@ -65,7 +65,7 @@ const ClassTable = ({
 
   const borderColor = "divider";
   const stickyBg = isDark ? theme.palette.background.paper : "#FFFFFF";
-  const stickyHeaderBg = isDark ? "#111827" : "#F8FAFC";
+  const stickyHeaderBg = isDark ? "#111827" : "#F5F5F7";
 
   // Sticky helpers — mobile only, no vertical divider
   const stickySNo = (isHead) =>
@@ -197,11 +197,11 @@ const ClassTable = ({
                     "&:hover td": {
                       bgcolor: isDark
                         ? alpha("#fff", 0.04)
-                        : alpha("#0F172A", 0.02),
+                        : alpha("#131317", 0.02),
                     },
                     // keep sticky cells opaque on hover
                     "&:hover td[data-sticky]": {
-                      bgcolor: isDark ? alpha("#1e293b", 1) : "#F8FAFC",
+                      bgcolor: isDark ? alpha("#1C1C21", 1) : "#F5F5F7",
                     },
                   }}
                 >
@@ -365,7 +365,7 @@ const ClassTable = ({
             py: 0.75,
             borderTop: "1px solid",
             borderColor,
-            bgcolor: isDark ? alpha("#fff", 0.02) : "#FAFBFC",
+            bgcolor: isDark ? alpha("#fff", 0.02) : "#FAFAFC",
           }}
         >
           <Typography

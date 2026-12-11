@@ -283,8 +283,8 @@ const MonthlyPage = ({ secretKey }) => {
 // ═══════════════════════════════════════════════════════════════════
 
 const MatrixTable = ({ classes, dates, grandTotals, isDark }) => {
-  const stickyBg = isDark ? "#1E293B" : "#FFFFFF";
-  const headerBg = isDark ? "#0F172A" : "#F1F5F9";
+  const stickyBg = isDark ? "#1C1C21" : "#FFFFFF";
+  const headerBg = isDark ? "#131317" : "#EFEFF4";
   const blockedBg = isDark ? alpha("#DC2626", 0.15) : "#FEE2E2";
   const totalRowBg = isDark ? alpha("#F5A623", 0.12) : "#FEF3C7";
 
@@ -352,7 +352,7 @@ const MatrixTable = ({ classes, dates, grandTotals, isDark }) => {
                   width: labelColWidth,
                   minWidth: labelColWidth,
                   borderRight: "2px solid",
-                  borderRightColor: isDark ? "#334155" : "#CBD5E1",
+                  borderRightColor: isDark ? "#3A3A42" : "#D2D2D8",
                   px: 0,
                 }}
               >
@@ -426,7 +426,7 @@ const MatrixTable = ({ classes, dates, grandTotals, isDark }) => {
                       fontWeight: 700,
                       fontSize: "0.78rem",
                       borderBottom: "2px solid",
-                      borderBottomColor: isDark ? "#334155" : "#CBD5E1",
+                      borderBottomColor: isDark ? "#3A3A42" : "#D2D2D8",
                       verticalAlign: "middle",
                     }}
                   >
@@ -446,7 +446,7 @@ const MatrixTable = ({ classes, dates, grandTotals, isDark }) => {
                       fontWeight: 700,
                       color: "#16A34A",
                       borderRight: "2px solid",
-                      borderRightColor: isDark ? "#334155" : "#CBD5E1",
+                      borderRightColor: isDark ? "#3A3A42" : "#D2D2D8",
                       px: 0,
                     }}
                   >
@@ -496,9 +496,9 @@ const MatrixTable = ({ classes, dates, grandTotals, isDark }) => {
                       fontWeight: 700,
                       color: "#DC2626",
                       borderRight: "2px solid",
-                      borderRightColor: isDark ? "#334155" : "#CBD5E1",
+                      borderRightColor: isDark ? "#3A3A42" : "#D2D2D8",
                       borderBottom: "2px solid",
-                      borderBottomColor: isDark ? "#334155" : "#CBD5E1",
+                      borderBottomColor: isDark ? "#3A3A42" : "#D2D2D8",
                       px: 0,
                     }}
                   >
@@ -525,7 +525,7 @@ const MatrixTable = ({ classes, dates, grandTotals, isDark }) => {
                               ? "#DC2626"
                               : "text.disabled",
                           borderBottom: "2px solid",
-                          borderBottomColor: isDark ? "#334155" : "#CBD5E1",
+                          borderBottomColor: isDark ? "#3A3A42" : "#D2D2D8",
                         }}
                       >
                         {d.isBlocked ? "" : value > 0 ? value : "—"}
@@ -575,7 +575,7 @@ const MatrixTable = ({ classes, dates, grandTotals, isDark }) => {
                   fontWeight: 700,
                   color: "#16A34A",
                   borderRight: "2px solid",
-                  borderRightColor: isDark ? "#334155" : "#CBD5E1",
+                  borderRightColor: isDark ? "#3A3A42" : "#D2D2D8",
                   borderTop: "3px double",
                   borderTopColor: isDark ? "#F5A623" : "#B45309",
                   px: 0,
@@ -628,7 +628,7 @@ const MatrixTable = ({ classes, dates, grandTotals, isDark }) => {
                   fontWeight: 700,
                   color: "#DC2626",
                   borderRight: "2px solid",
-                  borderRightColor: isDark ? "#334155" : "#CBD5E1",
+                  borderRightColor: isDark ? "#3A3A42" : "#D2D2D8",
                   px: 0,
                 }}
               >
@@ -672,7 +672,7 @@ const MatrixTable = ({ classes, dates, grandTotals, isDark }) => {
           py: 1,
           borderTop: "1px solid",
           borderColor: "divider",
-          bgcolor: isDark ? alpha("#fff", 0.02) : "#FAFBFC",
+          bgcolor: isDark ? alpha("#fff", 0.02) : "#FAFAFC",
           display: "flex",
           flexWrap: "wrap",
           gap: 1.5,

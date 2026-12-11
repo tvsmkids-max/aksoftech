@@ -182,7 +182,7 @@ const IdleWarningDialog = ({
           autoFocus
           sx={{
             fontWeight: 700,
-            background: "#0D1B3E",
+            background: "#4B3880",
             py: 1.2,
           }}
         >

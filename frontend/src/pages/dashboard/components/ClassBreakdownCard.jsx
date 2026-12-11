@@ -74,7 +74,7 @@ const ClassBreakdownCard = ({ data, isLoading, onRefresh }) => {
           <Stack direction="row" alignItems="center" spacing={1.5}>
             <Avatar
               sx={{
-                bgcolor: isDark ? "rgba(59,130,246,0.15)" : "primary.50",
+                bgcolor: isDark ? "rgba(155, 133, 222,0.15)" : "primary.50",
                 width: 38,
                 height: 38,
               }}
@@ -120,7 +120,7 @@ const ClassBreakdownCard = ({ data, isLoading, onRefresh }) => {
               startIcon={<EventNoteOutlinedIcon />}
               onClick={() => navigate("/attendance/mark")}
               sx={{
-                background: "#0D1B3E",
+                background: "#4B3880",
                 fontWeight: 700,
                 textTransform: "none",
                 fontSize: "0.78rem",

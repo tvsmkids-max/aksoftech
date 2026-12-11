@@ -66,8 +66,8 @@ const AppSplashScreen = ({ user, onComplete }) => {
         alignItems: "center",
         justifyContent: "center",
         background: isDark
-          ? "linear-gradient(135deg, #020617 0%, #0F172A 100%)"
-          : "linear-gradient(135deg, #F8FAFC 0%, #F1F5F9 100%)",
+          ? "linear-gradient(135deg, #0C0C10 0%, #131317 100%)"
+          : "linear-gradient(135deg, #F5F5F7 0%, #EFEFF4 100%)",
         opacity: isFadingOut ? 0 : 1,
         transition: "opacity 0.5s ease-in-out",
         p: 3,
@@ -95,7 +95,7 @@ const AppSplashScreen = ({ user, onComplete }) => {
             bgcolor: isDark ? "rgba(255,255,255,0.05)" : "white",
             boxShadow: isDark
               ? "0 12px 32px rgba(0,0,0,0.5)"
-              : "0 12px 32px rgba(15,23,42,0.08)",
+              : "0 12px 32px rgba(19, 19, 23,0.08)",
             p: 1.5,
             mb: 2.5,
             "& img": { objectFit: "contain" },
@@ -138,8 +138,8 @@ const AppSplashScreen = ({ user, onComplete }) => {
               border: "1px solid",
               borderColor: isDark
                 ? "rgba(255,255,255,0.08)"
-                : "rgba(13,27,62,0.08)",
-              boxShadow: isDark ? "none" : "0 8px 24px rgba(13,27,62,0.04)",
+                : "rgba(75, 56, 128,0.08)",
+              boxShadow: isDark ? "none" : "0 8px 24px rgba(75, 56, 128,0.04)",
               position: "relative",
               textAlign: "center",
               width: "100%",
@@ -153,7 +153,7 @@ const AppSplashScreen = ({ user, onComplete }) => {
                 transform: "translateX(-50%)",
                 fontSize: 28,
                 color: "primary.main",
-                bgcolor: isDark ? "#0F172A" : "#F8FAFC",
+                bgcolor: isDark ? "#131317" : "#F5F5F7",
                 px: 0.5,
               }}
             />

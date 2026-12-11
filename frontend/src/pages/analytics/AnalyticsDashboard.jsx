@@ -52,9 +52,9 @@ import analyticsApi from "../../api/analyticsApi";
 const CHART_COLORS = {
   present: "#16A34A",
   absent: "#DC2626",
-  primary: "#1565C0",
+  primary: "#654EA3",
   warning: "#D97706",
-  line: "#1E4D98",
+  line: "#654EA3",
 };
 
 const getTrendIndicator = (direction) => {

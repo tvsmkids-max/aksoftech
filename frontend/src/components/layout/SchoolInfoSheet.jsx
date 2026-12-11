@@ -124,7 +124,7 @@ const SchoolInfoSheet = ({ open, onClose, settings }) => {
 
       <Box
         sx={{
-          background: "#0D1B3E",
+          background: "#4B3880",
           px: 3,
           pt: 3,
           pb: 3,
@@ -157,7 +157,7 @@ const SchoolInfoSheet = ({ open, onClose, settings }) => {
               "& img": { objectFit: "contain", p: 0.5 },
             }}
           >
-            <SchoolOutlinedIcon sx={{ color: "#0D1B3E", fontSize: 32 }} />
+            <SchoolOutlinedIcon sx={{ color: "#4B3880", fontSize: 32 }} />
           </Avatar>
           <Box sx={{ flex: 1, minWidth: 0, pr: 4 }}>
             <Typography

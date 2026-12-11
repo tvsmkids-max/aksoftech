@@ -47,7 +47,7 @@ const NotFoundPage = () => {
           borderColor: isDark
             ? "rgba(255, 255, 255, 0.08)"
             : "rgba(0, 0, 0, 0.08)",
-          bgcolor: isDark ? "#1E293B" : "#FFFFFF",
+          bgcolor: isDark ? "#1C1C21" : "#FFFFFF",
         }}
       >
         {/* Soft Search/Compass Icon Box */}
@@ -56,9 +56,9 @@ const NotFoundPage = () => {
             width: 80,
             height: 80,
             borderRadius: "50%",
-            bgcolor: isDark ? alpha("#3B82F6", 0.15) : "#EFF6FF",
+            bgcolor: isDark ? alpha("#9B85DE", 0.15) : "#EFF6FF",
             border: "1px solid",
-            borderColor: isDark ? alpha("#3B82F6", 0.3) : "#BFDBFE",
+            borderColor: isDark ? alpha("#9B85DE", 0.3) : "#BFDBFE",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -69,7 +69,7 @@ const NotFoundPage = () => {
           <SearchOffOutlinedIcon
             sx={{
               fontSize: 40,
-              color: isDark ? "#60A5FA" : "#2563EB",
+              color: isDark ? "#60A5FA" : "#654EA3",
             }}
           />
         </Box>
@@ -85,7 +85,7 @@ const NotFoundPage = () => {
             letterSpacing: "-2px",
             background: isDark
               ? "#60A5FA"
-              : "#0D1B3E",
+              : "#4B3880",
             WebkitBackgroundClip: "text",
             WebkitTextFillColor: "transparent",
           }}
@@ -98,7 +98,7 @@ const NotFoundPage = () => {
           variant="h6"
           fontWeight={700}
           letterSpacing="-0.5px"
-          sx={{ mb: 1.5, color: isDark ? "#F1F5F9" : "#0F172A" }}
+          sx={{ mb: 1.5, color: isDark ? "#EFEFF4" : "#131317" }}
         >
           Oops! Page Not Found
         </Typography>
@@ -107,7 +107,7 @@ const NotFoundPage = () => {
         <Typography
           variant="body2"
           sx={{
-            color: isDark ? "#94A3B8" : "#64748B",
+            color: isDark ? "#9A9AA2" : "#64748B",
             mb: 4,
             lineHeight: 1.6,
             maxWidth: "320px",
@@ -125,7 +125,7 @@ const NotFoundPage = () => {
           startIcon={<HomeOutlinedIcon />}
           onClick={() => navigate(dashboardPath)}
           sx={{
-            background: "#0D1B3E",
+            background: "#4B3880",
             color: "#FFFFFF",
             fontWeight: 700,
             textTransform: "none",

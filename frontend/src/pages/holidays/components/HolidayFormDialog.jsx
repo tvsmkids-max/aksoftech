@@ -261,7 +261,7 @@ const HolidayFormDialog = ({
             loading && <CircularProgress size={16} sx={{ color: "white" }} />
           }
           sx={{
-            background: "#0D1B3E",
+            background: "#4B3880",
             fontWeight: 700,
             textTransform: "none",
             px: 3,

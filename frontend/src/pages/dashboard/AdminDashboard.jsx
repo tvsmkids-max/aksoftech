@@ -119,7 +119,7 @@ const KpiCard = ({
         "&:hover": {
           boxShadow: isDark
             ? "0 8px 24px rgba(0,0,0,0.35)"
-            : "0 8px 24px rgba(15,23,42,0.08)",
+            : "0 8px 24px rgba(19, 19, 23,0.08)",
           transform: "none",
         },
       }}
@@ -150,7 +150,7 @@ const KpiCard = ({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            bgcolor: isDark ? alpha("#fff", 0.06) : "#F1F5F9",
+            bgcolor: isDark ? alpha("#fff", 0.06) : "#EFEFF4",
             color: "text.secondary",
           }}
         >
@@ -302,7 +302,7 @@ const ClassMobileCard = ({ cls }) => {
             mt: 1,
             height: 4,
             borderRadius: 2,
-            bgcolor: isDark ? alpha("#fff", 0.08) : "#F1F5F9",
+            bgcolor: isDark ? alpha("#fff", 0.08) : "#EFEFF4",
             "& .MuiLinearProgress-bar": {
               bgcolor: pctColor,
               borderRadius: 2,
@@ -662,7 +662,7 @@ const AdminDashboard = () => {
                             textTransform: "uppercase",
                             letterSpacing: "0.04em",
                             color: "text.secondary",
-                            bgcolor: isDark ? "#111827" : "#F8FAFC",
+                            bgcolor: isDark ? "#111827" : "#F5F5F7",
                             borderColor: "divider",
                           }}
                         >
@@ -748,7 +748,7 @@ const AdminDashboard = () => {
                                   borderRadius: 2,
                                   bgcolor: isDark
                                     ? alpha("#fff", 0.08)
-                                    : "#F1F5F9",
+                                    : "#EFEFF4",
                                   "& .MuiLinearProgress-bar": {
                                     bgcolor:
                                       cls.percentage >= 75

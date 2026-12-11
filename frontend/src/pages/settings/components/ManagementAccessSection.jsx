@@ -151,7 +151,7 @@ const ManagementAccessSection = () => {
             p: 2,
             borderBottom: "1px solid",
             borderColor: "divider",
-            bgcolor: isDark ? alpha("#fff", 0.02) : "#FAFBFC",
+            bgcolor: isDark ? alpha("#fff", 0.02) : "#FAFAFC",
           }}
         >
           <Stack
@@ -191,7 +191,7 @@ const ManagementAccessSection = () => {
               startIcon={<AddOutlinedIcon />}
               onClick={() => setCreateOpen(true)}
               sx={{
-                background: "#0D1B3E",
+                background: "#4B3880",
                 fontWeight: 700,
                 textTransform: "none",
               }}
@@ -409,7 +409,7 @@ const ManagementAccessSection = () => {
               )
             }
             sx={{
-              background: "#0D1B3E",
+              background: "#4B3880",
               fontWeight: 700,
               textTransform: "none",
             }}
@@ -538,7 +538,7 @@ const AccessUrlRow = ({
               sx={{
                 color: "primary.main",
                 "&:hover": {
-                  bgcolor: isDark ? alpha("#3B82F6", 0.15) : "#EFF6FF",
+                  bgcolor: isDark ? alpha("#9B85DE", 0.15) : "#EFF6FF",
                 },
               }}
             >
@@ -598,7 +598,7 @@ const AccessUrlRow = ({
         sx={{
           p: 1.25,
           borderRadius: 1.5,
-          bgcolor: isDark ? alpha("#fff", 0.03) : "#F8FAFC",
+          bgcolor: isDark ? alpha("#fff", 0.03) : "#F5F5F7",
           border: "1px solid",
           borderColor: "divider",
           mb: 1,

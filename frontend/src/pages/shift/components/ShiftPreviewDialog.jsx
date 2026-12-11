@@ -196,7 +196,7 @@ const ShiftPreviewDialog = ({
                     sx={{
                       width: 28,
                       height: 28,
-                      bgcolor: s.gender === "Female" ? "#EC4899" : "#1E4D98",
+                      bgcolor: s.gender === "Female" ? "#EC4899" : "#654EA3",
                       fontSize: "0.7rem",
                     }}
                   >
@@ -285,7 +285,7 @@ const ShiftPreviewDialog = ({
         {summary.canShift > 0 && (
           <Box sx={{ mt: 2 }}>
             <Typography variant="body2" fontWeight={700} sx={{ mb: 1 }}>
-              Type <strong style={{ color: "#1E4D98" }}>SHIFT</strong> to
+              Type <strong style={{ color: "#654EA3" }}>SHIFT</strong> to
               confirm:
             </Typography>
             <TextField
@@ -324,7 +324,7 @@ const ShiftPreviewDialog = ({
             )
           }
           sx={{
-            background: "#0D1B3E",
+            background: "#4B3880",
             fontWeight: 700,
             px: 3,
           }}

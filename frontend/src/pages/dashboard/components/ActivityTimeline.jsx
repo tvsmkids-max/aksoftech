@@ -31,14 +31,14 @@ const ICON_CONFIG = {
   login: { Icon: LoginOutlinedIcon, color: "#6366F1" },
   backup: { Icon: BackupOutlinedIcon, color: "#8B5CF6" },
   lock: { Icon: LockOutlinedIcon, color: "#F59E0B" },
-  promote: { Icon: SchoolOutlinedIcon, color: "#3B82F6" },
+  promote: { Icon: SchoolOutlinedIcon, color: "#9B85DE" },
   student: { Icon: PersonOutlinedIcon, color: "#EC4899" },
   class: { Icon: ClassOutlinedIcon, color: "#06B6D4" },
   teacher: { Icon: PersonOutlinedIcon, color: "#14B8A6" },
   holiday: { Icon: BeachAccessOutlinedIcon, color: "#F97316" },
   notification: { Icon: NotificationsOutlinedIcon, color: "#EAB308" },
   settings: { Icon: SettingsOutlinedIcon, color: "#64748B" },
-  default: { Icon: CircleOutlinedIcon, color: "#94A3B8" },
+  default: { Icon: CircleOutlinedIcon, color: "#9A9AA2" },
 };
 
 const formatTimeAgo = (date) => {
@@ -259,16 +259,16 @@ const ActivityTimeline = ({ data, isLoading }) => {
                                   ? "rgba(245,166,35,0.2)"
                                   : "#FFF4E5"
                                 : isDark
-                                  ? "rgba(59,130,246,0.2)"
-                                  : "#E0EBFF",
+                                  ? "rgba(155, 133, 222,0.2)"
+                                  : "#EFEAF8",
                             color:
                               item.userRole === "admin"
                                 ? isDark
                                   ? "#FCD34D"
                                   : "#B45309"
                                 : isDark
-                                  ? "#93C5FD"
-                                  : "#1E4D98",
+                                  ? "#C4B5F0"
+                                  : "#654EA3",
                             "& .MuiChip-label": { px: 0.6 },
                           }}
                         />

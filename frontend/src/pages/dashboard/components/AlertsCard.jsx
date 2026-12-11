@@ -158,7 +158,7 @@ const AlertsCard = ({ data, isLoading }) => {
               />
             </Avatar>
             <Typography variant="body2" fontWeight={700}>
-              All clear! 🎉
+              All clear!
             </Typography>
             <Typography
               variant="caption"

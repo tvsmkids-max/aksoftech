@@ -82,11 +82,11 @@ const StatBox = ({ icon, label, value, color, sub, isDark }) => {
       iconColor: isDark ? "#F87171" : "#991B1B",
     },
     primary: {
-      bg: isDark ? "rgba(59,130,246,0.15)" : "#F0F4FF",
-      border: isDark ? "rgba(59,130,246,0.3)" : "#BFDBFE",
-      iconBg: isDark ? "rgba(59,130,246,0.25)" : "#DBEAFE",
-      text: isDark ? "#93C5FD" : "#1E4D98",
-      iconColor: isDark ? "#60A5FA" : "#1E4D98",
+      bg: isDark ? "rgba(155, 133, 222,0.15)" : "#F4F0FB",
+      border: isDark ? "rgba(155, 133, 222,0.3)" : "#BFDBFE",
+      iconBg: isDark ? "rgba(155, 133, 222,0.25)" : "#EFEAF8",
+      text: isDark ? "#C4B5F0" : "#654EA3",
+      iconColor: isDark ? "#60A5FA" : "#654EA3",
     },
     default: {
       bg: isDark ? "rgba(255,255,255,0.05)" : "background.default",
@@ -293,8 +293,8 @@ const StudentDetailPage = () => {
   };
 
   // Theme-aware values
-  const classChipBg = isDark ? "rgba(59,130,246,0.2)" : "#E0EBFF";
-  const classChipText = isDark ? "#93C5FD" : "#1E4D98";
+  const classChipBg = isDark ? "rgba(155, 133, 222,0.2)" : "#EFEAF8";
+  const classChipText = isDark ? "#C4B5F0" : "#654EA3";
 
   return (
     <Box sx={{ pb: { xs: 10, md: 4 } }}>
@@ -339,7 +339,7 @@ const StudentDetailPage = () => {
               borderColor: "divider",
               // Theme-aware gradient
               background: isDark
-                ? "#1E293B"
+                ? "#1C1C21"
                 : "#F8F9FC",
             }}
           >
@@ -349,7 +349,7 @@ const StudentDetailPage = () => {
                 height: 110,
                 mx: "auto",
                 mb: 2,
-                bgcolor: student.gender === "Female" ? "#EC4899" : "#1E4D98",
+                bgcolor: student.gender === "Female" ? "#EC4899" : "#654EA3",
                 fontSize: "2.8rem",
                 fontWeight: 700,
                 boxShadow: isDark

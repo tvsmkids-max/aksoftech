@@ -182,7 +182,7 @@ const ShiftPage = () => {
   const isLoading = classesLoading || studentsLoading;
 
   const headSx = {
-    bgcolor: isDark ? "#0F172A" : "#F8FAFC",
+    bgcolor: isDark ? "#131317" : "#F5F5F7",
     fontWeight: 700,
     fontSize: "0.68rem",
     textTransform: "uppercase",
@@ -238,7 +238,7 @@ const ShiftPage = () => {
                   setFilterSection("All");
                 }}
                 sx={{
-                  bgcolor: isDark ? alpha("#fff", 0.02) : "#F8FAFC",
+                  bgcolor: isDark ? alpha("#fff", 0.02) : "#F5F5F7",
                   fontSize: "0.85rem",
                   fontWeight: 600,
                 }}
@@ -260,7 +260,7 @@ const ShiftPage = () => {
                 value={filterSection}
                 onChange={(e) => setFilterSection(e.target.value)}
                 sx={{
-                  bgcolor: isDark ? alpha("#fff", 0.02) : "#F8FAFC",
+                  bgcolor: isDark ? alpha("#fff", 0.02) : "#F5F5F7",
                   fontSize: "0.85rem",
                   fontWeight: 600,
                 }}
@@ -285,7 +285,7 @@ const ShiftPage = () => {
             fullWidth
             sx={{
               "& .MuiOutlinedInput-root": {
-                bgcolor: isDark ? alpha("#fff", 0.02) : "#F8FAFC",
+                bgcolor: isDark ? alpha("#fff", 0.02) : "#F5F5F7",
                 fontSize: "0.85rem",
               },
             }}
@@ -362,11 +362,11 @@ const ShiftPage = () => {
                       key={student._id}
                       hover
                       sx={{
-                        bgcolor: isDark ? "#1E293B" : "#FFFFFF",
+                        bgcolor: isDark ? "#1C1C21" : "#FFFFFF",
                         "&:hover": {
                           bgcolor: isDark
                             ? alpha("#fff", 0.03)
-                            : alpha("#0F172A", 0.02),
+                            : alpha("#131317", 0.02),
                         },
                       }}
                     >
@@ -516,9 +516,9 @@ const ShiftPage = () => {
                             textTransform: "none",
                             fontWeight: 600,
                             fontSize: "0.75rem",
-                            bgcolor: isDark ? "#2563EB" : "#1D4ED8",
+                            bgcolor: isDark ? "#654EA3" : "#654EA3",
                             "&:hover": {
-                              bgcolor: isDark ? "#1D4ED8" : "#1E3A8A",
+                              bgcolor: isDark ? "#654EA3" : "#1E3A8A",
                             },
                           }}
                         >

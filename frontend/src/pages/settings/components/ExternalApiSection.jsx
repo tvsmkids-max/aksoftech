@@ -201,7 +201,7 @@ const ExternalApiSection = () => {
             p: 2,
             mb: 2.5,
             borderRadius: 2,
-            bgcolor: isDark ? alpha("#fff", 0.04) : "#F8FAFC",
+            bgcolor: isDark ? alpha("#fff", 0.04) : "#F5F5F7",
             border: "1px solid",
             borderColor: "divider",
           }}
@@ -338,7 +338,7 @@ GET /monthly-summary?year=YYYY&month=MM     → Monthly class-wise summary`}
                   mb: 1,
                   borderRadius: 1,
                   fontFamily: "monospace",
-                  bgcolor: isDark ? alpha("#fff", 0.06) : "#F1F5F9",
+                  bgcolor: isDark ? alpha("#fff", 0.06) : "#EFEFF4",
                 }}
               >
                 {item.keyPrefix}
@@ -437,7 +437,7 @@ GET /monthly-summary?year=YYYY&month=MM     → Monthly class-wise summary`}
             sx={{
               p: 1.5,
               borderRadius: 2,
-              bgcolor: isDark ? alpha("#fff", 0.06) : "#F8FAFC",
+              bgcolor: isDark ? alpha("#fff", 0.06) : "#F5F5F7",
               border: "1px solid",
               borderColor: "divider",
               display: "flex",

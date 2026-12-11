@@ -41,7 +41,7 @@ const AccessDenied = ({ reason = "invalid", onRetry }) => {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        bgcolor: isDark ? "#0F172A" : "#F8FAFC",
+        bgcolor: isDark ? "#131317" : "#F5F5F7",
         p: 3,
       }}
     >
@@ -97,7 +97,7 @@ const AccessDenied = ({ reason = "invalid", onRetry }) => {
               fullWidth
               onClick={onRetry}
               sx={{
-                background: "#0D1B3E",
+                background: "#4B3880",
                 fontWeight: 700,
                 textTransform: "none",
                 py: 1.1,

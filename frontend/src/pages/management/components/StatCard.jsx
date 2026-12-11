@@ -13,9 +13,9 @@ const StatCard = ({
 
   const colorMap = {
     primary: {
-      main: isDark ? "#93C5FD" : "#1E4D98",
-      bg: isDark ? alpha("#3B82F6", 0.12) : "#DBEAFE",
-      border: isDark ? alpha("#3B82F6", 0.3) : "#BFDBFE",
+      main: isDark ? "#C4B5F0" : "#654EA3",
+      bg: isDark ? alpha("#9B85DE", 0.12) : "#EFEAF8",
+      border: isDark ? alpha("#9B85DE", 0.3) : "#BFDBFE",
     },
     success: {
       main: isDark ? "#86EFAC" : "#15803D",
@@ -39,7 +39,7 @@ const StatCard = ({
     },
     default: {
       main: "text.primary",
-      bg: isDark ? alpha("#fff", 0.06) : "#F1F5F9",
+      bg: isDark ? alpha("#fff", 0.06) : "#EFEFF4",
       border: "divider",
     },
   };

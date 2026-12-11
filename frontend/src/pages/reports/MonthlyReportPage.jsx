@@ -393,7 +393,7 @@ const MonthlyReportPage = () => {
                 fontWeight: 700,
                 fontSize: "0.78rem",
                 textTransform: "none",
-                background: "#0D1B3E",
+                background: "#4B3880",
                 minWidth: { xs: 36, sm: "auto" },
                 px: { xs: 1, sm: 2 },
               }}
