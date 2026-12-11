@@ -1,6 +1,7 @@
 "use strict";
 
 const tenancy = require("../config/tenancy");
+const { isOwnerCode } = require("../constants/ownerOrg");
 const tenantContext = require("../utils/tenantContext");
 const tenantService = require("../services/tenant.service");
 const { sendResponse } = require("../utils/apiResponse");
@@ -54,6 +55,10 @@ const requireSchoolCode = (req, res, next) => {
   const code = typeof raw === "string" ? raw.trim().toUpperCase() : "";
   if (!code) {
     return sendResponse(res).error({ message: "Enter your school code to continue", statusCode: 400 });
+  }
+  // The platform-owner code is never a school, whatever the tenancy mode.
+  if (isOwnerCode(code)) {
+    return sendResponse(res).error({ message: "School code not recognised", statusCode: 404 });
   }
   if (!tenancy.enabled() && code !== tenancy.defaultSchoolCode()) {
     return sendResponse(res).error({ message: "School code not recognised", statusCode: 404 });

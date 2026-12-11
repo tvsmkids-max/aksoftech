@@ -2,20 +2,22 @@ import { Navigate, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { AppBar, Box, Button, Container, Stack, Toolbar, Typography } from "@mui/material";
 import { ownerToken } from "../../api/ownerApi";
 import usePlatformBrand from "../../hooks/usePlatformBrand";
+import { OWNER_SIGN_IN_PATH } from "../../utils/ownerOrg";
 
 const TABS = [
   ["Schools", "/owner/schools"],
   ["Brand settings", "/owner/platform"],
+  ["Owners", "/owner/owners"],
   ["Account", "/owner/account"],
 ];
 
 export default function OwnerShell() {
   const navigate = useNavigate();
   const { brand } = usePlatformBrand();
-  if (!ownerToken.get()) return <Navigate to="/owner/login" replace />;
+  if (!ownerToken.get()) return <Navigate to={OWNER_SIGN_IN_PATH} replace />;
   const logout = () => {
     ownerToken.clear();
-    navigate("/owner/login", { replace: true });
+    navigate(OWNER_SIGN_IN_PATH, { replace: true });
   };
   return (
     <Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>

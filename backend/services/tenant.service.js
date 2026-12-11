@@ -1,5 +1,7 @@
 "use strict";
 
+const { isOwnerCode } = require("../constants/ownerOrg");
+
 const School = require("../models/School.model");
 const tenancy = require("../config/tenancy");
 
@@ -34,7 +36,7 @@ const resolveForSchoolId = async (schoolId) => {
 /** Resolve a school login code. No code = the default school (keeps existing bookmarks and installed apps working). */
 const resolveByCode = async (rawCode) => {
   const code = rawCode === undefined || rawCode === null || rawCode === "" ? tenancy.defaultSchoolCode() : String(rawCode).trim().toUpperCase();
-  if (!/^[A-Z0-9]{2,12}$/.test(code)) throw fail("School code not recognised", 404);
+  if (!/^[A-Z0-9]{2,12}$/.test(code) || isOwnerCode(code)) throw fail("School code not recognised", 404);
   const school = await cached(`code:${code}`, () => School.findOne({ code }).lean());
   if (!school) throw fail("School code not recognised", 404);
   if (school.status !== "active") throw fail("This school's access is suspended. Please contact support.", 403);

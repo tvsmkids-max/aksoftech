@@ -21,6 +21,19 @@ router.post(
   }),
 );
 
+// Public: active owners for the AKSOFTECH code on the unified login page.
+router.get(
+  "/login-options",
+  asyncHandler(async (req, res) => {
+    const code = typeof req.query.code === "string" ? req.query.code : "";
+    try {
+      return sendResponse(res).success({ message: "OK", data: await ownerService.loginOptions(code) });
+    } catch (err) {
+      return sendResponse(res).error({ message: err.message, statusCode: err.statusCode || 404 });
+    }
+  }),
+);
+
 router.use(authenticateOwner);
 
 router.get("/me", (req, res) =>
@@ -33,6 +46,42 @@ router.post(
     const token = await ownerService.changePassword(req.owner._id, req.body || {});
     return sendResponse(res).success({ message: "Password changed", data: { token } });
   }),
+);
+
+// ── Owner accounts (any signed-in owner may manage owners) ──
+const clientIp = (req) => req.ip || req.socket?.remoteAddress || null;
+router.get(
+  "/accounts",
+  asyncHandler(async (req, res) =>
+    sendResponse(res).success({ message: "OK", data: await ownerService.list() }),
+  ),
+);
+router.post(
+  "/accounts",
+  asyncHandler(async (req, res) =>
+    sendResponse(res).created({ message: "Owner created", data: await ownerService.create(req.owner, req.body || {}, clientIp(req)) }),
+  ),
+);
+router.put(
+  "/accounts/:id",
+  okId,
+  asyncHandler(async (req, res) =>
+    sendResponse(res).success({ message: "Owner updated", data: await ownerService.update(req.owner, req.params.id, req.body || {}, clientIp(req)) }),
+  ),
+);
+router.post(
+  "/accounts/:id/reset-password",
+  okId,
+  asyncHandler(async (req, res) =>
+    sendResponse(res).success({ message: "Password reset. The owner has been signed out.", data: await ownerService.resetPassword(req.owner, req.params.id, req.body || {}, clientIp(req)) }),
+  ),
+);
+router.delete(
+  "/accounts/:id",
+  okId,
+  asyncHandler(async (req, res) =>
+    sendResponse(res).success({ message: "Owner deleted", data: await ownerService.remove(req.owner, req.params.id, req.body || {}, clientIp(req)) }),
+  ),
 );
 
 router.get(
