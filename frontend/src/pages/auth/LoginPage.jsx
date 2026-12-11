@@ -52,7 +52,7 @@ const codeFromQuery = (params) => {
 
 // ── Flat design tokens (match the reference) ──
 const PURPLE = "#654EA3";
-const BLUE = "#0084FF";
+const BLUE = PURPLE; // primary action colour (brand purple)
 const GREEN = "#2E8B57";
 const ICON = "#555555";
 
@@ -110,7 +110,7 @@ const BouncingDots = () => (
 
 const HelpBlock = ({ sx }) => (
   <Stack direction="row" sx={{ alignItems: "center", justifyContent: "center", gap: "12px", ...sx }}>
-    <LockOutlinedIcon sx={{ fontSize: 16, color: "#3B6E9C", flexShrink: 0 }} />
+    <LockOutlinedIcon sx={{ fontSize: 16, color: "#654EA3", flexShrink: 0 }} />
     <Box sx={{ textAlign: "center" }}>
       <Typography sx={{ fontSize: 12, fontWeight: 700, color: "#111827", lineHeight: 1.25 }}>Need help signing in?</Typography>
       <Typography sx={{ fontSize: 12, color: "#4B5563", mt: "2px", lineHeight: 1.3 }}>Contact the school for account details.</Typography>
@@ -404,7 +404,7 @@ const LoginPage = () => {
 
   const heading = (
     <Box sx={{ textAlign: "center", mb: isMobile ? HEAD_GAP : "32px" }}>
-      <Typography sx={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: "#3B5984", lineHeight: 1.5 }}>
+      <Typography sx={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: "#654EA3", lineHeight: 1.5 }}>
         Welcome back
       </Typography>
       <Typography component="h1" sx={{ fontSize: isMobile ? 21 : 21, fontWeight: 700, color: "#111827", lineHeight: 1.3, mt: "2px" }}>
@@ -546,7 +546,7 @@ const LoginPage = () => {
           justifyContent: "center",
           gap: "8px",
           transition: "background-color 150ms ease",
-          "&:hover": { bgcolor: "#0073E6" },
+          "&:hover": { bgcolor: "#4B3880" },
           "&.Mui-disabled": { bgcolor: BLUE, color: "#FFFFFF", opacity: busy ? 1 : 0.6 },
         }}
       >
