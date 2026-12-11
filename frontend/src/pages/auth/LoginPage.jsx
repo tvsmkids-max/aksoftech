@@ -160,10 +160,7 @@ const BouncingDots = () => (
 );
 
 const HelpBlock = ({ sx }) => (
-  <Stack
-    direction="row"
-    sx={{ alignItems: "center", justifyContent: "center", gap: "12px", ...sx }}
-  >
+  <Stack direction="row" sx={{ alignItems: "center", justifyContent: "center", gap: "12px", ...sx }}>
     <LockOutlinedIcon sx={{ fontSize: 16, color: "#654EA3", flexShrink: 0 }} />
     <Box sx={{ textAlign: "center" }}>
       <Typography

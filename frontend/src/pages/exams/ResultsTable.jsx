@@ -18,7 +18,7 @@ export default function ResultsTable({ students }) {
   if (!students?.length) return <Typography variant="body2">No results.</Typography>;
   const subjects = students[0].subjects;
   const stickyName = (extra = {}) => ({ position: "sticky", left: 0, zIndex: 2, bgcolor: "background.paper", minWidth: NAME_W, maxWidth: NAME_W, ...extra });
-   const headBg = (t) => (t.palette.mode === "dark" ? "#26262C" : "#EFEFF4");
+  const headBg = (t) => (t.palette.mode === "dark" ? "#26262C" : "#EFEFF4");
   const head = { position: "sticky", zIndex: 3, bgcolor: headBg, fontWeight: 700 };
 
   return (

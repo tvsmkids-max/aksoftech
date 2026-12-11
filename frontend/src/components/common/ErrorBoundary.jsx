@@ -17,11 +17,7 @@ class ErrorBoundary extends React.Component {
     if (this.state.hasError) {
       // Rendered outside the app theme, so the brand colours are set here.
       let dark = false;
-      try {
-        dark = localStorage.getItem("sams_theme_mode") === "dark";
-      } catch {
-        /* ignore */
-      }
+      try { dark = localStorage.getItem("sams_theme_mode") === "dark"; } catch { /* ignore */ }
       return (
         <Box
           sx={{
@@ -34,15 +30,7 @@ class ErrorBoundary extends React.Component {
           }}
         >
           <Paper
-            sx={{
-              p: 6,
-              maxWidth: 480,
-              textAlign: "center",
-              borderRadius: "22px",
-              boxShadow: "0 8px 30px rgba(0,0,0,0.08)",
-              bgcolor: dark ? "#1C1C21" : "#FFFFFF",
-              color: dark ? "#F5F5F7" : "#1D1D1F",
-            }}
+            sx={{ p: 6, maxWidth: 480, textAlign: "center", borderRadius: "22px", boxShadow: "0 8px 30px rgba(0,0,0,0.08)", bgcolor: dark ? "#1C1C21" : "#FFFFFF", color: dark ? "#F5F5F7" : "#1D1D1F" }}
           >
             <ErrorOutlineIcon
               sx={{ fontSize: 64, color: "error.main", mb: 2 }}
@@ -56,13 +44,7 @@ class ErrorBoundary extends React.Component {
             <Button
               variant="contained"
               size="large"
-              sx={{
-                borderRadius: 999,
-                textTransform: "none",
-                fontWeight: 600,
-                bgcolor: dark ? "#9B85DE" : "#654EA3",
-                "&:hover": { bgcolor: dark ? "#B3A0EA" : "#4B3880" },
-              }}
+              sx={{ borderRadius: 999, textTransform: "none", fontWeight: 600, bgcolor: dark ? "#9B85DE" : "#654EA3", "&:hover": { bgcolor: dark ? "#B3A0EA" : "#4B3880" } }}
               onClick={() => window.location.replace("/")}
             >
               Go to Home

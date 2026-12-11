@@ -831,7 +831,7 @@ const AdminDashboard = () => {
             )}
           </Paper>
 
-          <Grid container spacing={1.5} sx={{ mb: 2 }}>
+          <Grid container spacing={1.5} alignItems="flex-start" sx={{ mb: 2 }}>
             <Grid item xs={12} md={5}>
               <AlertsCard data={alertsData} isLoading={alertsLoading} />
             </Grid>

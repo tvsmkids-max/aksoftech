@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import {
   AppBar,
   Toolbar,
@@ -6,7 +6,12 @@ import {
   Typography,
   Box,
   Tooltip,
+  Avatar,
   Chip,
+  Divider,
+  ListItemIcon,
+  Menu,
+  MenuItem,
   Stack,
   useMediaQuery,
   useTheme,
@@ -24,8 +29,6 @@ import useSchoolProfile from "../../hooks/useSchoolProfile";
 import SchoolInfoSheet from "./SchoolInfoSheet";
 import { appleTokens } from "../../themes/appleTokens";
 
-// ✅ Correct quote import
-import { getDailyQuoteForUser } from "../../utils/quoteUtils";
 
 
 const getShortName = (fullName) => {
@@ -73,18 +76,16 @@ const Topbar = ({ onMenuClick }) => {
     ? String(user?.name || "Class").toUpperCase()
     : null;
 
-  // ✅ Read quote using getDailyQuoteForUser and property .quote
-  const dailyQuoteText = useMemo(() => {
-    try {
-      const q = getDailyQuoteForUser ? getDailyQuoteForUser(user) : null;
-      return (
-        q?.quote ||
-        "Education is the most powerful weapon which you can use to change the world."
-      );
-    } catch {
-      return "Education is the most powerful weapon which you can use to change the world.";
-    }
-  }, [user]);
+  const [profileEl, setProfileEl] = useState(null);
+  const initials =
+    String(user?.name || "?")
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0])
+      .join("")
+      .toUpperCase() || "?";
+  const roleLabel = isAdmin ? "Admin" : isClassUser ? "Class teacher" : "User";
 
   return (
     <>
@@ -92,13 +93,13 @@ const Topbar = ({ onMenuClick }) => {
         position="fixed"
         elevation={0}
         sx={{
-          bgcolor: tk.bar,
+          bgcolor: isMobile ? tk.bar : alpha(tk.page, 0.82),
           backdropFilter: "saturate(180%) blur(20px)",
           WebkitBackdropFilter: "saturate(180%) blur(20px)",
           color: "text.primary",
           zIndex: (t) => t.zIndex.drawer + 1,
           width: "100%",
-          borderBottom: `1px solid ${tk.line}`,
+          borderBottom: isMobile ? `1px solid ${tk.line}` : "none",
         }}
       >
         <Toolbar
@@ -195,34 +196,7 @@ const Topbar = ({ onMenuClick }) => {
             </Box>
           </Box>
 
-          {/* DESKTOP QUOTE (Centered in empty space) */}
-          {!isMobile && (
-            <Box
-              sx={{
-                flex: 1,
-                display: "flex",
-                justifyContent: "center",
-                px: 4,
-                minWidth: 0,
-              }}
-            >
-              <Typography
-                variant="body2"
-                sx={{
-                  fontStyle: "italic",
-                  color: "text.secondary",
-                  fontWeight: 600,
-                  fontSize: "0.82rem",
-                  whiteSpace: "nowrap",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  maxWidth: "100%",
-                }}
-              >
-                "{dailyQuoteText}"
-              </Typography>
-            </Box>
-          )}
+          {!isMobile && <Box sx={{ flex: 1 }} />}
 
           {/* Right Controls */}
           <Stack
@@ -276,7 +250,7 @@ const Topbar = ({ onMenuClick }) => {
               </IconButton>
             </Tooltip>
 
-            {/* DIRECT SIGN OUT BUTTON FOR EVERYONE (ADMIN & CLASS) */}
+            {isMobile ? (
             <Tooltip title="Sign out">
               <IconButton
                 onClick={handleLogout}
@@ -295,6 +269,61 @@ const Topbar = ({ onMenuClick }) => {
                 <ExitToAppOutlinedIcon sx={{ fontSize: 18 }} />
               </IconButton>
             </Tooltip>
+            ) : (
+              <>
+                <Tooltip title="Account">
+                  <IconButton
+                    onClick={(e) => setProfileEl(e.currentTarget)}
+                    size="small"
+                    aria-label="Account menu"
+                    sx={{ p: 0.25 }}
+                  >
+                    <Avatar
+                      sx={{
+                        width: 34,
+                        height: 34,
+                        fontSize: "0.8rem",
+                        fontWeight: 700,
+                        bgcolor: isDark ? "#9B85DE" : "#654EA3",
+                        color: "#FFFFFF",
+                      }}
+                    >
+                      {initials}
+                    </Avatar>
+                  </IconButton>
+                </Tooltip>
+                <Menu
+                  anchorEl={profileEl}
+                  open={Boolean(profileEl)}
+                  onClose={() => setProfileEl(null)}
+                  anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+                  transformOrigin={{ vertical: "top", horizontal: "right" }}
+                  slotProps={{ paper: { sx: { minWidth: 220, mt: 1 } } }}
+                >
+                  <Box sx={{ px: 2, py: 1.25 }}>
+                    <Typography sx={{ fontWeight: 700, fontSize: "0.9rem", lineHeight: 1.3 }}>
+                      {user?.name || "Account"}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      {roleLabel}
+                    </Typography>
+                  </Box>
+                  <Divider />
+                  <MenuItem
+                    onClick={() => {
+                      setProfileEl(null);
+                      handleLogout();
+                    }}
+                    sx={{ color: "error.main", mt: 0.5 }}
+                  >
+                    <ListItemIcon sx={{ color: "inherit", minWidth: 32 }}>
+                      <ExitToAppOutlinedIcon fontSize="small" />
+                    </ListItemIcon>
+                    Sign out
+                  </MenuItem>
+                </Menu>
+              </>
+            )}
           </Stack>
         </Toolbar>
       </AppBar>
