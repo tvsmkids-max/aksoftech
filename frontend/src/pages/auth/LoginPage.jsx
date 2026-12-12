@@ -216,11 +216,12 @@ const FooterBar = ({ compact }) => (
       color: "#6B7280",
     }}
   >
-    <Typography
-      sx={{ fontSize: compact ? 11.5 : 13, color: "#6B7280", lineHeight: 1.3 }}
-    >
-      Powered by AKSOFTECH - Software Solutions
-    </Typography>
+    {compact && (
+      <Typography sx={{ fontSize: 11.5, color: "#6B7280", lineHeight: 1.3 }}>
+        Powered by AKSOFTECH - Software Solutions
+      </Typography>
+    )}
+
     {!compact && (
       <>
         <Box
@@ -229,28 +230,65 @@ const FooterBar = ({ compact }) => (
             alignItems: "center",
             justifyContent: "center",
             flexWrap: "wrap",
-            columnGap: "16px",
-            rowGap: "2px",
+            columnGap: "8px",
+            rowGap: "4px",
             mt: "4px",
             fontSize: 12,
           }}
         >
-          <Box component="a" href="mailto:01abhishekwani@gmail.com" sx={footerLink}>
-            <MailOutlineIcon sx={{ fontSize: 14 }} /> 01abhishekwani@gmail.com
+          <Typography sx={{ fontSize: 12, color: "#6B7280", lineHeight: 1.3 }}>
+            Powered by AKSOFTECH - Software Solutions
+          </Typography>
+
+          <Typography
+            sx={{ fontSize: 12, color: "#9CA3AF", lineHeight: 1.3 }}
+            aria-hidden="true"
+          >
+            |
+          </Typography>
+
+          <Box
+            component="a"
+            href="mailto:01abhishekwani@gmail.com"
+            sx={footerLink}
+          >
+            <MailOutlineIcon sx={{ fontSize: 14 }} />
+            {" "}01abhishekwani@gmail.com
           </Box>
-          <Box component="a" href="tel:+918827587252" sx={footerLink}>
-            <CallOutlinedIcon sx={{ fontSize: 14 }} /> +91 8827587252
+
+          <Typography
+            sx={{ fontSize: 12, color: "#9CA3AF", lineHeight: 1.3 }}
+            aria-hidden="true"
+          >
+            |
+          </Typography>
+
+          <Box
+            component="a"
+            href="tel:+918827587252"
+            sx={footerLink}
+          >
+            <CallOutlinedIcon sx={{ fontSize: 14 }} />
+            {" "}+91 8827587252
           </Box>
         </Box>
-        {/* Plain text for now - these pages will be built later */}
-        <Typography sx={{ fontSize: 12, color: "#6B7280", mt: "4px", lineHeight: 1.3 }}>
-          © {new Date().getFullYear()} AKSOFTECH. All rights reserved. &nbsp;|&nbsp; Privacy Policy
-          &nbsp;·&nbsp; Terms &nbsp;·&nbsp; Support Desk
+
+        <Typography
+          sx={{
+            fontSize: 12,
+            color: "#6B7280",
+            mt: "4px",
+            lineHeight: 1.3,
+          }}
+        >
+          © {new Date().getFullYear()} AKSOFTECH. All rights reserved.
+          &nbsp;|&nbsp; Privacy Policy &nbsp;·&nbsp; Terms &nbsp;·&nbsp; Support Desk
         </Typography>
       </>
     )}
   </Box>
 );
+
 
 // A flat purple circle. `sx` positions it; it never blocks clicks.
 const Circle = ({ sx }) => (
