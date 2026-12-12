@@ -574,9 +574,8 @@ class ExternalApiService {
     }
 
     if (status) {
-      const normalized =
-        status.charAt(0).toUpperCase() + status.slice(1).toLowerCase();
-      if (!["Present", "Absent"].includes(normalized)) {
+      const normalized = { present: "Present", absent: "Absent" }[status.toLowerCase()];
+      if (!normalized) {
         throwError("Invalid status filter. Use Present or Absent.", 400);
       }
       filter.status = normalized;
