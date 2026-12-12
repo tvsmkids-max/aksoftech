@@ -24,6 +24,15 @@ import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
 import MailOutlineIcon from "@mui/icons-material/MailOutline";
 import CallOutlinedIcon from "@mui/icons-material/CallOutlined";
+import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
+import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
+import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
+import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
+import BarChartOutlinedIcon from "@mui/icons-material/BarChartOutlined";
+import CoPresentOutlinedIcon from "@mui/icons-material/CoPresentOutlined";
+import EventNoteOutlinedIcon from "@mui/icons-material/EventNoteOutlined";
+import WorkspacePremiumOutlinedIcon from "@mui/icons-material/WorkspacePremiumOutlined";
+import DevicesOutlinedIcon from "@mui/icons-material/DevicesOutlined";
 import { useSnackbar } from "notistack";
 import useAuth from "../../hooks/useAuth";
 import authApi from "../../api/authApi";
@@ -31,6 +40,7 @@ import ownerApi, { ownerToken } from "../../api/ownerApi";
 import { isOwnerCode } from "../../utils/ownerOrg";
 import usePlatformBrand from "../../hooks/usePlatformBrand";
 import { canOpenPath } from "../../utils/routeAccess";
+import { APP_VERSION } from "../../utils/constants";
 
 // The login page belongs to the software (AKSoftech), not to any school.
 // School details are shown only after sign-in.
@@ -230,6 +240,11 @@ const FooterBar = ({ compact }) => (
         <CallOutlinedIcon sx={{ fontSize: 14 }} /> +91 8827587252
       </Box>
     </Box>
+    {!compact && (
+      <Typography sx={{ fontSize: 12, color: "#6B7280", mt: "4px", lineHeight: 1.3 }}>
+        © {new Date().getFullYear()} AKSOFTECH. All rights reserved.
+      </Typography>
+    )}
   </Box>
 );
 
@@ -246,6 +261,186 @@ const Circle = ({ sx }) => (
       ...sx,
     }}
   />
+);
+
+// What the software does - shown on the desktop brand panel.
+const FEATURES = [
+  [SchoolOutlinedIcon, "Academics"],
+  [EventAvailableOutlinedIcon, "Attendance"],
+  [DescriptionOutlinedIcon, "Exams & Grading"],
+  [PeopleAltOutlinedIcon, "Student Information System"],
+  [BarChartOutlinedIcon, "Reports & Analytics"],
+  [CoPresentOutlinedIcon, "Teachers & Classes"],
+  [EventNoteOutlinedIcon, "Holidays & Calendar"],
+  [WorkspacePremiumOutlinedIcon, "Result Cards"],
+];
+const HIGHLIGHTS = ["100% Cloud-Based", "Real-time Analytics", "Secure SSL Encryption"];
+
+const BrandPanel = ({ logoSrc, logoAlt, showLogo }) => (
+  <Box
+    sx={{
+      width: { md: "48%", lg: "50%" },
+      flex: "0 0 auto",
+      bgcolor: PURPLE,
+      color: "#FFFFFF",
+      display: "flex",
+      flexDirection: "column",
+      minHeight: "100dvh",
+      boxSizing: "border-box",
+    }}
+  >
+    <Typography
+      sx={{
+        pt: "28px",
+        textAlign: "center",
+        fontSize: 13,
+        fontWeight: 600,
+        letterSpacing: "0.12em",
+        textTransform: "uppercase",
+        color: "rgba(255,255,255,0.78)",
+      }}
+    >
+      School Management Suite · v{APP_VERSION}
+    </Typography>
+
+    <Box
+      sx={{
+        flex: 1,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        px: "32px",
+        py: "16px",
+        textAlign: "center",
+      }}
+    >
+      {showLogo && (
+        <Box
+          component="img"
+          src={logoSrc}
+          alt={logoAlt}
+          sx={{ width: "100%", maxWidth: 360, maxHeight: "34dvh", height: "auto", objectFit: "contain" }}
+        />
+      )}
+      <Typography
+        component="h2"
+        sx={{ mt: "28px", fontSize: "clamp(22px, 2.1vw, 30px)", fontWeight: 700, lineHeight: 1.25 }}
+      >
+        School Management Software
+      </Typography>
+      <Typography
+        sx={{ mt: "6px", fontSize: "clamp(15px, 1.4vw, 19px)", fontWeight: 500, color: "rgba(255,255,255,0.92)", lineHeight: 1.35 }}
+      >
+        The all-in-one cloud platform for modern schools
+      </Typography>
+
+      <Box
+        sx={{
+          mt: "28px",
+          display: "flex",
+          flexWrap: "wrap",
+          justifyContent: "center",
+          gap: "10px",
+          maxWidth: 560,
+        }}
+      >
+        {FEATURES.map(([Icon, label]) => (
+          <Box
+            key={label}
+            sx={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "8px",
+              px: "14px",
+              py: "7px",
+              borderRadius: "999px",
+              border: "1px solid rgba(255,255,255,0.35)",
+              bgcolor: "rgba(255,255,255,0.08)",
+              fontSize: 14,
+              fontWeight: 500,
+            }}
+          >
+            <Icon sx={{ fontSize: 18 }} />
+            {label}
+          </Box>
+        ))}
+      </Box>
+
+      <Box
+        sx={{
+          mt: "24px",
+          display: "flex",
+          flexWrap: "wrap",
+          justifyContent: "center",
+          columnGap: "22px",
+          rowGap: "6px",
+          fontSize: 14,
+          color: "rgba(255,255,255,0.9)",
+        }}
+      >
+        {HIGHLIGHTS.map((t) => (
+          <Box key={t} sx={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+            <CheckIcon sx={{ fontSize: 16, color: "#8EE0B0" }} /> {t}
+          </Box>
+        ))}
+      </Box>
+    </Box>
+
+    <Box
+      sx={{
+        bgcolor: "#4B3880",
+        px: "28px",
+        py: "16px",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: "20px",
+        flexWrap: "wrap",
+      }}
+    >
+      <Stack direction="row" spacing="14px" sx={{ alignItems: "center", minWidth: 0 }}>
+        <VerifiedUserOutlinedIcon sx={{ fontSize: 34, color: "#8EE0B0", flexShrink: 0 }} />
+        <Box sx={{ minWidth: 0 }}>
+          <Typography sx={{ fontSize: 15, fontWeight: 700, lineHeight: 1.3 }}>
+            Your school's data stays protected
+          </Typography>
+          <Typography sx={{ fontSize: 12.5, color: "rgba(255,255,255,0.72)", lineHeight: 1.4 }}>
+            Encrypted student records · Role-based access · Activity log
+          </Typography>
+        </Box>
+      </Stack>
+      <Stack direction="row" spacing="10px" sx={{ alignItems: "center" }}>
+        <DevicesOutlinedIcon sx={{ fontSize: 28, color: "rgba(255,255,255,0.85)" }} />
+        <Box>
+          <Typography sx={{ fontSize: 12, color: "rgba(255,255,255,0.72)", lineHeight: 1.3 }}>
+            Works on every device
+          </Typography>
+          <Typography sx={{ fontSize: 14, fontWeight: 700, lineHeight: 1.3 }}>
+            Phone · Tablet · Desktop
+          </Typography>
+        </Box>
+      </Stack>
+    </Box>
+  </Box>
+);
+
+const StatusBar = () => (
+  <Box
+    sx={{
+      py: "14px",
+      px: "16px",
+      textAlign: "center",
+      fontSize: 15,
+      color: "#4B5563",
+      bgcolor: "#F8F9FA",
+      borderBottom: "1px solid #E5E7EB",
+      position: "relative",
+      zIndex: 1,
+    }}
+  >
+    AKSOFTECH Cloud Platform · v{APP_VERSION}
+  </Box>
 );
 
 const LoginPage = () => {
@@ -949,33 +1144,11 @@ const LoginPage = () => {
         overflow: "hidden",
       }}
     >
-      <Box
-        sx={{
-          width: { md: "48%", lg: "50%" },
-          flex: "0 0 auto",
-          bgcolor: PURPLE,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          p: "40px",
-          boxSizing: "border-box",
-        }}
-      >
-        {!brandLoading && (
-          <Box
-            component="img"
-            src={customLogo || "/ak-logo-full-white.png"}
-            alt={brand.productName || "AKSoftech Software Solutions"}
-            sx={{
-              width: "100%",
-              maxWidth: 380,
-              height: "auto",
-              maxHeight: "80%",
-              objectFit: "contain",
-            }}
-          />
-        )}
-      </Box>
+      <BrandPanel
+        showLogo={!brandLoading}
+        logoSrc={customLogo || "/ak-logo-full-white.png"}
+        logoAlt={brand.productName || "AKSoftech Software Solutions"}
+      />
 
       <Box
         sx={{
@@ -989,7 +1162,8 @@ const LoginPage = () => {
           justifyContent: "space-between",
         }}
       >
-        <Circle sx={{ width: 260, height: 260, top: "3%", left: "2%" }} />
+        <StatusBar />
+        <Circle sx={{ width: 260, height: 260, top: "6%", left: "2%" }} />
         <Circle sx={{ width: 210, height: 210, bottom: "9%", right: "4%" }} />
 
         <Box
@@ -1007,13 +1181,13 @@ const LoginPage = () => {
           <Box
             sx={{
               width: "100%",
-              maxWidth: 390,
+              maxWidth: 420,
               boxSizing: "border-box",
-              bgcolor: "#F2F2F2",
+              bgcolor: "#FFFFFF",
               borderRadius: "28px",
-              px: "32px",
-              py: "32px",
-              boxShadow: "0 14px 34px rgba(0,0,0,0.12)",
+              px: "36px",
+              py: "36px",
+              boxShadow: "0 14px 40px rgba(75,56,128,0.16)",
             }}
           >
             {cardBody}
