@@ -54,7 +54,6 @@ const codeFromQuery = (params) => {
 
 // ── Flat design tokens (match the reference) ──
 const PURPLE = "#654EA3";
-const BLUE = PURPLE; // primary action colour (brand purple)
 const GREEN = "#2E8B57";
 const ICON = "#555555";
 
@@ -88,7 +87,7 @@ const fieldSx = {
     color: "#374151",
     "& fieldset": { borderColor: "#C7CCD1", borderWidth: 1 },
     "&:hover fieldset": { borderColor: "#C7CCD1" },
-    "&.Mui-focused fieldset": { borderColor: BLUE, borderWidth: 1 },
+    "&.Mui-focused fieldset": { borderColor: PURPLE, borderWidth: 1 },
   },
   "& .MuiInputBase-input": {
     p: 0,
@@ -113,7 +112,7 @@ const selectSx = {
   "& fieldset": { borderColor: "#C7CCD1", borderWidth: 1 },
   "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "#C7CCD1" },
   "&.Mui-focused .MuiOutlinedInput-notchedOutline": {
-    borderColor: BLUE,
+    borderColor: PURPLE,
     borderWidth: 1,
   },
   "&.Mui-disabled": { bgcolor: "#FFFFFF" },
@@ -704,7 +703,7 @@ const LoginPage = () => {
                   fontSize: 12,
                   lineHeight: "18px",
                   textTransform: "none",
-                  color: BLUE,
+                  color: PURPLE,
                 }}
               >
                 {showPassword ? "Hide PIN" : "Show PIN"}
@@ -756,7 +755,7 @@ const LoginPage = () => {
           mt: isMobile ? BTN_GAP : "24px",
           height: "var(--field-h, 44px)",
           borderRadius: 999,
-          bgcolor: BLUE,
+          bgcolor: PURPLE,
           color: "#FFFFFF",
           fontSize: 15,
           fontWeight: 500,
@@ -768,7 +767,7 @@ const LoginPage = () => {
           transition: "background-color 150ms ease",
           "&:hover": { bgcolor: "#4B3880" },
           "&.Mui-disabled": {
-            bgcolor: BLUE,
+            bgcolor: PURPLE,
             color: "#FFFFFF",
             opacity: busy ? 1 : 0.6,
           },

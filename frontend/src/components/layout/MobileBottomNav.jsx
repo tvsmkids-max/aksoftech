@@ -58,7 +58,7 @@ const MobileBottomNav = () => {
 
   const homeRoute = isAdmin ? "/dashboard" : "/teacher/dashboard";
 
-  // ✅ Active tab matcher (Ensures the top blue bar highlights correctly)
+  // ✅ Active tab matcher (Ensures the top brand-purple bar highlights correctly)
   const getCurrentValue = () => {
     const path = location.pathname;
     if (

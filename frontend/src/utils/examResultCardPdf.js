@@ -24,8 +24,8 @@ const SF = "helvetica";
 const EXAM_TITLE = { quarterly: "QUARTERLY EXAMINATION", half_yearly: "HALF-YEARLY EXAMINATION" };
 // Black & white printers: black ink and light greys only. The result is told
 // apart by its word (PASS / FAIL / INCOMPLETE) and a heavier box, not by colour.
-const NAVY = [0, 0, 0];
-const SLATE = [0, 0, 0];
+const BLACK = [0, 0, 0];
+const INK = [0, 0, 0];
 const EDGE = [120, 120, 120];
 const BAND = [232, 232, 232];
 const BOX = [246, 246, 246];
@@ -96,7 +96,7 @@ const drawCard = (doc, x, y, card, ctx) => {
   }
 
   // School name (from the school record), two lines.
-  doc.setTextColor(...NAVY);
+  doc.setTextColor(...BLACK);
   doc.setFont("times", "bold");
   const lines = nameLines.length > 2 ? [nameLines.slice(0, -1).join(" "), nameLines[nameLines.length - 1]] : nameLines;
   lines.forEach((line, i) => {
@@ -124,7 +124,7 @@ const drawCard = (doc, x, y, card, ctx) => {
   doc.roundedRect(ix, sy, iw, sh, 1.2, 1.2, "FD");
   doc.setFont(SF, "bold");
   doc.setFontSize(5.6);
-  doc.setTextColor(...SLATE);
+  doc.setTextColor(...INK);
   const cls = `${data.class.name}${data.class.section ? ` "${data.class.section}"` : ""}`.toUpperCase();
   doc.setFontSize(8.6);
   const clsW = doc.getTextWidth(cls);
@@ -136,7 +136,7 @@ const drawCard = (doc, x, y, card, ctx) => {
   doc.text("STUDENT NAME", ix + 2, sy + 3.2);
   doc.text("SCHOLAR NO.", schX, sy + 3.2);
   doc.text("CLASS & SEC", ix + iw - 2, sy + 3.2, { align: "right" });
-  doc.setTextColor(...NAVY);
+  doc.setTextColor(...BLACK);
   const name = (card.name || "").toUpperCase();
   fitText(doc, name, schX - ix - 5, 8.6, 5.5);
   doc.text(name, ix + 2, sy + 7.3);
@@ -229,9 +229,9 @@ const drawCard = (doc, x, y, card, ctx) => {
     doc.roundedRect(bx, by, bw, bh, 1.2, 1.2, "FD");
     doc.setFont(SF, "bold");
     doc.setFontSize(4.8);
-    doc.setTextColor(...(st ? st.text : SLATE));
+    doc.setTextColor(...(st ? st.text : INK));
     doc.text(label, bx + bw / 2, by + 3, { align: "center" });
-    doc.setTextColor(...(st ? st.text : NAVY));
+    doc.setTextColor(...(st ? st.text : BLACK));
     fitText(doc, value, bw - 2, 8, 5);
     doc.text(value, bx + bw / 2, by + 7.2, { align: "center" });
   });
