@@ -4,6 +4,7 @@ const Student = require("../models/Student.model");
 const Class = require("../models/Class.model");
 const { createAuditLog } = require("../middlewares/audit.middleware");
 const logger = require("../utils/logger");
+const { oid, oidList } = require("../utils/safeId");
 
 const throwError = (message, statusCode = 400) => {
   throw Object.assign(new Error(message), { statusCode });
@@ -15,6 +16,9 @@ class ShiftService {
    * No rollNumber. No same-grade restriction (class + section shift allowed).
    */
   async preview({ sourceClassId, targetClassId, studentIds, user }) {
+    sourceClassId = oid(sourceClassId, "source class");
+    targetClassId = oid(targetClassId, "target class");
+    studentIds = oidList(studentIds, "student");
     if (!sourceClassId) throwError("Source class is required", 400);
     if (!targetClassId) throwError("Target class is required", 400);
     if (sourceClassId.toString() === targetClassId.toString()) {
@@ -113,6 +117,9 @@ class ShiftService {
    * Execute shift (supports 1+ students). Used by new row-level UI.
    */
   async execute({ sourceClassId, targetClassId, studentIds, user, req }) {
+    sourceClassId = oid(sourceClassId, "source class");
+    targetClassId = oid(targetClassId, "target class");
+    studentIds = oidList(studentIds, "student");
     if (!sourceClassId) throwError("Source class is required", 400);
     if (!targetClassId) throwError("Target class is required", 400);
     if (sourceClassId.toString() === targetClassId.toString()) {

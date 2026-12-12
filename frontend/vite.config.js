@@ -98,7 +98,7 @@ export default defineConfig({
             handler: "NetworkOnly",
           },
           {
-            urlPattern: /^https:\/\/.*\.onrender\.com\/api\/.*/i,
+            urlPattern: /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.onrender\.com\/api\//i,
             handler: "NetworkFirst",
             options: {
               cacheName: "api-cache",

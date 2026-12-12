@@ -103,7 +103,7 @@ const teacherSchema = new mongoose.Schema(
 
 // Employee ID is unique within a school.
 teacherSchema.index({ employeeId: 1, school: 1 }, { unique: true });
-teacherSchema.index({ user: 1 });
+// (user already has a unique index from `unique: true` above; a second one would only duplicate it)
 teacherSchema.index({ session: 1, isActive: 1 });
 teacherSchema.index({ name: "text", employeeId: "text", email: "text" });
 

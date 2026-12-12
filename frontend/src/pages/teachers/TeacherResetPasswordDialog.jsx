@@ -23,6 +23,18 @@ import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import CasinoIcon from "@mui/icons-material/Casino";
 import teacherApi from "../../api/teacherApi";
 
+// Passwords come from the browser's cryptographic random source (never Math.random).
+// Rejection sampling keeps every character equally likely.
+const randomBelow = (max) => {
+  const limit = Math.floor(0x100000000 / max) * max;
+  const buf = new Uint32Array(1);
+  do {
+    crypto.getRandomValues(buf);
+  } while (buf[0] >= limit);
+  return buf[0] % max;
+};
+const pick = (chars) => chars[randomBelow(chars.length)];
+
 const generateStrongPassword = () => {
   const upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   const lower = "abcdefghijklmnopqrstuvwxyz";
@@ -30,20 +42,15 @@ const generateStrongPassword = () => {
   const symbols = "@#$%&*";
   const all = upper + lower + numbers + symbols;
 
-  let password = "";
-  password += upper[Math.floor(Math.random() * upper.length)];
-  password += lower[Math.floor(Math.random() * lower.length)];
-  password += numbers[Math.floor(Math.random() * numbers.length)];
-  password += symbols[Math.floor(Math.random() * symbols.length)];
+  const chars = [pick(upper), pick(lower), pick(numbers), pick(symbols)];
+  for (let i = 0; i < 8; i++) chars.push(pick(all));
 
-  for (let i = 0; i < 8; i++) {
-    password += all[Math.floor(Math.random() * all.length)];
+  // Fisher-Yates shuffle with the same secure source.
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = randomBelow(i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
   }
-
-  return password
-    .split("")
-    .sort(() => Math.random() - 0.5)
-    .join("");
+  return chars.join("");
 };
 
 const TeacherResetPasswordDialog = ({ open, onClose, teacher, onSuccess }) => {
