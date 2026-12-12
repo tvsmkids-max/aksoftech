@@ -4,6 +4,7 @@ const escapeRegex = require("../utils/escapeRegex");
 const studentRepository = require("../repositories/student.repository");
 const classRepository = require("../repositories/class.repository");
 const Settings = require("../models/Settings.model");
+const { decrypt, looksMasked, hasKey } = require("../utils/fieldCrypto");
 const { createAuditLog } = require("../middlewares/audit.middleware");
 const { STATUSES_BLOCKING_ATTENDANCE } = require("../constants/studentStatus");
 const { ROLES } = require("../constants/roles");
@@ -41,6 +42,19 @@ async function purgeStudentData(ids) {
       (meta.deletedCount || 0),
   };
 }
+
+const ID_FIELDS = ["aadharNumber", "penNumber", "samagraId", "apaarId"];
+// A masked value coming back from the edit form means "unchanged": drop it so it is never saved.
+const dropMaskedIds = (data) => {
+  for (const f of ID_FIELDS) if (looksMasked(data[f])) delete data[f];
+  return data;
+};
+// Saving a new identifier needs the encryption key; refuse rather than store it in the clear.
+const requireKeyForIds = (data) => {
+  if (ID_FIELDS.some((f) => data[f]) && !hasKey()) {
+    throwError("Data encryption key is not configured on the server. Contact support.", 503);
+  }
+};
 
 class StudentService {
   /**
@@ -158,6 +172,8 @@ class StudentService {
   }
 
   async create(data, user, req) {
+    dropMaskedIds(data);
+    requireKeyForIds(data);
     const existing = await studentRepository.findByScholarNumber(
       data.scholarNumber,
       data.session,
@@ -216,6 +232,8 @@ class StudentService {
   }
 
   async update(id, data, user, req) {
+    dropMaskedIds(data);
+    requireKeyForIds(data);
     const existing = await studentRepository.findById(id);
     if (!existing) throwError("Student not found", 404);
 
@@ -441,6 +459,27 @@ class StudentService {
       deleted: students.length,
       attendanceDeleted,
     };
+  }
+
+  /** Full identifiers for one student. Admin, or the student's own class account. Always audited. */
+  async revealIdentifiers(id, user, req) {
+    const student = await this.getById(id, user); // enforces the class-account rule
+    const out = {};
+    for (const f of ID_FIELDS) {
+      const plain = decrypt(student[f]);
+      if (student[f] && plain === null) throwError("This number cannot be decrypted. Contact support.", 503);
+      out[f] = plain || "";
+    }
+    await createAuditLog({
+      user,
+      action: "VIEW_SENSITIVE",
+      module: "Student",
+      description: `Viewed ID numbers of ${student.name} (${student.scholarNumber})`,
+      resourceId: student._id,
+      resourceType: "Student",
+      req,
+    });
+    return out;
   }
 }
 

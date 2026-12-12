@@ -63,6 +63,9 @@ const HEADER_MAP = {
   category: ["Category"],
   religion: ["Religion"],
   aadharNumber: ["Aadhar Number", "AadharNumber", "Aadhaar"],
+  penNumber: ["PEN", "PEN Number", "PENNumber"],
+  samagraId: ["Samagra ID", "Samagra Id", "SamagraID", "Samagra"],
+  apaarId: ["APAAR ID", "Apaar ID", "APAAR", "ApaarId"],
 };
 
 /**
@@ -197,6 +200,9 @@ class ImportService {
       const category = getFieldValue(row, "category");
       const religion = getFieldValue(row, "religion");
       const aadharNumber = getFieldValue(row, "aadharNumber");
+      const penNumber = getFieldValue(row, "penNumber");
+      const samagraId = getFieldValue(row, "samagraId");
+      const apaarId = getFieldValue(row, "apaarId");
 
       // ─── Required field validation ───
       if (!scholarNumber) rowErrors.push("Scholar Number is required");
@@ -324,6 +330,9 @@ class ImportService {
         category,
         religion,
         aadharNumber,
+        penNumber,
+        samagraId,
+        apaarId,
         rollNumber: rollNumberRaw,
         classRef,
         errors: rowErrors,
@@ -485,6 +494,9 @@ class ImportService {
         category: row.category || "",
         religion: row.religion || "",
         aadharNumber: row.aadharNumber || "",
+        penNumber: row.penNumber || "",
+        samagraId: row.samagraId || "",
+        apaarId: row.apaarId || "",
         isActive: true,
         createdBy: user._id,
       };

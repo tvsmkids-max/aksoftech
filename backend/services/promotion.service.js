@@ -206,7 +206,11 @@ class PromotionService {
         bloodGroup: s.bloodGroup || "",
         category: s.category || "",
         religion: s.religion || "",
+        // copied as stored (still encrypted)
         aadharNumber: s.aadharNumber || "",
+        penNumber: s.penNumber || "",
+        samagraId: s.samagraId || "",
+        apaarId: s.apaarId || "",
         isActive: true,
         createdBy: user._id,
       };

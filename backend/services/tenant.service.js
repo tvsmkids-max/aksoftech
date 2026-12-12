@@ -14,7 +14,8 @@ const cached = async (key, load) => {
   const hit = cache.get(key);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.school;
   const school = await load();
-  cache.set(key, { at: Date.now(), school });
+  // Misses are not remembered: a school created a moment ago must be recognised straight away.
+  if (school) cache.set(key, { at: Date.now(), school });
   return school;
 };
 

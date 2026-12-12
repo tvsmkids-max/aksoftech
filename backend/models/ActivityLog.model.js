@@ -37,6 +37,7 @@ const activityLogSchema = new mongoose.Schema(
         "LOCK",
         "UNLOCK",
         "MARK_ATTENDANCE",
+        "VIEW_SENSITIVE",
       ],
       required: true,
     },

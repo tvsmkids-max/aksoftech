@@ -4,6 +4,8 @@ const studentApi = {
   list: (params = {}) => axiosInstance.get("/students", { params }),
   getSections: () => axiosInstance.get("/students/sections"),
   getById: (id) => axiosInstance.get(`/students/${id}`),
+  // Real ID numbers (Aadhaar, PEN, ...): admin / own class teacher only; every view is logged.
+  getIdentifiers: (id) => axiosInstance.get(`/students/${id}/identifiers`),
   create: (data) => axiosInstance.post("/students", data),
   update: (id, data) => axiosInstance.put(`/students/${id}`, data),
   updateStatus: (id, data) =>

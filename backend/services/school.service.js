@@ -74,6 +74,7 @@ class SchoolService {
       await School.deleteOne({ _id: doc._id }); // nothing else exists yet; do not leave a school nobody can sign in to
       throw err;
     }
+    require("./tenant.service").clearCache();
     return doc.toObject();
   }
 

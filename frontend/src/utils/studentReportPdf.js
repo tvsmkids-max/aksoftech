@@ -85,9 +85,10 @@ export const buildStudentReportPdf = (report, sections, logo, school) => {
       ["Mobile", st.mobile], ["Alternate mobile", st.alternateMobile],
       ["Admission date", fmtDate(st.admissionDate)], ["Status", st.status],
       ["Blood group", st.bloodGroup], ["Category", st.category],
-      ["Religion", st.religion], ["Aadhar number", st.aadharNumber],
+      ["Religion", st.religion], ["Aadhaar number", st.aadharNumber], ["PEN", st.penNumber], ["Samagra ID", st.samagraId], ["APAAR ID", st.apaarId],
     ];
     const body = [];
+    if (pairs.length % 2) pairs.push(["", ""]);
     for (let i = 0; i < pairs.length; i += 2) body.push([pairs[i][0], dash(pairs[i][1]), pairs[i + 1][0], dash(pairs[i + 1][1])]);
     body.push(["Address", { content: dash(st.address), colSpan: 3 }]);
     table({
