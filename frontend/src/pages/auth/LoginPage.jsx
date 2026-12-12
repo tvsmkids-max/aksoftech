@@ -741,6 +741,18 @@ const LoginPage = () => {
       >
         Sign in to your account
       </Typography>
+      {isMobile && (
+        <>
+          <Typography
+            sx={{ fontSize: 15, fontWeight: 600, color: "#654EA3", lineHeight: 1.4, mt: "14px" }}
+          >
+            School Management Software
+          </Typography>
+          <Typography sx={{ fontSize: 12.5, color: "#6B7280", lineHeight: 1.4, mt: "2px" }}>
+            Smart administration for modern schools.
+          </Typography>
+        </>
+      )}
     </Box>
   );
 
