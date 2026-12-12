@@ -12,6 +12,8 @@ import {
   Stack,
   Chip,
   LinearProgress,
+  IconButton,
+  Tooltip,
 } from "@mui/material";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import HistoryIcon from "@mui/icons-material/History";
@@ -23,11 +25,66 @@ import PhoneIcon from "@mui/icons-material/Phone";
 import HomeIcon from "@mui/icons-material/Home";
 import CakeIcon from "@mui/icons-material/Cake";
 import BadgeIcon from "@mui/icons-material/Badge";
+import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import VisibilityOffOutlinedIcon from "@mui/icons-material/VisibilityOffOutlined";
 import PageHeader from "../../components/common/PageHeader";
 import StatusChip from "../../components/common/StatusChip";
 import studentApi from "../../api/studentApi";
 import attendanceApi from "../../api/attendanceApi";
 import useThemeMode from "../../hooks/useThemeMode";
+
+const SHOW_SECONDS = 30;
+
+// ID number shown as ********1234. The eye button fetches the real number (logged on the server)
+// and hides it again after a short time or when the page is left.
+const SensitiveRow = ({ label, studentId, field, masked }) => {
+  const [full, setFull] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+
+  useEffect(() => {
+    if (full === null) return undefined;
+    const t = setTimeout(() => setFull(null), SHOW_SECONDS * 1000);
+    return () => clearTimeout(t);
+  }, [full]);
+
+  const toggle = async () => {
+    if (full !== null) { setFull(null); return; }
+    setBusy(true); setErr("");
+    try {
+      const res = await studentApi.getIdentifiers(studentId);
+      setFull(res.data?.data?.[field] || "");
+    } catch (e) {
+      setErr(e.response?.data?.message || "Could not load");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const empty = !masked;
+  return (
+    <Box sx={{ mb: 2 }}>
+      <Typography variant="caption" sx={{ textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 600, fontSize: "0.68rem", color: "text.secondary", display: "block", mb: 0.3 }}>
+        {label}
+      </Typography>
+      <Stack direction="row" spacing={0.5} alignItems="center">
+        <Typography variant="body2" sx={{ fontWeight: 500, letterSpacing: full === null ? "0.08em" : "normal", fontFamily: "monospace" }}>
+          {empty ? "—" : full !== null ? full || "—" : masked}
+        </Typography>
+        {!empty && (
+          <Tooltip title={full !== null ? "Hide" : "Show (this view is logged)"}>
+            <span>
+              <IconButton size="small" onClick={toggle} disabled={busy} aria-label={full !== null ? `Hide ${label}` : `Show ${label}`}>
+                {full !== null ? <VisibilityOffOutlinedIcon fontSize="small" /> : <VisibilityOutlinedIcon fontSize="small" />}
+              </IconButton>
+            </span>
+          </Tooltip>
+        )}
+      </Stack>
+      {err && <Typography variant="caption" color="error">{err}</Typography>}
+    </Box>
+  );
+};
 
 const InfoRow = ({ icon, label, value }) => (
   <Box sx={{ mb: 2 }}>
@@ -611,7 +668,10 @@ const StudentDetailPage = () => {
               </Grid>
               <Grid item xs={12} sm={6}>
                 <InfoRow label="Religion" value={student.religion} />
-                <InfoRow label="Aadhar Number" value={student.aadharNumber} />
+                <SensitiveRow key={`a${student._id}`} label="Aadhaar Number" studentId={student._id} field="aadharNumber" masked={student.aadharNumber} />
+                <SensitiveRow key={`p${student._id}`} label="PEN" studentId={student._id} field="penNumber" masked={student.penNumber} />
+                <SensitiveRow key={`s${student._id}`} label="Samagra ID" studentId={student._id} field="samagraId" masked={student.samagraId} />
+                <SensitiveRow key={`r${student._id}`} label="APAAR ID" studentId={student._id} field="apaarId" masked={student.apaarId} />
               </Grid>
               <Grid item xs={12}>
                 <InfoRow

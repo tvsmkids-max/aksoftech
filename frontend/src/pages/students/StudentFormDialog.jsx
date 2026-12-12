@@ -45,8 +45,20 @@ const baseSchema = {
   bloodGroup: yup.string().nullable(),
   category: yup.string().nullable(),
   religion: yup.string().nullable(),
-  aadharNumber: yup.string().nullable(),
+  aadharNumber: yup.string().nullable().test("aadhaar", "Aadhaar must be 12 digits", (v) => !v || /^\d{12}$/.test(v.replace(/[\s-]/g, ""))),
+  penNumber: yup.string().nullable().test("pen", "PEN must be 6-20 letters or digits", (v) => !v || /^[A-Za-z0-9]{6,20}$/.test(v.replace(/[\s-]/g, ""))),
+  samagraId: yup.string().nullable().test("samagra", "Samagra ID must be 6-12 digits", (v) => !v || /^\d{6,12}$/.test(v.replace(/[\s-]/g, ""))),
+  apaarId: yup.string().nullable().test("apaar", "APAAR ID must be 8-20 letters or digits", (v) => !v || /^[A-Za-z0-9]{8,20}$/.test(v.replace(/[\s-]/g, ""))),
 };
+
+// Sensitive IDs are stored encrypted and never sent back in full: when editing, the box starts
+// empty and an empty box keeps the saved number.
+const ID_FIELDS = [
+  ["aadharNumber", "Aadhaar Number"],
+  ["penNumber", "PEN"],
+  ["samagraId", "Samagra ID"],
+  ["apaarId", "APAAR ID"],
+];
 
 const createSchema = yup.object({
   ...baseSchema,
@@ -91,6 +103,9 @@ const StudentFormDialog = ({
       category: "",
       religion: "",
       aadharNumber: "",
+      penNumber: "",
+      samagraId: "",
+      apaarId: "",
     },
   });
 
@@ -117,7 +132,10 @@ const StudentFormDialog = ({
           bloodGroup: editingStudent.bloodGroup || "",
           category: editingStudent.category || "",
           religion: editingStudent.religion || "",
-          aadharNumber: editingStudent.aadharNumber || "",
+          aadharNumber: "",
+          penNumber: "",
+          samagraId: "",
+          apaarId: "",
         });
       } else {
         reset({
@@ -136,6 +154,9 @@ const StudentFormDialog = ({
           category: "",
           religion: "",
           aadharNumber: "",
+          penNumber: "",
+          samagraId: "",
+          apaarId: "",
         });
       }
     };
@@ -151,6 +172,7 @@ const StudentFormDialog = ({
     try {
       const cls = classes.find((c) => c._id === data.class);
       const payload = { ...data, section: cls?.section || "" };
+      for (const [f] of ID_FIELDS) if (!payload[f]) delete payload[f]; // empty = keep what is saved
 
       if (isEdit) {
         delete payload.admissionDate;
@@ -476,20 +498,28 @@ const StudentFormDialog = ({
                 )}
               />
             </Grid>
-            <Grid item xs={12}>
-              <Controller
-                name="aadharNumber"
-                control={control}
-                render={({ field }) => (
-                  <TextField
-                    {...field}
-                    label="Aadhar Number"
-                    fullWidth
-                    size="small"
-                  />
-                )}
-              />
-            </Grid>
+            {ID_FIELDS.map(([name, label]) => (
+              <Grid item xs={12} sm={6} key={name}>
+                <Controller
+                  name={name}
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <TextField
+                      {...field}
+                      label={label}
+                      fullWidth
+                      size="small"
+                      autoComplete="off"
+                      error={!!fieldState.error}
+                      helperText={
+                        fieldState.error?.message ||
+                        (editingStudent?.[name] ? `Saved: ${editingStudent[name]} · leave empty to keep` : "Stored encrypted")
+                      }
+                    />
+                  )}
+                />
+              </Grid>
+            ))}
           </Grid>
         </DialogContent>
 

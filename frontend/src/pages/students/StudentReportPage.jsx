@@ -134,7 +134,10 @@ function Report({ report, sections, onSession }) {
             <Info label="Blood group" value={st.bloodGroup} />
             <Info label="Category" value={st.category} />
             <Info label="Religion" value={st.religion} />
-            <Info label="Aadhar number" value={st.aadharNumber} />
+            <Info label="Aadhaar number" value={st.aadharNumber} />
+            <Info label="PEN" value={st.penNumber} />
+            <Info label="Samagra ID" value={st.samagraId} />
+            <Info label="APAAR ID" value={st.apaarId} />
             <Info label="Session" value={st.session} />
           </Box>
           <Box sx={{ mt: 2 }}><Info label="Address" value={st.address} /></Box>

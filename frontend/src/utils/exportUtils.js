@@ -172,7 +172,10 @@ export const exportStudentsToExcel = async (
     "Blood Group": s.bloodGroup || "",
     Category: s.category || "",
     Religion: s.religion || "",
-    "Aadhar Number": s.aadharNumber || "",
+    "Aadhaar Number": s.aadharNumber || "", // masked by the API
+    PEN: s.penNumber || "",
+    "Samagra ID": s.samagraId || "",
+    "APAAR ID": s.apaarId || "",
     "Admission Date": s.admissionDate
       ? new Date(s.admissionDate).toLocaleDateString("en-IN")
       : "",

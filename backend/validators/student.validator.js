@@ -1,9 +1,24 @@
 "use strict";
 
 const Joi = require("joi");
+
 const { STUDENT_STATUS_LIST } = require("../constants/studentStatus");
 
 const objectId = Joi.string().pattern(/^[0-9a-fA-F]{24}$/);
+
+
+// Sensitive ID: spaces/dashes are ignored; a value still containing "*" is the masked display
+// sent back unchanged and is ignored by the service (it means "leave as is").
+const idField = (re, msg) =>
+  Joi.string()
+    .trim()
+    .allow("")
+    .custom((v, helpers) => {
+      if (v === "" || v.includes("*")) return v;
+      const clean = v.replace(/[\s-]/g, "");
+      return re.test(clean) ? clean : helpers.message(msg);
+    });
+
 
 // ═══════════════════════════════════════════════════════════════════
 //  CREATE STUDENT (rollNumber removed)
@@ -36,7 +51,10 @@ const createStudentSchema = Joi.object({
     .valid("General", "OBC", "SC", "ST", "EWS", "")
     .allow(""),
   religion: Joi.string().trim().allow(""),
-  aadharNumber: Joi.string().trim().allow(""),
+  aadharNumber: idField(/^\d{12}$/, "Aadhaar must be exactly 12 digits"),
+  penNumber: idField(/^[A-Za-z0-9]{6,20}$/, "PEN must be 6-20 letters or digits"),
+  samagraId: idField(/^\d{6,12}$/, "Samagra ID must be 6-12 digits"),
+  apaarId: idField(/^[A-Za-z0-9]{8,20}$/, "APAAR ID must be 8-20 letters or digits"),
 });
 
 // ═══════════════════════════════════════════════════════════════════
@@ -61,7 +79,10 @@ const updateStudentSchema = Joi.object({
     .valid("General", "OBC", "SC", "ST", "EWS", "")
     .allow(""),
   religion: Joi.string().trim().allow(""),
-  aadharNumber: Joi.string().trim().allow(""),
+  aadharNumber: idField(/^\d{12}$/, "Aadhaar must be exactly 12 digits"),
+  penNumber: idField(/^[A-Za-z0-9]{6,20}$/, "PEN must be 6-20 letters or digits"),
+  samagraId: idField(/^\d{6,12}$/, "Samagra ID must be 6-12 digits"),
+  apaarId: idField(/^[A-Za-z0-9]{8,20}$/, "APAAR ID must be 8-20 letters or digits"),
 }).min(1);
 
 // ═══════════════════════════════════════════════════════════════════

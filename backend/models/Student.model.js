@@ -2,6 +2,7 @@
 
 const mongoose = require("mongoose");
 const tenantScope = require("./plugins/tenantScope");
+const { encryptField } = require("../utils/fieldCrypto");
 const { STUDENT_STATUS_LIST } = require("../constants/studentStatus");
 
 const studentSchema = new mongoose.Schema(
@@ -118,11 +119,12 @@ const studentSchema = new mongoose.Schema(
       trim: true,
       default: "",
     },
-    aadharNumber: {
-      type: String,
-      trim: true,
-      default: "",
-    },
+    // Sensitive identifiers: stored encrypted (AES-256-GCM), shown masked by the API,
+    // revealed only through GET /students/:id/identifiers (audited).
+    aadharNumber: { type: String, default: "", set: encryptField },
+    penNumber: { type: String, default: "", set: encryptField },
+    samagraId: { type: String, default: "", set: encryptField },
+    apaarId: { type: String, default: "", set: encryptField },
     isActive: {
       type: Boolean,
       default: true,

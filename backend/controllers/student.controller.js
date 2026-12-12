@@ -43,6 +43,14 @@ const getById = asyncHandler(async (req, res) => {
   });
 });
 
+// Real ID numbers: skips the masking in sendResponse. Never cached.
+const identifiers = asyncHandler(async (req, res) => {
+  const data = await studentService.revealIdentifiers(req.params.id, req.user, req);
+  res.locals.revealIds = true;
+  res.set("Cache-Control", "no-store");
+  return sendResponse(res).success({ message: "Identifiers fetched", data });
+});
+
 const create = [
   validateBody(createStudentSchema),
   asyncHandler(async (req, res) => {
@@ -128,6 +136,7 @@ module.exports = {
   list,
   getSections,
   getById,
+  identifiers,
   create,
   update,
   updateStatus,

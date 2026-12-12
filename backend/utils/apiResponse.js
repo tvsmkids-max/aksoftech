@@ -1,5 +1,36 @@
 "use strict";
 
+const { maskStored, isEncrypted } = require("./fieldCrypto");
+
+// Sensitive student identifiers never leave the API in the clear. Every JSON response goes
+// through here, so a new endpoint cannot forget to hide them. The one place that returns the
+// real values (GET /students/:id/identifiers) opts out with res.locals.revealIds.
+const SENSITIVE_KEYS = new Set(["aadharNumber", "penNumber", "samagraId", "apaarId"]);
+const SENSITIVE_HINT = /"(aadharNumber|penNumber|samagraId|apaarId)"|enc:v1:/;
+
+const maskDeep = (node) => {
+  if (Array.isArray(node)) {
+    node.forEach(maskDeep);
+  } else if (node && typeof node === "object") {
+    for (const k of Object.keys(node)) {
+      const v = node[k];
+      if (SENSITIVE_KEYS.has(k) && (typeof v === "string" || v == null)) node[k] = maskStored(v);
+      else if (typeof v === "string" && isEncrypted(v)) node[k] = "********"; // ciphertext must never leak under another key name
+      else maskDeep(v);
+    }
+  }
+  return node;
+};
+
+// JSON text of the body, with sensitive identifiers masked.
+const safeJson = (res, body) => {
+  const text = JSON.stringify(body);
+  if (res.locals && res.locals.revealIds) return text;
+  if (!SENSITIVE_HINT.test(text)) return text;
+  return JSON.stringify(maskDeep(JSON.parse(text)));
+};
+const sendBody = (res, statusCode, body) => res.status(statusCode).type("application/json").send(safeJson(res, body));
+
 class ApiResponse {
   constructor(res) {
     this.res = res;
@@ -21,7 +52,7 @@ class ApiResponse {
     if (data !== null) response.data = data;
     if (pagination !== null) response.pagination = pagination;
 
-    return this.res.status(statusCode).json(response);
+    return sendBody(this.res, statusCode, response);
   }
 
   created({ message = "Created successfully", data = null }) {
