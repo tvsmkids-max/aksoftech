@@ -210,40 +210,44 @@ const FooterBar = ({ compact }) => (
       boxSizing: "border-box",
       bgcolor: "#F8F9FA",
       borderTop: "1px solid #D1D5DB",
-      py: compact ? "8px" : "12px",
+      py: compact ? "10px" : "12px",
       px: "16px",
       textAlign: "center",
       color: "#6B7280",
     }}
   >
     <Typography
-      sx={{ fontSize: compact ? 11 : 13, color: "#6B7280", lineHeight: 1.3 }}
+      sx={{ fontSize: compact ? 11.5 : 13, color: "#6B7280", lineHeight: 1.3 }}
     >
       Powered by AKSOFTECH - Software Solutions
     </Typography>
-    <Box
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        flexWrap: "wrap",
-        columnGap: "12px",
-        rowGap: "2px",
-        mt: compact ? "2px" : "4px",
-        fontSize: compact ? 11 : 12,
-      }}
-    >
-      <Box component="a" href="mailto:01abhishekwani@gmail.com" sx={footerLink}>
-        <MailOutlineIcon sx={{ fontSize: 14 }} /> 01abhishekwani@gmail.com
-      </Box>
-      <Box component="a" href="tel:+918827587252" sx={footerLink}>
-        <CallOutlinedIcon sx={{ fontSize: 14 }} /> +91 8827587252
-      </Box>
-    </Box>
     {!compact && (
-      <Typography sx={{ fontSize: 12, color: "#6B7280", mt: "4px", lineHeight: 1.3 }}>
-        © {new Date().getFullYear()} AKSOFTECH. All rights reserved.
-      </Typography>
+      <>
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            flexWrap: "wrap",
+            columnGap: "16px",
+            rowGap: "2px",
+            mt: "4px",
+            fontSize: 12,
+          }}
+        >
+          <Box component="a" href="mailto:01abhishekwani@gmail.com" sx={footerLink}>
+            <MailOutlineIcon sx={{ fontSize: 14 }} /> 01abhishekwani@gmail.com
+          </Box>
+          <Box component="a" href="tel:+918827587252" sx={footerLink}>
+            <CallOutlinedIcon sx={{ fontSize: 14 }} /> +91 8827587252
+          </Box>
+        </Box>
+        {/* Plain text for now - these pages will be built later */}
+        <Typography sx={{ fontSize: 12, color: "#6B7280", mt: "4px", lineHeight: 1.3 }}>
+          © {new Date().getFullYear()} AKSOFTECH. All rights reserved. &nbsp;|&nbsp; Privacy Policy
+          &nbsp;·&nbsp; Terms &nbsp;·&nbsp; Support Desk
+        </Typography>
+      </>
     )}
   </Box>
 );
@@ -276,7 +280,7 @@ const FEATURES = [
 ];
 const HIGHLIGHTS = ["100% Cloud-Based", "Real-time Analytics", "Secure SSL Encryption"];
 
-const BrandPanel = ({ logoSrc, logoAlt, showLogo }) => (
+const BrandPanel = ({ logoSrc, logoAlt }) => (
   <Box
     sx={{
       width: { md: "48%", lg: "50%" },
@@ -285,7 +289,8 @@ const BrandPanel = ({ logoSrc, logoAlt, showLogo }) => (
       color: "#FFFFFF",
       display: "flex",
       flexDirection: "column",
-      minHeight: "100dvh",
+      height: "100dvh",
+      overflow: "hidden",
       boxSizing: "border-box",
     }}
   >
@@ -315,17 +320,16 @@ const BrandPanel = ({ logoSrc, logoAlt, showLogo }) => (
         textAlign: "center",
       }}
     >
-      {showLogo && (
-        <Box
-          component="img"
-          src={logoSrc}
-          alt={logoAlt}
-          sx={{ width: "100%", maxWidth: 360, maxHeight: "34dvh", height: "auto", objectFit: "contain" }}
-        />
-      )}
+      <Box
+        component="img"
+        src={logoSrc}
+        alt={logoAlt}
+        fetchPriority="high"
+        sx={{ width: "100%", maxWidth: 360, maxHeight: "26dvh", height: "auto", objectFit: "contain" }}
+      />
       <Typography
         component="h2"
-        sx={{ mt: "28px", fontSize: "clamp(22px, 2.1vw, 30px)", fontWeight: 700, lineHeight: 1.25 }}
+        sx={{ mt: "clamp(10px, 2.6dvh, 28px)", fontSize: "clamp(22px, 2.1vw, 30px)", fontWeight: 700, lineHeight: 1.25 }}
       >
         School Management Software
       </Typography>
@@ -337,7 +341,7 @@ const BrandPanel = ({ logoSrc, logoAlt, showLogo }) => (
 
       <Box
         sx={{
-          mt: "28px",
+          mt: "clamp(12px, 2.8dvh, 28px)",
           display: "flex",
           flexWrap: "wrap",
           justifyContent: "center",
@@ -369,7 +373,7 @@ const BrandPanel = ({ logoSrc, logoAlt, showLogo }) => (
 
       <Box
         sx={{
-          mt: "24px",
+          mt: "clamp(10px, 2.4dvh, 24px)",
           display: "flex",
           flexWrap: "wrap",
           justifyContent: "center",
@@ -425,23 +429,22 @@ const BrandPanel = ({ logoSrc, logoAlt, showLogo }) => (
   </Box>
 );
 
-const StatusBar = () => (
-  <Box
-    sx={{
-      py: "14px",
-      px: "16px",
-      textAlign: "center",
-      fontSize: 15,
-      color: "#4B5563",
-      bgcolor: "#F8F9FA",
-      borderBottom: "1px solid #E5E7EB",
-      position: "relative",
-      zIndex: 1,
-    }}
-  >
-    AKSOFTECH Cloud Platform · v{APP_VERSION}
-  </Box>
-);
+const LOGO_KEY = "sams_brand_logo";
+const readSavedLogo = () => {
+  try {
+    return localStorage.getItem(LOGO_KEY) || null;
+  } catch {
+    return null;
+  }
+};
+const saveLogo = (logo) => {
+  try {
+    if (logo) localStorage.setItem(LOGO_KEY, logo);
+    else localStorage.removeItem(LOGO_KEY);
+  } catch {
+    /* storage unavailable - the logo just loads normally next time */
+  }
+};
 
 const LoginPage = () => {
   const navigate = useNavigate();
@@ -454,7 +457,12 @@ const LoginPage = () => {
     useAuth();
 
   const { brand, loading: brandLoading } = usePlatformBrand();
-  const customLogo = brand.logo; // uploaded by the owner in Owner > Platform; falls back to the built-in AK logo
+  // Uploaded by the owner in Owner > Platform. The last one seen is remembered so the logo paints at once
+  // (the brand request can be slow on a cold server); the built-in AK logo is the fallback.
+  const customLogo = brandLoading ? readSavedLogo() : brand.logo;
+  useEffect(() => {
+    if (!brandLoading) saveLogo(brand.logo);
+  }, [brandLoading, brand.logo]);
   const [loginOptions, setLoginOptions] = useState([]);
   const [loadingOptions, setLoadingOptions] = useState(true);
   const [initialCode] = useState(
@@ -1055,19 +1063,18 @@ const LoginPage = () => {
               justifyContent: "center",
             }}
           >
-            {!brandLoading && (
-              <Box
-                component="img"
-                src={customLogo || "/ak-logo-full.png"}
-                alt={brand.productName || "AKSoftech Software Solutions"}
-                sx={{
-                  height: "84%",
-                  maxWidth: "80%",
-                  width: "auto",
-                  objectFit: "contain",
-                }}
-              />
-            )}
+            <Box
+              component="img"
+              src={customLogo || "/ak-logo-full.webp"}
+              alt={brand.productName || "AKSoftech Software Solutions"}
+              fetchPriority="high"
+              sx={{
+                height: "84%",
+                maxWidth: "80%",
+                width: "auto",
+                objectFit: "contain",
+              }}
+            />
           </Box>
 
           {/* Every circle is positioned from the card's own corners, so they follow the card at any screen size */}
@@ -1151,14 +1158,13 @@ const LoginPage = () => {
     <Box
       sx={{
         display: "flex",
-        minHeight: "100dvh",
+        height: "100dvh",
         width: "100%",
         overflow: "hidden",
       }}
     >
       <BrandPanel
-        showLogo={!brandLoading}
-        logoSrc={customLogo || "/ak-logo-full-white.png"}
+        logoSrc={customLogo || "/ak-logo-full-white.webp"}
         logoAlt={brand.productName || "AKSoftech Software Solutions"}
       />
 
@@ -1174,7 +1180,6 @@ const LoginPage = () => {
           justifyContent: "space-between",
         }}
       >
-        <StatusBar />
         <Circle sx={{ width: 260, height: 260, top: "6%", left: "2%" }} />
         <Circle sx={{ width: 210, height: 210, bottom: "9%", right: "4%" }} />
 
@@ -1185,7 +1190,7 @@ const LoginPage = () => {
             alignItems: "center",
             justifyContent: "center",
             px: "24px",
-            py: "32px",
+            py: "clamp(8px, 2dvh, 32px)",
             position: "relative",
             zIndex: 1,
           }}
@@ -1198,12 +1203,12 @@ const LoginPage = () => {
               bgcolor: "#FFFFFF",
               borderRadius: "28px",
               px: "36px",
-              py: "36px",
+              py: "clamp(20px, 3.4dvh, 36px)",
               boxShadow: "0 14px 40px rgba(75,56,128,0.16)",
             }}
           >
             {cardBody}
-            <HelpBlock sx={{ mt: "24px" }} />
+            <HelpBlock sx={{ mt: "clamp(10px, 2.4dvh, 24px)" }} />
           </Box>
         </Box>
 
