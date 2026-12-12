@@ -9,13 +9,17 @@ const { getClientIp } = require("./audit.middleware");
 
 const READ_ONLY_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
-// Compares two secrets in constant time. HMAC with a random per-process key turns both sides into
-// fixed-length values (so lengths never leak); it is a comparison aid, not password storage.
-const COMPARE_KEY = crypto.randomBytes(32);
+// Compares two secrets in constant time. Both are padded to the same length so the comparison time
+// does not depend on where they differ; lengths must also match. Nothing is hashed or stored here.
 const safeEqualString = (a, b) => {
-  const digestA = crypto.createHmac("sha256", COMPARE_KEY).update(String(a)).digest();
-  const digestB = crypto.createHmac("sha256", COMPARE_KEY).update(String(b)).digest();
-  return crypto.timingSafeEqual(digestA, digestB);
+  const bufA = Buffer.from(String(a));
+  const bufB = Buffer.from(String(b));
+  const size = Math.max(bufA.length, bufB.length, 1);
+  const padA = Buffer.alloc(size);
+  const padB = Buffer.alloc(size);
+  bufA.copy(padA);
+  bufB.copy(padB);
+  return crypto.timingSafeEqual(padA, padB) && bufA.length === bufB.length;
 };
 
 const extractExternalKey = (req) => {
