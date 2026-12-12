@@ -5,6 +5,7 @@ const Class = require("../models/Class.model");
 const AcademicSession = require("../models/AcademicSession.model");
 const { createAuditLog } = require("../middlewares/audit.middleware");
 const logger = require("../utils/logger");
+const { oid, oidList } = require("../utils/safeId");
 
 const throwError = (message, statusCode = 400) => {
   throw Object.assign(new Error(message), { statusCode });
@@ -20,6 +21,10 @@ class PromotionService {
     targetClassId,
     targetSessionId,
   }) {
+    sourceClassId = oid(sourceClassId, "source class");
+    sourceSessionId = oid(sourceSessionId, "source session");
+    targetClassId = oid(targetClassId, "target class");
+    targetSessionId = oid(targetSessionId, "target session");
     const sourceClass = await Class.findById(sourceClassId).lean();
     if (!sourceClass) throwError("Source class not found", 404);
 
@@ -133,6 +138,11 @@ class PromotionService {
     user,
     req,
   }) {
+    sourceClassId = oid(sourceClassId, "source class");
+    sourceSessionId = oid(sourceSessionId, "source session");
+    targetClassId = oid(targetClassId, "target class");
+    targetSessionId = oid(targetSessionId, "target session");
+    studentIds = oidList(studentIds, "student");
     const targetClass = await Class.findById(targetClassId).lean();
     if (!targetClass) throwError("Target class not found", 404);
 

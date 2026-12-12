@@ -6,6 +6,7 @@ const Class = require("../models/Class.model");
 const Holiday = require("../models/Holiday.model");
 const Settings = require("../models/Settings.model");
 const mongoose = require("mongoose");
+const { oid } = require("../utils/safeId");
 
 const throwError = (message, statusCode = 400) => {
   throw Object.assign(new Error(message), { statusCode });
@@ -764,6 +765,7 @@ class ReportService {
     dateTo,
     user,
   }) {
+    classId = oid(classId, "class");
     const settings = await Settings.getSettings();
     const sessionId = settings?.activeSession?._id || settings?.activeSession;
     if (!sessionId) throwError("No active session", 400);
@@ -1318,6 +1320,7 @@ class ReportService {
   //  ATTENDANCE REGISTER
   // ═══════════════════════════════════════════════════════════════
   async getAttendanceRegister({ classId, dateFrom, dateTo, user }) {
+    classId = oid(classId, "class");
     if (!classId) throwError("Class ID is required", 400);
     if (!dateFrom || !dateTo) {
       throwError("Date range (from/to) is required", 400);

@@ -565,7 +565,7 @@ const GRADE_RANGES = {'A+':'≥90%','A':'80–89%','B':'70–79%','C':'60–69%'
     <div class="kpi blue"><div class="kpi-label">Classes</div><div class="kpi-value">${s.classes}</div><div class="kpi-sub">${s.incomplete ? s.incomplete + ' incomplete result(s) not counted' : 'Across all levels'}</div></div>`;
   document.getElementById('gradeSub').textContent = s.total + ' students';
   document.getElementById('gradeLegend').innerHTML = GRADE_ORDER.map((g, i) =>
-    `<div class="legend-item"><div class="legend-dot" style="background:${GRADE_COLORS[i]}"></div>${g} (${GRADE_RANGES[g].replace('<','&lt;')}) — ${s.grade_dist[g] || 0}</div>`).join('');
+    `<div class="legend-item"><div class="legend-dot" style="background:${GRADE_COLORS[i]}"></div>${g} (${GRADE_RANGES[g].replace(/</g,'&lt;')}) — ${s.grade_dist[g] || 0}</div>`).join('');
 })();
 
 // ── OVERVIEW CHARTS ───────────────────────────────────────────────────────────

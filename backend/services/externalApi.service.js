@@ -1,5 +1,7 @@
 "use strict";
 
+const { oid, text } = require("../utils/safeId");
+
 const mongoose = require("mongoose");
 const Attendance = require("../models/Attendance.model");
 const Student = require("../models/Student.model");
@@ -543,6 +545,15 @@ class ExternalApiService {
     page = 1,
     limit = 50,
   }) {
+    // Query-string values can arrive as arrays/objects (?status[]=x); only plain strings are accepted.
+    status = text(status, "status");
+    scholarNumber = text(scholarNumber, "scholarNumber");
+    search = text(search, "search");
+    date = text(date, "date");
+    from = text(from, "from");
+    to = text(to, "to");
+    classId = oid(classId, "classId");
+    sessionId = oid(sessionId, "sessionId");
     const session = await this._resolveSession(sessionId);
     const filter = { session: session._id };
 

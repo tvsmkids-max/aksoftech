@@ -1,5 +1,8 @@
 "use strict";
 const test = require("node:test");
+
+// ids must look like real ids now that the service validates them
+const SRC = "5a0000000000000000000001", TGT = "5a0000000000000000000002", S1 = "5a0000000000000000000003", S2 = "5a0000000000000000000004", A = "5a00000000000000000000a1", B = "5a00000000000000000000b1";
 const assert = require("node:assert");
 const { stub, fresh } = require("./helpers");
 
@@ -30,7 +33,7 @@ stub("models/Student.model.js", {
   },
 });
 stub("models/Class.model.js", {
-  findById: (id) => q({ _id: id, name: id === "tgt" ? "3" : "2", section: "A" }),
+  findById: (id) => q({ _id: id, name: id === TGT ? "3" : "2", section: "A" }),
 });
 stub("models/AcademicSession.model.js", {
   findById: (id) => q({ _id: id, name: id }),
@@ -42,15 +45,15 @@ const svc = fresh("services/promotion.service.js");
 const stu = (id, sn) => ({ _id: id, scholarNumber: sn, name: id, rollNumber: "1", gender: "Male" });
 const run = () =>
   svc.execute({
-    sourceClassId: "src", sourceSessionId: "s1", targetClassId: "tgt", targetSessionId: "s2",
-    studentIds: ["a", "b"], user: { _id: "u", role: "admin" }, req: {},
+    sourceClassId: SRC, sourceSessionId: S1, targetClassId: TGT, targetSessionId: S2,
+    studentIds: [A, B], user: { _id: "u", role: "admin" }, req: {},
   });
 const reset = () => { sourceStudents = []; alreadyInTarget = []; existingInTargetClass = []; inserted = []; insertBehaviour = null; finds.length = 0; };
 
 test("source and target session must differ", async () => {
   reset();
   await assert.rejects(
-    () => svc.execute({ sourceClassId: "src", sourceSessionId: "s1", targetClassId: "tgt", targetSessionId: "s1", studentIds: ["a"], user: {}, req: {} }),
+    () => svc.execute({ sourceClassId: SRC, sourceSessionId: S1, targetClassId: TGT, targetSessionId: S1, studentIds: [A], user: {}, req: {} }),
     { statusCode: 400 },
   );
 });
@@ -61,7 +64,7 @@ test("promotion creates new records and never touches the source students", asyn
   const r = await run();
   assert.strictEqual(r.promoted, 2);
   assert.strictEqual(inserted.length, 2);
-  assert.ok(inserted.every((d) => d.session === "s2" && d.class === "tgt" && d._id === undefined));
+  assert.ok(inserted.every((d) => d.session === S2 && d.class === TGT && d._id === undefined));
   assert.deepStrictEqual(inserted.map((d) => d.scholarNumber), ["101", "102"]);
 });
 
@@ -96,8 +99,8 @@ test("only Active students of the source class and session are selected", async 
   sourceStudents = [stu("a", "101")];
   await run();
   const f = finds.find((x) => x._id);
-  assert.strictEqual(f.class, "src");
-  assert.strictEqual(f.session, "s1");
+  assert.strictEqual(f.class, SRC);
+  assert.strictEqual(f.session, S1);
   assert.strictEqual(f.status, "Active");
 });
 
