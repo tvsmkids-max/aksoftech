@@ -160,7 +160,7 @@ export const lightTheme = createTheme({
 });
 
 // ═══════════════════════════════════════════════════════════
-//  DARK THEME (Sleek Slate)
+//  DARK THEME (Soft Charcoal)
 // ═══════════════════════════════════════════════════════════
 export const darkTheme = createTheme({
   palette: {

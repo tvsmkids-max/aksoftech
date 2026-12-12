@@ -66,7 +66,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   const maxTotal = plan.reduce((a, g) => a + g.max, 0);
   const multi = plan.some((g) => g.cols.length > 1); // needs a W/I/T sub-header row
 
-  const NAVY = [0, 0, 0]; // black & white printers: no colour, light greys only
+  const BLACK = [0, 0, 0]; // black & white printers: no colour, light greys only
   const HEAD_FILL = [228, 228, 228];
   const INFO_FILL = [244, 244, 244];
   const LINE = [140, 140, 140];
@@ -105,7 +105,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   paintBg();
 
   // ── Header block: logo + school identity above the table, not in it ──
-  doc.setTextColor(...NAVY);
+  doc.setTextColor(...BLACK);
   doc.setFont(SF, "bold");
   // The name and detail lines grow to fill the width (up to a limit), so a short
   // or a long school name both use the header space well.
@@ -147,7 +147,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
     doc.setFont(SF, "bold");
     const fs = fitSize(idLine, 11, 7, detailW);
     hy += fs * 0.35 + 2.2;
-    doc.setTextColor(...NAVY);
+    doc.setTextColor(...BLACK);
     doc.text(idLine, cxText, hy, { align: "center" });
   }
   hy = Math.max(hy, M + 1 + logoH) + 6.5;
@@ -155,7 +155,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   doc.setFontSize(11);
   doc.setTextColor(70, 70, 70);
   doc.text(title, PW / 2, hy, { align: "center" });
-  doc.setDrawColor(...NAVY);
+  doc.setDrawColor(...BLACK);
   doc.setLineWidth(0.8);
   doc.line(M, hy + 3, PW - M, hy + 3);
 
@@ -172,7 +172,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   const labelValue = (x, label, value, align = "left", w = 0) => {
     doc.setFontSize(9);
     doc.setFont(SF, "bold");
-    doc.setTextColor(...NAVY);
+    doc.setTextColor(...BLACK);
     const lw = doc.getTextWidth(`${label}  `);
     doc.setFont(SF, "normal");
     const vw = doc.getTextWidth(value);
@@ -318,7 +318,7 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
     tableWidth: TW,
     margin: { left: M, right: M, top: M, bottom: footH + 2 },
     styles: { font: SF, fontSize: bodyFs, cellPadding: { top: 1, bottom: 1, left: 2, right: 2 }, lineColor: LINE, lineWidth: 0.25, textColor: [0, 0, 0], valign: "middle", overflow: "linebreak" },
-    headStyles: { fillColor: HEAD_FILL, textColor: NAVY, fontStyle: "bold", halign: "center", valign: "middle", lineColor: LINE, lineWidth: 0.25 },
+    headStyles: { fillColor: HEAD_FILL, textColor: BLACK, fontStyle: "bold", halign: "center", valign: "middle", lineColor: LINE, lineWidth: 0.25 },
     alternateRowStyles: { fillColor: ZEBRA },
     columnStyles: cs,
     didAddPage: paintBg,
@@ -344,12 +344,12 @@ export const buildResultSheetPdf = ({ data, type, students, sessionName, blank =
   const bw = (TW - 2 * 14) / 3;
   ["CLASS TEACHER'S SIGN.", "H.O.D. SIGN.", "PRINCIPAL'S SIGN."].forEach((label, i) => {
     const bx = M + i * (bw + 14);
-    doc.setDrawColor(...NAVY);
+    doc.setDrawColor(...BLACK);
     doc.setLineWidth(0.4);
     doc.line(bx + 4, sigLineY, bx + bw - 4, sigLineY);
     doc.setFont(SF, "bold");
     doc.setFontSize(9.5);
-    doc.setTextColor(...NAVY);
+    doc.setTextColor(...BLACK);
     doc.text(label, bx + bw / 2, labelY, { align: "center" });
   });
 

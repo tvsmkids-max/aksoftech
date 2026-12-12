@@ -129,7 +129,8 @@ userSchema.methods.incrementLoginAttempts = async function () {
         },
       },
     ],
-    { timestamps: false },
+    // Mongoose 9 rejects an aggregation-pipeline update unless this flag is set.
+    { timestamps: false, updatePipeline: true },
   );
 };
 

@@ -8,7 +8,7 @@ import { getSchoolProfile, imageFromDataUrl } from "./schoolAssets";
 const DEFAULT_NOTE =
   "Note: Bring this Admit Card to every paper and reach the examination hall 10 minutes early. Mobile phones and unfair means are strictly prohibited.";
 // Colour scheme of the official admit card (navy, with light-blue label cells).
-const NAVY = [0, 0, 0]; // black & white printers: no colour, light greys only
+const BLACK = [0, 0, 0]; // black & white printers: no colour, light greys only
 const LABEL_FILL = [234, 234, 234];
 const VALUE_FILL = [250, 250, 250];
 const LINE = [140, 140, 140];
@@ -90,7 +90,7 @@ const drawCard = (doc, x, y, card, ctx) => {
   const SF = "helvetica";
 
   // Outer border.
-  doc.setDrawColor(...NAVY);
+  doc.setDrawColor(...BLACK);
   doc.setLineWidth(0.5);
   doc.rect(x, y, w, CARD_H);
 
@@ -119,7 +119,7 @@ const drawCard = (doc, x, y, card, ctx) => {
       /* optional */
     }
   }
-  doc.setTextColor(...NAVY);
+  doc.setTextColor(...BLACK);
   doc.setFont("times", "bold");
   fitText(doc, name, iw - 26, 11.5, 7);
   doc.text(name, x + w / 2, y + 6.6, { align: "center" });
@@ -133,7 +133,7 @@ const drawCard = (doc, x, y, card, ctx) => {
   const ty = y + 14.2;
   const th = 6.6;
   doc.setFillColor(222, 222, 222);
-  doc.setDrawColor(...NAVY);
+  doc.setDrawColor(...BLACK);
   doc.setLineWidth(0.3);
   doc.rect(ix, ty, iw, th, "FD");
   const session = String(exam.session?.name || "").replace(/\s*-\s*/g, "\u2013");
@@ -156,7 +156,7 @@ const drawCard = (doc, x, y, card, ctx) => {
     doc.rect(cx, cy, cw, rh, "FD");
   };
   const lab = (text, cx, cy, lines) => {
-    doc.setTextColor(...NAVY);
+    doc.setTextColor(...BLACK);
     doc.setFont(SF, "bold");
     doc.setFontSize(7.6);
     if (lines) lines.forEach((l, i) => doc.text(l, cx + 1.6, cy + 3.3 + i * 3));
@@ -191,7 +191,7 @@ const drawCard = (doc, x, y, card, ctx) => {
   cell3(ix + c1, c2, VALUE_FILL);
   cell3(ix + c1 + c2, c3, LABEL_FILL);
   cell3(ix + c1 + c2 + c3, c4, VALUE_FILL);
-  doc.setTextColor(...NAVY);
+  doc.setTextColor(...BLACK);
   doc.setFont(SF, "bold");
   doc.setFontSize(7.6);
   doc.text("CLASS / SEC.", ix + 1.6, r3 + 4.4);
@@ -239,10 +239,10 @@ const drawCard = (doc, x, y, card, ctx) => {
       /* signature is optional */
     }
   }
-  doc.setDrawColor(...NAVY);
+  doc.setDrawColor(...BLACK);
   doc.setLineWidth(0.3);
   doc.line(sx - 20, sBase - 4, sx + 20, sBase - 4);
-  doc.setTextColor(...NAVY);
+  doc.setTextColor(...BLACK);
   doc.setFont(SF, "bold");
   doc.setFontSize(7.8);
   doc.text("PRINCIPAL'S SIGN.", sx, sBase - 0.4, { align: "center" });
