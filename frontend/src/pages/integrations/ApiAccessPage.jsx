@@ -34,20 +34,28 @@ const DATA = [
   { id: "monthly-summary", label: "Monthly summary", hint: "School-wide, class by class" },
   { id: "attendance", label: "Attendance records", hint: "Paged list of marks" },
   { id: "student-attendance", label: "One student's attendance", hint: "History by scholar number" },
+  { id: "exams", label: "Exam list", hint: "Names, dates, status", exam: true },
+  { id: "exam-schedule", label: "Exam schedule", hint: "Paper dates by class", exam: true },
+  { id: "exam-summary", label: "Class result summary", hint: "Pass %, average, subject-wise", exam: true },
+  { id: "exam-marks", label: "Class marks", hint: "Every student's marks in a class", exam: true },
+  { id: "exam-toppers", label: "Toppers", hint: "Admin-approved top 10 (Annual)", exam: true },
+  { id: "student-exam-marks", label: "One student's marks", hint: "All published exams, by scholar number", exam: true },
 ];
 const ALL_IDS = DATA.map((d) => d.id);
+// Keys made before exam data existed read attendance only.
+const LEGACY_IDS = DATA.filter((d) => !d.exam).map((d) => d.id);
 const SCHOOL_WIDE = ["overview", "monthly-summary"];
 
 const fmt = (d) => (d ? new Date(d).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "Never");
 const day = (d) => (d ? new Date(d).toISOString().slice(0, 10) : "");
 
-const emptyForm = { label: "", origins: "", expiresAt: "", scopes: ALL_IDS, hidePersonalDetails: false, classes: [], maxPastDays: "", rateLimitPerMinute: "" };
+const emptyForm = { label: "", origins: "", expiresAt: "", scopes: LEGACY_IDS, hidePersonalDetails: false, classes: [], maxPastDays: "", rateLimitPerMinute: "" };
 
 const toForm = (k) => ({
   label: k.label || "",
   origins: (k.allowedOrigins || []).join(", "),
   expiresAt: day(k.expiresAt),
-  scopes: k.scopes && k.scopes.length ? k.scopes : ALL_IDS,
+  scopes: k.scopes && k.scopes.length ? k.scopes : LEGACY_IDS,
   hidePersonalDetails: !!k.hidePersonalDetails,
   classes: (k.allowedClassIds || []).map(String),
   maxPastDays: k.maxPastDays || "",
@@ -90,8 +98,20 @@ function KeyDialog({ open, editing, onClose, onSave, saving }) {
               <Button size="small" onClick={() => set({ scopes: ALL_IDS })}>Select all</Button>
               <Button size="small" onClick={() => set({ scopes: [] })}>Clear</Button>
             </Stack>
+            <Typography variant="caption" color="text.secondary">Attendance</Typography>
             <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, columnGap: 1 }}>
-              {DATA.map((d) => (
+              {DATA.filter((d) => !d.exam).map((d) => (
+                <FormControlLabel
+                  key={d.id}
+                  sx={{ alignItems: "flex-start", mr: 0, "& .MuiCheckbox-root": { py: 0.5 } }}
+                  control={<Checkbox size="small" checked={f.scopes.includes(d.id)} onChange={() => toggle(d.id)} />}
+                  label={<Box><Typography variant="body2" fontWeight={600}>{d.label}</Typography><Typography variant="caption" color="text.secondary">{d.hint}</Typography></Box>}
+                />
+              ))}
+            </Box>
+            <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1 }}>Exams (published results only)</Typography>
+            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, columnGap: 1 }}>
+              {DATA.filter((d) => d.exam).map((d) => (
                 <FormControlLabel
                   key={d.id}
                   sx={{ alignItems: "flex-start", mr: 0, "& .MuiCheckbox-root": { py: 0.5 } }}
@@ -120,7 +140,7 @@ function KeyDialog({ open, editing, onClose, onSave, saving }) {
             />
             {limited && (
               <Alert severity="info" sx={{ mt: 1 }}>
-                With a class limit, school-wide data ({SCHOOL_WIDE.map((id) => DATA.find((d) => d.id === id).label).join(", ")}) is not available, and attendance records need a classId.
+                With a class limit, school-wide data ({SCHOOL_WIDE.map((id) => DATA.find((d) => d.id === id).label).join(", ")}) is not available, and attendance and exam data need a classId.
               </Alert>
             )}
           </Box>
@@ -146,7 +166,9 @@ function KeyDialog({ open, editing, onClose, onSave, saving }) {
 
 function KeyCard({ k, classNames, onEdit, onRevoke, onDelete }) {
   const t = appleTokens(useTheme().palette.mode === "dark");
-  const shares = k.scopes && k.scopes.length && k.scopes.length < ALL_IDS.length ? `${k.scopes.length} of ${ALL_IDS.length} data types` : "All data types";
+  const ids = k.scopes && k.scopes.length ? k.scopes : LEGACY_IDS;
+  const shares = ids.length < ALL_IDS.length ? `${ids.length} of ${ALL_IDS.length} data types` : "All data types";
+  const sharesExams = ids.some((id) => id.startsWith("exam") || id === "exams" || id === "student-exam-marks");
   const expired = k.expiresAt && new Date(k.expiresAt) < new Date();
   return (
     <Paper variant="outlined" sx={{ p: 2, borderRadius: 3, opacity: k.isActive && !expired ? 1 : 0.7 }}>
@@ -167,6 +189,7 @@ function KeyCard({ k, classNames, onEdit, onRevoke, onDelete }) {
 
       <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mt: 1.5 }}>
         <Chip size="small" label={shares} />
+        {sharesExams && <Chip size="small" color="primary" variant="outlined" label="Exam data" />}
         {k.hidePersonalDetails && <Chip size="small" color="primary" variant="outlined" label="Names hidden" />}
         {k.allowedClassIds?.length > 0 && <Chip size="small" color="primary" variant="outlined" label={classNames(k.allowedClassIds)} />}
         {k.maxPastDays && <Chip size="small" variant="outlined" label={`Last ${k.maxPastDays} days only`} />}
@@ -287,7 +310,15 @@ GET /classes/:classId/attendance?date=...    One class, one day
 GET /overview?date=YYYY-MM-DD                School-wide totals for a day
 GET /monthly-summary?year=YYYY&month=MM      Month, class by class
 GET /attendance?date=...&classId=...&page=1  Paged attendance records
-GET /students/:scholarNumber/attendance      One student's history`}
+GET /students/:scholarNumber/attendance      One student's history
+
+Exams (published results only)
+GET /exams                                   Exams of the session with dates
+GET /exams/:examId/schedule                  Paper dates by class
+GET /exams/:examId/summary?classId=...       Pass %, average, subject-wise
+GET /exams/:examId/marks?classId=...         Every student's marks in a class
+GET /exams/toppers?classId=...               Admin-approved top 10 (Annual)
+GET /students/:scholarNumber/exam-marks      One student's marks, all exams`}
           </Box>
         </Paper>
       )}

@@ -21,6 +21,7 @@ import BackupOutlinedIcon from "@mui/icons-material/BackupOutlined";
 import CheckCircleOutlinedIcon from "@mui/icons-material/CheckCircleOutlined";
 import ArrowForwardOutlinedIcon from "@mui/icons-material/ArrowForwardOutlined";
 import useThemeMode from "../../../hooks/useThemeMode";
+import { appleTokens, cardSx } from "../../../themes/appleTokens";
 
 const ICON_MAP = {
   warning: WarningAmberOutlinedIcon,
@@ -71,9 +72,7 @@ const AlertsCard = ({ data, isLoading }) => {
   return (
     <Card
       sx={{
-        borderRadius: 3,
-        border: "1px solid",
-        borderColor: "divider",
+        ...cardSx(appleTokens(isDark)),
         height: "100%",
         display: "flex",
         flexDirection: "column",
@@ -91,14 +90,15 @@ const AlertsCard = ({ data, isLoading }) => {
         <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mb: 2 }}>
           <Avatar
             sx={{
-              bgcolor: isDark ? "rgba(239,68,68,0.15)" : "warning.50",
+              bgcolor: "#FF9F0A",
+              borderRadius: "12px",
               width: 38,
               height: 38,
             }}
           >
             <NotificationsActiveOutlinedIcon
               sx={{
-                color: isDark ? "#FCA5A5" : "warning.dark",
+                color: "#fff",
                 fontSize: 20,
               }}
             />

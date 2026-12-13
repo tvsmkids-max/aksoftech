@@ -37,6 +37,7 @@ import RefreshOutlinedIcon from "@mui/icons-material/RefreshOutlined";
 import ArrowForwardOutlinedIcon from "@mui/icons-material/ArrowForwardOutlined";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import ScheduleOutlinedIcon from "@mui/icons-material/ScheduleOutlined";
+import AdminQuickActions from "./components/AdminQuickActions";
 import useAuth from "../../hooks/useAuth";
 import useSettings from "../../hooks/useSettings";
 import useThemeMode from "../../hooks/useThemeMode";
@@ -52,7 +53,7 @@ import HolidayBanner from "../../components/common/HolidayBanner";
 import AlertsCard from "./components/AlertsCard";
 import ActivityTimeline from "./components/ActivityTimeline";
 import { sortClasses } from "../../utils/classSort";
-import { appleTokens } from "../../themes/appleTokens";
+import { appleTokens, cardSx } from "../../themes/appleTokens";
 
 // trendInverse: true = lower is better (Absent, Pending)
 const KpiCard = ({
@@ -62,6 +63,7 @@ const KpiCard = ({
   trend,
   trendInverse = false,
   icon,
+  tile = "#0A84FF",
   loading,
 }) => {
   const theme = useTheme();
@@ -90,15 +92,7 @@ const KpiCard = ({
 
   if (loading) {
     return (
-      <Paper
-        sx={{
-          p: 2,
-          borderRadius: 3,
-          height: "100%",
-          border: "1px solid",
-          borderColor: "divider",
-        }}
-      >
+      <Paper sx={{ ...cardSx(appleTokens(isDark)), p: 2, height: "100%" }}>
         <Skeleton width={80} height={14} />
         <Skeleton width={60} height={36} sx={{ mt: 1 }} />
         <Skeleton width={100} height={20} sx={{ mt: 1 }} />
@@ -108,21 +102,7 @@ const KpiCard = ({
 
   return (
     <Paper
-      sx={{
-        p: { xs: 1.75, sm: 2 },
-        borderRadius: 3,
-        height: "100%",
-        border: "1px solid",
-        borderColor: "divider",
-        bgcolor: "background.paper",
-        transition: "box-shadow 0.2s, transform 0.15s",
-        "&:hover": {
-          boxShadow: isDark
-            ? "0 8px 24px rgba(0,0,0,0.35)"
-            : "0 8px 24px rgba(19, 19, 23,0.08)",
-          transform: "none",
-        },
-      }}
+      sx={{ ...cardSx(appleTokens(isDark)), p: { xs: 1.75, sm: 2 }, height: "100%" }}
     >
       <Stack
         direction="row"
@@ -144,14 +124,15 @@ const KpiCard = ({
         </Typography>
         <Box
           sx={{
-            width: 32,
-            height: 32,
-            borderRadius: 2,
+            width: 34,
+            height: 34,
+            borderRadius: "11px",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            bgcolor: isDark ? alpha("#fff", 0.06) : "#EFEFF4",
-            color: "text.secondary",
+            bgcolor: tile,
+            color: "#fff",
+            "& svg": { fontSize: 19 },
           }}
         >
           {icon}
@@ -213,13 +194,7 @@ const ClassMobileCard = ({ cls }) => {
 
   return (
     <Paper
-      sx={{
-        p: 1.75,
-        borderRadius: 2.5,
-        border: "1px solid",
-        borderColor: "divider",
-        mb: 1,
-      }}
+      sx={{ ...cardSx(appleTokens(isDark)), p: 1.75, mb: 1 }}
     >
       <Stack
         direction="row"
@@ -371,29 +346,6 @@ const AdminDashboard = () => {
 
   const isNonWorking = todayStats?.isHoliday || todayStats?.isNonWorkingDay;
 
-  const quickActions = [
-    {
-      icon: <EventNoteOutlinedIcon />,
-      label: "Mark",
-      path: "/attendance/mark",
-    },
-    {
-      icon: <TodayOutlinedIcon />,
-      label: "Reports",
-      path: "/reports/daily",
-    },
-    {
-      icon: <PeopleOutlinedIcon />,
-      label: "Students",
-      path: "/students",
-    },
-    {
-      icon: <ClassOutlinedIcon />,
-      label: "Classes",
-      path: "/classes",
-    },
-  ];
-
   return (
     <Box
       sx={{
@@ -503,42 +455,7 @@ const AdminDashboard = () => {
               nextWorkingDay={todayStats.nextWorkingDay}
             />
           </Box>
-          <Paper
-            sx={{
-              p: 1.5,
-              borderRadius: 3,
-              border: "1px solid",
-              borderColor: "divider",
-            }}
-          >
-            <Grid container spacing={1}>
-              {quickActions.map((a) => (
-                <Grid item xs={3} key={a.path}>
-                  <Box
-                    onClick={() => navigate(a.path)}
-                    sx={{
-                      py: 1.5,
-                      borderRadius: 2,
-                      textAlign: "center",
-                      cursor: "pointer",
-                      "&:hover": { bgcolor: "action.hover" },
-                    }}
-                  >
-                    {React.cloneElement(a.icon, {
-                      sx: { fontSize: 22, color: "text.primary", mb: 0.5 },
-                    })}
-                    <Typography
-                      variant="caption"
-                      fontWeight={700}
-                      display="block"
-                    >
-                      {a.label}
-                    </Typography>
-                  </Box>
-                </Grid>
-              ))}
-            </Grid>
-          </Paper>
+          <AdminQuickActions />
         </>
       ) : (
         <>
@@ -547,6 +464,7 @@ const AdminDashboard = () => {
             <Grid item xs={6} sm={3}>
               <KpiCard
                 label="Attendance"
+                tile="#34C759"
                 value={kpis?.attendancePercentage ?? 0}
                 suffix="%"
                 trend={kpis?.attendanceTrend}
@@ -558,6 +476,7 @@ const AdminDashboard = () => {
             <Grid item xs={6} sm={3}>
               <KpiCard
                 label="Absent"
+                tile="#FF453A"
                 value={kpis?.totalAbsent ?? 0}
                 trend={kpis?.absentTrend}
                 trendInverse
@@ -568,6 +487,7 @@ const AdminDashboard = () => {
             <Grid item xs={6} sm={3}>
               <KpiCard
                 label="Pending"
+                tile="#FF9F0A"
                 value={kpis?.pendingClasses ?? 0}
                 trendInverse
                 icon={<HourglassBottomOutlinedIcon sx={{ fontSize: 18 }} />}
@@ -577,6 +497,7 @@ const AdminDashboard = () => {
             <Grid item xs={6} sm={3}>
               <KpiCard
                 label="New Admits"
+                tile="#AF52DE"
                 value={kpis?.newAdmissions24h ?? 0}
                 icon={<PersonAddOutlinedIcon sx={{ fontSize: 18 }} />}
                 loading={kpisLoading}
@@ -586,13 +507,7 @@ const AdminDashboard = () => {
 
           {/* Class-wise section */}
           <Paper
-            sx={{
-              borderRadius: 3,
-              mb: 2.5,
-              border: "1px solid",
-              borderColor: "divider",
-              overflow: "hidden",
-            }}
+            sx={{ ...cardSx(appleTokens(isDark)), mb: 2.5 }}
           >
             <Box
               sx={{
@@ -843,46 +758,7 @@ const AdminDashboard = () => {
             </Grid>
           </Grid>
 
-          <Paper
-            sx={{
-              p: 1.5,
-              borderRadius: 3,
-              border: "1px solid",
-              borderColor: "divider",
-            }}
-          >
-            <Grid container spacing={1}>
-              {quickActions.map((a) => (
-                <Grid item xs={3} key={a.path}>
-                  <Box
-                    onClick={() => navigate(a.path)}
-                    sx={{
-                      py: 1.5,
-                      borderRadius: 2,
-                      textAlign: "center",
-                      cursor: "pointer",
-                      transition: "all 0.15s",
-                      "&:hover": {
-                        bgcolor: "action.hover",
-                        transform: "none",
-                      },
-                    }}
-                  >
-                    {React.cloneElement(a.icon, {
-                      sx: { fontSize: 22, color: "text.primary", mb: 0.5 },
-                    })}
-                    <Typography
-                      variant="caption"
-                      fontWeight={700}
-                      display="block"
-                    >
-                      {a.label}
-                    </Typography>
-                  </Box>
-                </Grid>
-              ))}
-            </Grid>
-          </Paper>
+          <AdminQuickActions />
         </>
       )}
     </Box>

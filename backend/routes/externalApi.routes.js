@@ -75,6 +75,15 @@ router.get(
   "/classes/:classId/attendance",
   externalApiController.getClassAttendance,
 );
+router.get("/exams", externalApiController.getExams);
+router.get("/exams/toppers", externalApiController.getExamToppers);
+router.get("/exams/:examId/schedule", externalApiController.getExamSchedule);
+router.get("/exams/:examId/summary", externalApiController.getExamSummary);
+router.get("/exams/:examId/marks", externalApiController.getExamMarks);
+router.get(
+  "/students/:scholarNumber/exam-marks",
+  externalApiController.getStudentExamMarks,
+);
 router.get("/overview", externalApiController.getDailyOverview);
 router.get("/monthly-summary", externalApiController.getMonthlySummary);
 router.get("/attendance", externalApiController.getAttendanceRecords);
