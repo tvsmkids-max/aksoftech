@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   BottomNavigation,
@@ -12,41 +12,25 @@ import {
   ListItemIcon,
   ListItemText,
   Typography,
+  Collapse,
   Divider,
   Stack,
   IconButton,
   useTheme,
 } from "@mui/material";
-import { alpha } from "@mui/material/styles";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import EventNoteOutlinedIcon from "@mui/icons-material/EventNoteOutlined";
-import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import EditNoteOutlinedIcon from "@mui/icons-material/EditNoteOutlined";
-import QuizOutlinedIcon from "@mui/icons-material/QuizOutlined";
 import TodayOutlinedIcon from "@mui/icons-material/TodayOutlined";
 import PeopleOutlinedIcon from "@mui/icons-material/PeopleOutlined";
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
-import AnalyticsOutlinedIcon from "@mui/icons-material/AnalyticsOutlined";
-import BeachAccessOutlinedIcon from "@mui/icons-material/BeachAccessOutlined";
-import VpnKeyOutlinedIcon from "@mui/icons-material/VpnKeyOutlined";
-import LinkOutlinedIcon from "@mui/icons-material/LinkOutlined";
 import { examMenuPathFor } from "../../utils/routeAccess";
-import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
-import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
-import ClassOutlinedIcon from "@mui/icons-material/ClassOutlined";
 import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
-import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
-import EmojiEventsOutlinedIcon from "@mui/icons-material/EmojiEventsOutlined";
-import TimelineOutlinedIcon from "@mui/icons-material/TimelineOutlined";
-import StorageOutlinedIcon from "@mui/icons-material/StorageOutlined";
-import SwapHorizOutlinedIcon from "@mui/icons-material/SwapHorizOutlined";
-import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
-import ListAltOutlinedIcon from "@mui/icons-material/ListAltOutlined";
-import EventBusyOutlinedIcon from "@mui/icons-material/EventBusyOutlined";
 import useAuth from "../../hooks/useAuth";
 import { appleTokens } from "../../themes/appleTokens";
-
+import { adminNav, teacherNav } from "./navConfig";
 
 const MobileBottomNav = () => {
   const navigate = useNavigate();
@@ -78,6 +62,7 @@ const MobileBottomNav = () => {
 
   const handleChange = (_event, newValue) => {
     if (newValue === "more") {
+      setOpenGroup(undefined);
       setDrawerOpen(true);
       return;
     }
@@ -102,107 +87,19 @@ const MobileBottomNav = () => {
     navigate("/login", { replace: true });
   };
 
-  // ─── ADMIN MORE ITEMS ───
-  const adminMoreItems = [
-    { divider: true, label: "Management" },
-    { label: "Classes", icon: <ClassOutlinedIcon />, path: "/classes" },
-    {
-      label: "Class / Section Shift",
-      icon: <SwapHorizOutlinedIcon />,
-      path: "/students/shift",
-    },
-
-    { divider: true, label: "Examinations" },
-    { label: "All Examinations", icon: <QuizOutlinedIcon />, path: "/exams" },
-    { label: "Classes & Subjects", icon: <SchoolOutlinedIcon />, path: "/exams/section/classes" },
-    { label: "Exam Timetable", icon: <EventNoteOutlinedIcon />, path: "/exams/section/timetable" },
-    { label: "Admit Cards", icon: <BadgeOutlinedIcon />, path: "/exams/section/admit-cards" },
-    { label: "Marks Monitoring", icon: <EditNoteOutlinedIcon />, path: "/exams/section/marks" },
-    { label: "Results & Reports", icon: <EmojiEventsOutlinedIcon />, path: "/exams/results-reports" },
-    { label: "Half-Yearly Analytics", icon: <EmojiEventsOutlinedIcon />, path: "/exams/analytics" },
-
-    { divider: true, label: "Reports" },
-    {
-      label: "Monthly Report",
-      icon: <CalendarMonthOutlinedIcon />,
-      path: "/reports/monthly",
-    },
-    {
-      label: "Defaulters",
-      icon: <WarningAmberOutlinedIcon />,
-      path: "/reports/defaulters",
-    },
-    {
-      label: "Register",
-      icon: <ListAltOutlinedIcon />,
-      path: "/reports/register",
-    },
-    {
-      label: "Unmarked Attendance",
-      icon: <EventBusyOutlinedIcon />,
-      path: "/reports/unmarked",
-    },
-    { label: "Analytics", icon: <AnalyticsOutlinedIcon />, path: "/analytics" },
-
-    { divider: true, label: "Administration" },
-    { label: "Holidays", icon: <BeachAccessOutlinedIcon />, path: "/holidays" },
-    { label: "Sessions", icon: <SchoolOutlinedIcon />, path: "/sessions" },
-    { label: "Promotions", icon: <SchoolOutlinedIcon />, path: "/promotion" },
-    {
-      label: "Activity Logs",
-      icon: <TimelineOutlinedIcon />,
-      path: "/activity-logs",
-    },
-
-    { divider: true, label: "System" },
-    {
-      label: "Backup & Restore",
-      icon: <StorageOutlinedIcon />,
-      path: "/backup",
-    },
-    { label: "Settings", icon: <SettingsOutlinedIcon />, path: "/settings" },
-    { label: "Management Links", icon: <LinkOutlinedIcon />, path: "/integrations/management-links" },
-    { label: "API Access", icon: <VpnKeyOutlinedIcon />, path: "/integrations/api-access" },
-  ];
-
-  // ─── CLASS USER MORE ITEMS ───
-  const classMoreItems = [
-    { divider: true, label: "Reports" },
-    {
-      label: "Daily Report",
-      icon: <TodayOutlinedIcon />,
-      path: "/reports/daily",
-    },
-    {
-      label: "Monthly Report",
-      icon: <CalendarMonthOutlinedIcon />,
-      path: "/reports/monthly",
-    },
-    {
-      label: "Register",
-      icon: <ListAltOutlinedIcon />,
-      path: "/reports/register",
-    },
-    { divider: true, label: "Examinations" },
-    {
-      label: "My Examinations",
-      icon: <EditNoteOutlinedIcon />,
-      path: "/exams/mine",
-    },
-    {
-      label: "Report Cards",
-      icon: <QuizOutlinedIcon />,
-      path: "/exams/mine/report-cards",
-    },
-    { divider: true, label: "Info" },
-    { label: "Holidays", icon: <BeachAccessOutlinedIcon />, path: "/holidays" },
-  ];
-
-  const moreItems = isAdmin ? adminMoreItems : classMoreItems;
+  // The same menu as the desktop sidebar, shown as groups that open and close.
+  const menu = (isAdmin ? adminNav : teacherNav).filter((e) => e.id !== "dashboard");
 
   const isActivePath = (path) =>
     (examMenuPathFor(location.pathname) ?? location.pathname) === path ||
     (path !== "/exams" && location.pathname.startsWith(`${path}/`));
+
+  const groupHasActive = (g) => g.children.some((c) => isActivePath(c.path));
+  const activeGroupId = menu.find((e) => e.children && groupHasActive(e))?.id || null;
+  // One group open at a time. Opening the sheet starts with the group you are in.
+  const [openGroup, setOpenGroup] = useState(undefined); // undefined = follow the current page
+  const openId = openGroup === undefined ? activeGroupId : openGroup;
+  const tk = appleTokens(isDark);
 
   const roleLabel =
     user?.role === "admin"
@@ -379,63 +276,57 @@ const MobileBottomNav = () => {
         <Divider />
 
         <List sx={{ px: 1.5, py: 1 }}>
-          {moreItems.map((item, idx) => {
-            if (item.divider) {
+          {menu.map((entry) => {
+            const rowSx = (active) => ({
+              borderRadius: "12px",
+              mb: 0.4,
+              minHeight: 46,
+              color: active ? tk.brand : tk.ink,
+              bgcolor: active ? tk.brandSoft : "transparent",
+            });
+            const iconSx = (active) => ({ minWidth: 38, color: active ? tk.brand : tk.mute, "& svg": { fontSize: 21 } });
+            const textProps = (active) => ({ fontSize: "0.92rem", fontWeight: active ? 700 : 600, color: "inherit", letterSpacing: "-0.01em" });
+
+            if (!entry.children) {
+              const active = isActivePath(entry.path);
               return (
-                <Typography
-                  key={`div-${idx}`}
-                  variant="caption"
-                  sx={{
-                    display: "block",
-                    px: 1.5,
-                    pt: idx === 0 ? 1 : 2,
-                    pb: 0.5,
-                    color: "text.disabled",
-                    fontWeight: 700,
-                    fontSize: "0.65rem",
-                    textTransform: "uppercase",
-                    letterSpacing: "0.08em",
-                  }}
-                >
-                  {item.label}
-                </Typography>
+                <ListItemButton key={entry.id} onClick={() => handleDrawerNav(entry.path)} sx={rowSx(active)}>
+                  <ListItemIcon sx={iconSx(active)}>{entry.icon}</ListItemIcon>
+                  <ListItemText primary={entry.label} primaryTypographyProps={textProps(active)} />
+                </ListItemButton>
               );
             }
 
-            const active = isActivePath(item.path);
-
+            const within = groupHasActive(entry);
+            const open = openId === entry.id;
             return (
-              <ListItemButton
-                key={item.path}
-                onClick={() => handleDrawerNav(item.path)}
-                sx={{
-                  borderRadius: 2,
-                  mb: 0.3,
-                  py: 1.2,
-                  bgcolor: active
-                    ? isDark
-                      ? alpha(theme.palette.primary.main, 0.12)
-                      : "#F4F0FB"
-                    : "transparent",
-                }}
-              >
-                <ListItemIcon
-                  sx={{
-                    minWidth: 36,
-                    color: active ? "primary.main" : "text.secondary",
-                  }}
+              <Box key={entry.id}>
+                <ListItemButton
+                  onClick={() => setOpenGroup(open ? null : entry.id)}
+                  aria-expanded={open}
+                  sx={rowSx(within && !open)}
                 >
-                  {React.cloneElement(item.icon, { sx: { fontSize: 20 } })}
-                </ListItemIcon>
-                <ListItemText
-                  primary={item.label}
-                  primaryTypographyProps={{
-                    fontSize: "0.88rem",
-                    fontWeight: active ? 700 : 500,
-                    color: active ? "primary.main" : "text.primary",
-                  }}
-                />
-              </ListItemButton>
+                  <ListItemIcon sx={iconSx(within)}>{entry.icon}</ListItemIcon>
+                  <ListItemText primary={entry.label} primaryTypographyProps={textProps(within)} />
+                  <ExpandMoreIcon sx={{ fontSize: 20, color: tk.mute, transition: "transform .2s ease", transform: open ? "rotate(180deg)" : "none" }} />
+                </ListItemButton>
+                <Collapse in={open} timeout="auto" unmountOnExit>
+                  <List disablePadding sx={{ ml: 3.2, mb: 0.6, borderLeft: `1px solid ${tk.line}` }}>
+                    {entry.children.map((c) => {
+                      const active = isActivePath(c.path);
+                      return (
+                        <ListItemButton
+                          key={c.path}
+                          onClick={() => handleDrawerNav(c.path)}
+                          sx={{ ...rowSx(active), ml: 0.5, minHeight: 42, py: 0.5 }}
+                        >
+                          <ListItemText primary={c.label} primaryTypographyProps={{ ...textProps(active), fontSize: "0.88rem", fontWeight: active ? 700 : 500 }} />
+                        </ListItemButton>
+                      );
+                    })}
+                  </List>
+                </Collapse>
+              </Box>
             );
           })}
         </List>

@@ -17,8 +17,27 @@ test("endpointFor names every route", () => {
   assert.equal(P.endpointFor("/nope"), null);
 });
 
-test("a key without scopes can read everything (older keys keep working)", () => {
-  for (const id of P.ENDPOINT_IDS) assert.ok(P.checkRequest({}, id, { query: {} }).ok, id);
+test("a key without scopes keeps reading attendance data only (older keys never gain exam data)", () => {
+  for (const id of P.LEGACY_IDS) assert.ok(P.checkRequest({}, id, { query: {} }).ok, id);
+  for (const id of P.ENDPOINT_IDS.filter((x) => !P.LEGACY_IDS.includes(x))) {
+    assert.equal(P.checkRequest({}, id, { query: {} }).statusCode, 403, id);
+  }
+});
+
+test("exam data: class-limited keys must name an allowed class; schedules are trimmed", () => {
+  const policy = { scopes: P.ENDPOINT_IDS, allowedClassIds: [A] };
+  for (const id of ["exam-summary", "exam-marks", "exam-toppers"]) {
+    assert.equal(P.checkRequest(policy, id, { query: {} }).statusCode, 400, id);
+    assert.equal(P.checkRequest(policy, id, { query: { classId: B } }).statusCode, 403, id);
+    assert.ok(P.checkRequest(policy, id, { query: { classId: A } }).ok, id);
+  }
+  const sch = { schedule: [{ classId: A }, { classId: B }] };
+  assert.equal(P.shapeResponse(policy, "exam-schedule", sch).data.schedule.length, 1);
+  const stu = (id) => ({ student: { scholarNumber: "1", class: { classId: id } } });
+  assert.ok(P.shapeResponse(policy, "student-exam-marks", stu(B)).deny);
+  assert.equal(P.endpointFor("/exams/toppers"), "exam-toppers");
+  assert.equal(P.endpointFor(`/exams/${A}/marks`), "exam-marks");
+  assert.equal(P.endpointFor("/students/S1/exam-marks"), "student-exam-marks");
 });
 
 test("scopes limit which endpoints a key can read", () => {

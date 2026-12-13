@@ -25,6 +25,7 @@ import SettingsOutlinedIcon from "@mui/icons-material/SettingsOutlined";
 import CircleOutlinedIcon from "@mui/icons-material/CircleOutlined";
 import OpenInNewOutlinedIcon from "@mui/icons-material/OpenInNewOutlined";
 import useThemeMode from "../../../hooks/useThemeMode";
+import { appleTokens, cardSx } from "../../../themes/appleTokens";
 
 const ICON_CONFIG = {
   attendance: { Icon: EventNoteOutlinedIcon, color: "#10B981" },
@@ -63,9 +64,7 @@ const ActivityTimeline = ({ data, isLoading }) => {
   return (
     <Card
       sx={{
-        borderRadius: 3,
-        border: "1px solid",
-        borderColor: "divider",
+        ...cardSx(appleTokens(isDark)),
         height: "100%",
         display: "flex",
         flexDirection: "column",
@@ -89,14 +88,15 @@ const ActivityTimeline = ({ data, isLoading }) => {
           <Stack direction="row" alignItems="center" spacing={1.5}>
             <Avatar
               sx={{
-                bgcolor: isDark ? "rgba(99,102,241,0.15)" : "primary.50",
+                bgcolor: "#0A84FF",
+                borderRadius: "12px",
                 width: 38,
                 height: 38,
               }}
             >
               <HistoryOutlinedIcon
                 sx={{
-                  color: isDark ? "#A5B4FC" : "primary.main",
+                  color: "#fff",
                   fontSize: 20,
                 }}
               />

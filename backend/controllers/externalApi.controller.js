@@ -1,6 +1,7 @@
 "use strict";
 
 const externalApiService = require("../services/externalApi.service");
+const externalExamService = require("../services/externalExam.service");
 const { sendResponse } = require("../utils/apiResponse");
 const asyncHandler = require("../utils/asyncHandler");
 
@@ -218,7 +219,27 @@ const getMonthlySummary = asyncHandler(async (req, res) => {
   });
 });
 
+const examHandler = (name, fn) =>
+  asyncHandler(async (req, res) => {
+    const data = await fn(req);
+    return sendResponse(res).success({ message: `${name} fetched`, data });
+  });
+const getExams = examHandler("Examinations", (req) => externalExamService.listExams({ sessionId: req.query.sessionId }));
+const getExamSchedule = examHandler("Exam schedule", (req) => externalExamService.getSchedule(req.params.examId));
+const getExamSummary = examHandler("Exam summary", (req) => externalExamService.getSummary({ examId: req.params.examId, classId: req.query.classId }));
+const getExamMarks = examHandler("Exam marks", (req) => externalExamService.getMarks({ examId: req.params.examId, classId: req.query.classId }));
+const getExamToppers = examHandler("Toppers", (req) => externalExamService.getToppers({ classId: req.query.classId, sessionId: req.query.sessionId }));
+const getStudentExamMarks = examHandler("Student exam marks", (req) =>
+  externalExamService.getStudentMarks({ scholarNumber: req.params.scholarNumber, sessionId: req.query.sessionId, examId: req.query.examId }),
+);
+
 module.exports = {
+  getExams,
+  getExamSchedule,
+  getExamSummary,
+  getExamMarks,
+  getExamToppers,
+  getStudentExamMarks,
   updateKey,
   listKeys,
   createKey,

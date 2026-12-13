@@ -11,11 +11,21 @@ const ENDPOINTS = Object.freeze([
   { id: "monthly-summary", label: "Monthly summary", test: /^\/monthly-summary\/?$/ },
   { id: "attendance", label: "Attendance records", test: /^\/attendance\/?$/ },
   { id: "student-attendance", label: "One student's attendance", test: /^\/students\/[^/]+\/attendance\/?$/ },
+  { id: "exams", label: "Exam list", test: /^\/exams\/?$/ },
+  { id: "exam-schedule", label: "Exam schedule", test: /^\/exams\/[^/]+\/schedule\/?$/ },
+  { id: "exam-summary", label: "Class result summary", test: /^\/exams\/[^/]+\/summary\/?$/ },
+  { id: "exam-marks", label: "Class marks", test: /^\/exams\/[^/]+\/marks\/?$/ },
+  { id: "exam-toppers", label: "Toppers", test: /^\/exams\/toppers\/?$/ },
+  { id: "student-exam-marks", label: "One student's marks", test: /^\/students\/[^/]+\/exam-marks\/?$/ },
 ]);
 const ENDPOINT_IDS = ENDPOINTS.map((e) => e.id);
+// Keys made before exam data existed have no scopes. They keep exactly what they could read then: attendance only.
+const LEGACY_IDS = ENDPOINT_IDS.slice(0, 8);
 
 // Aggregates that cover the whole school; not available to a key limited to some classes.
 const SCHOOL_WIDE = new Set(["overview", "monthly-summary"]);
+// Exam data that must name a class when the key is limited to some classes.
+const NEEDS_CLASS = new Set(["attendance", "exam-summary", "exam-marks", "exam-toppers"]);
 
 const endpointFor = (path) => {
   const hit = ENDPOINTS.find((e) => e.test.test(String(path || "")));
@@ -41,7 +51,8 @@ const checkRequest = (policy, endpointId, { params = {}, query = {} } = {}, now 
   const p = policy || {};
   if (!endpointId) return deny(404, "Unknown endpoint.");
 
-  if (Array.isArray(p.scopes) && p.scopes.length > 0 && !p.scopes.includes(endpointId)) {
+  const allowedIds = Array.isArray(p.scopes) && p.scopes.length > 0 ? p.scopes : LEGACY_IDS;
+  if (!allowedIds.includes(endpointId)) {
     return deny(403, "This API key is not allowed to read this data.");
   }
 
@@ -53,7 +64,7 @@ const checkRequest = (policy, endpointId, { params = {}, query = {} } = {}, now 
     if (endpointId === "class-attendance" && !classes.includes(String(params.classId))) {
       return deny(403, "This API key is not allowed to read that class.");
     }
-    if (endpointId === "attendance") {
+    if (NEEDS_CLASS.has(endpointId)) {
       if (!query.classId) return deny(400, "classId is required for this API key.");
       if (!classes.includes(String(query.classId))) return deny(403, "This API key is not allowed to read that class.");
     }
@@ -111,7 +122,10 @@ const shapeResponse = (policy, endpointId, data) => {
     if (endpointId === "classes" && out && Array.isArray(out.classes)) {
       out = { ...out, classes: out.classes.filter((c) => classes.includes(String(c._id))) };
     }
-    if (endpointId === "student-attendance") {
+    if (endpointId === "exam-schedule" && out && Array.isArray(out.schedule)) {
+      out = { ...out, schedule: out.schedule.filter((c) => classes.includes(String(c.classId))) };
+    }
+    if (endpointId === "student-attendance" || endpointId === "student-exam-marks") {
       const cid = out && out.student && out.student.class && out.student.class.classId;
       if (!cid || !classes.includes(String(cid))) {
         return { deny: deny(403, "This API key is not allowed to read that student's class.") };
@@ -173,4 +187,4 @@ const sanitizePolicy = (input = {}) => {
   return { policy: out };
 };
 
-module.exports = { ENDPOINTS, ENDPOINT_IDS, endpointFor, checkRequest, shapeResponse, stripPersonal, createLimiter, sanitizePolicy };
+module.exports = { ENDPOINTS, ENDPOINT_IDS, LEGACY_IDS, endpointFor, checkRequest, shapeResponse, stripPersonal, createLimiter, sanitizePolicy };
