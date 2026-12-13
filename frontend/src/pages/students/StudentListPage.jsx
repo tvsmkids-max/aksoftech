@@ -22,7 +22,6 @@ import MobileSortMenu from "./components/MobileSortMenu";
 
 import StudentFormDialog from "./StudentFormDialog";
 import StudentStatusDialog from "./StudentStatusDialog";
-import StudentImportDialog from "./StudentImportDialog";
 import StudentBulkDeleteDialog from "./StudentBulkDeleteDialog";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
 import EmptyState from "../../components/common/EmptyState";
@@ -221,7 +220,6 @@ const StudentListPage = () => {
 
   const [formOpen, setFormOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
-  const [importOpen, setImportOpen] = useState(false);
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [editingStudent, setEditingStudent] = useState(null);
   const [statusStudent, setStatusStudent] = useState(null);
@@ -454,7 +452,6 @@ const StudentListPage = () => {
           setEditingStudent(null);
           setFormOpen(true);
         }}
-        onImport={() => setImportOpen(true)}
         onExport={handleExportExcel}
         onSelectMode={enterSelectionMode}
       />
@@ -650,14 +647,6 @@ const StudentListPage = () => {
         }}
         onSaved={handleSaved}
         student={statusStudent}
-      />
-      <StudentImportDialog
-        open={importOpen}
-        onClose={() => setImportOpen(false)}
-        onImported={() => {
-          setImportOpen(false);
-          refetch();
-        }}
       />
       <ConfirmDialog
         open={!!confirmDelete}

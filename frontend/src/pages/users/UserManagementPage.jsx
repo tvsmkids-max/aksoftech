@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
 import {
-  Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent,
-  DialogTitle, IconButton, Paper, Stack, Table, TableBody, TableCell,
-  TableContainer, TableHead, TableRow, TextField, Typography,
+  Alert, Avatar, Box, Button, Chip, Dialog, DialogActions, DialogContent,
+  DialogTitle, Divider, IconButton, ListItemIcon, ListItemText, Menu, Paper, Stack, Table, TableBody, TableCell,
+  TableContainer, TableHead, TableRow, TextField, Typography, useMediaQuery, useTheme,
 } from "@mui/material";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
+import BlockOutlinedIcon from "@mui/icons-material/BlockOutlined";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import { appleTokens, cardSx } from "../../themes/appleTokens";
 import LockOpenOutlinedIcon from "@mui/icons-material/LockOpenOutlined";
 import RestartAltOutlinedIcon from "@mui/icons-material/RestartAltOutlined";
 import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
@@ -25,6 +29,10 @@ const UserManagementPage = () => {
   const [deleteUser, setDeleteUser] = useState(null);
   const [classes, setClasses] = useState([]);
   const [loading, setLoading] = useState(true);
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
+  const tk = appleTokens(theme.palette.mode === "dark");
+  const [menu, setMenu] = useState(null); // { anchor, user }
 
   const load = async () => {
     try {
@@ -116,10 +124,46 @@ const UserManagementPage = () => {
 
   return (
     <Box>
-      <PageHeader title="User Management" subtitle="Manage account access, credentials and login locks" />
-      <Alert severity="info" sx={{ mb: 2 }}>
-        Disabling an account does not delete attendance records or historical user references.
-      </Alert>
+      <PageHeader title="User Management" subtitle={isMobile ? undefined : "Manage account access, credentials and login locks"} />
+      {!isMobile && (
+        <Alert severity="info" sx={{ mb: 2 }}>
+          Disabling an account does not delete attendance records or historical user references.
+        </Alert>
+      )}
+      {isMobile ? (
+        <Paper sx={{ ...cardSx(tk), overflow: "hidden", opacity: loading ? 0.6 : 1 }}>
+          {users.map((user, i) => (
+            <Box key={user._id}>
+              {i > 0 && <Divider />}
+              <Stack direction="row" alignItems="center" spacing={1.25} sx={{ px: 1.5, py: 1.1 }}>
+                <Avatar sx={{ width: 34, height: 34, fontSize: "0.8rem", fontWeight: 700, bgcolor: user.isActive ? "#654EA3" : "#8E8E93" }}>
+                  {String(user.name || "?").trim().charAt(0).toUpperCase()}
+                </Avatar>
+                <Box sx={{ flex: 1, minWidth: 0 }}>
+                  <Typography noWrap fontWeight={700} sx={{ fontSize: "0.9rem", lineHeight: 1.25 }}>{user.name}</Typography>
+                  <Typography noWrap variant="caption" color="text.secondary">
+                    {user.role === "class" ? "Class PIN" : user.role}
+                    {user.linkedClass ? ` · ${user.linkedClass.name} - ${user.linkedClass.section}` : ""}
+                  </Typography>
+                </Box>
+                {user.isLocked && <Chip size="small" label="Locked" color="warning" sx={{ height: 20, fontSize: "0.65rem" }} />}
+                <Chip
+                  size="small"
+                  label={user.isActive ? "Active" : "Disabled"}
+                  color={user.isActive ? "success" : "default"}
+                  sx={{ height: 22, fontSize: "0.68rem", fontWeight: 700 }}
+                />
+                <IconButton size="small" aria-label="Actions" onClick={(e) => setMenu({ anchor: e.currentTarget, user })}>
+                  <MoreVertIcon fontSize="small" />
+                </IconButton>
+              </Stack>
+            </Box>
+          ))}
+          {!users.length && !loading && (
+            <Typography variant="body2" color="text.secondary" sx={{ p: 3, textAlign: "center" }}>No users yet.</Typography>
+          )}
+        </Paper>
+      ) : (
       <TableContainer component={Paper} sx={{ opacity: loading ? 0.6 : 1 }}>
         <Table>
           <TableHead>
@@ -152,6 +196,40 @@ const UserManagementPage = () => {
           </TableBody>
         </Table>
       </TableContainer>
+      )}
+
+      <Menu
+        anchorEl={menu?.anchor}
+        open={Boolean(menu)}
+        onClose={() => setMenu(null)}
+        slotProps={{ paper: { sx: { minWidth: 210, borderRadius: 2 } } }}
+      >
+        {menu?.user?.isLocked && (
+          <MenuItem onClick={() => { unlock(menu.user); setMenu(null); }}>
+            <ListItemIcon><LockOpenOutlinedIcon fontSize="small" color="warning" /></ListItemIcon>
+            <ListItemText>Clear login lock</ListItemText>
+          </MenuItem>
+        )}
+        <MenuItem onClick={() => { openEdit(menu.user); setMenu(null); }}>
+          <ListItemIcon><EditOutlinedIcon fontSize="small" color="primary" /></ListItemIcon>
+          <ListItemText>Edit details</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={() => { setSelected(menu.user); setCredential(""); setMenu(null); }}>
+          <ListItemIcon><RestartAltOutlinedIcon fontSize="small" /></ListItemIcon>
+          <ListItemText>Reset {menu?.user?.role === "class" ? "PIN" : "password"}</ListItemText>
+        </MenuItem>
+        <MenuItem onClick={() => { toggleStatus(menu.user); setMenu(null); }}>
+          <ListItemIcon>
+            {menu?.user?.isActive ? <BlockOutlinedIcon fontSize="small" color="warning" /> : <CheckCircleOutlineIcon fontSize="small" color="success" />}
+          </ListItemIcon>
+          <ListItemText>{menu?.user?.isActive ? "Disable account" : "Activate account"}</ListItemText>
+        </MenuItem>
+        <Divider />
+        <MenuItem onClick={() => { setDeleteUser(menu.user); setMenu(null); }} sx={{ color: "error.main" }}>
+          <ListItemIcon><DeleteOutlinedIcon fontSize="small" color="error" /></ListItemIcon>
+          <ListItemText>Delete</ListItemText>
+        </MenuItem>
+      </Menu>
 
       <Dialog open={Boolean(editUser)} onClose={() => setEditUser(null)} maxWidth="xs" fullWidth>
         <DialogTitle>Edit User Details</DialogTitle>

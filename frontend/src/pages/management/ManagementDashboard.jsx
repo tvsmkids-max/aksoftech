@@ -8,6 +8,7 @@ import AccessDenied from "./components/AccessDenied";
 
 import TodayPage from "./pages/TodayPage";
 import MonthlyPage from "./pages/MonthlyPage";
+import ExamsPage from "./pages/ExamsPage";
 
 import {
   useValidateAccess,
@@ -93,6 +94,8 @@ const ManagementDashboard = () => {
         return <TodayPage secretKey={secretKey} />;
       case "monthly":
         return <MonthlyPage secretKey={secretKey} />;
+      case "exams":
+        return <ExamsPage secretKey={secretKey} />;
       default:
         return <TodayPage secretKey={secretKey} />;
     }

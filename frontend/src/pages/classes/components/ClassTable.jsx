@@ -107,6 +107,122 @@ const ClassTable = ({
     bgcolor: stickyBg,
   };
 
+  const menuJsx = (
+      <Menu
+        anchorEl={menuAnchor}
+        open={menuOpen}
+        onClose={handleMenuClose}
+        transformOrigin={{ horizontal: "right", vertical: "top" }}
+        anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
+        PaperProps={{
+          elevation: 0,
+          sx: {
+            mt: 0.5,
+            minWidth: 180,
+            borderRadius: 2,
+            border: "1px solid",
+            borderColor,
+          },
+        }}
+      >
+        <MenuItem onClick={() => handleAction(onEdit)} sx={{ py: 1 }}>
+          <ListItemIcon>
+            <EditOutlinedIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText
+            primary="Edit class"
+            primaryTypographyProps={{ fontWeight: 600, fontSize: "0.85rem" }}
+          />
+        </MenuItem>
+        <MenuItem onClick={() => handleAction(onResetPassword)} sx={{ py: 1 }}>
+          <ListItemIcon>
+            <PasswordOutlinedIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText
+            primary="Reset password"
+            primaryTypographyProps={{ fontWeight: 600, fontSize: "0.85rem" }}
+          />
+        </MenuItem>
+        <MenuItem onClick={() => handleAction(onArchive)} sx={{ py: 1 }}>
+          <ListItemIcon>
+            {activeClass?.isArchived ? (
+              <UnarchiveOutlinedIcon fontSize="small" />
+            ) : (
+              <ArchiveOutlinedIcon fontSize="small" />
+            )}
+          </ListItemIcon>
+          <ListItemText
+            primary={activeClass?.isArchived ? "Unarchive" : "Archive"}
+            primaryTypographyProps={{ fontWeight: 600, fontSize: "0.85rem" }}
+          />
+        </MenuItem>
+        <Divider sx={{ my: 0.5 }} />
+        <MenuItem
+          onClick={() => handleAction(onDelete)}
+          sx={{ py: 1, color: "error.main" }}
+        >
+          <ListItemIcon>
+            <DeleteOutlineOutlinedIcon fontSize="small" color="error" />
+          </ListItemIcon>
+          <ListItemText
+            primary="Delete class"
+            primaryTypographyProps={{
+              fontWeight: 700,
+              fontSize: "0.85rem",
+              color: "error.main",
+            }}
+          />
+        </MenuItem>
+      </Menu>
+  );
+
+  if (isMobile) {
+    return (
+      <Paper elevation={0} sx={{ borderRadius: "20px", overflow: "hidden", bgcolor: "background.paper", boxShadow: isDark ? "0 0 0 1px rgba(255,255,255,0.05)" : "0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.05)" }}>
+        {classes.map((cls, idx) => {
+          const teacher = cls.teacherLabel ? String(cls.teacherLabel).trim() : "";
+          return (
+            <Stack
+              key={cls._id}
+              direction="row"
+              alignItems="center"
+              spacing={1.25}
+              onClick={() => onViewStudents(cls)}
+              sx={{
+                px: 1.5,
+                py: 1.15,
+                cursor: "pointer",
+                opacity: cls.isArchived ? 0.6 : 1,
+                borderTop: idx ? "1px solid" : 0,
+                borderColor: "divider",
+                "&:active": { bgcolor: "action.hover" },
+              }}
+            >
+              <Box sx={{ width: 42, height: 42, borderRadius: "13px", flexShrink: 0, display: "grid", placeItems: "center", fontWeight: 800, fontSize: "0.8rem", textTransform: "uppercase", bgcolor: isDark ? alpha("#9B85DE", 0.18) : "#EFEAF8", color: isDark ? "#C4B5F0" : "#654EA3" }}>
+                {String(idx + 1).padStart(2, "0")}
+              </Box>
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Typography noWrap fontWeight={700} sx={{ fontSize: "0.9rem", textTransform: "uppercase", lineHeight: 1.25 }}>
+                  {cls.name}{cls.section ? ` - ${cls.section}` : ""}
+                </Typography>
+                <Typography noWrap variant="caption" color="text.secondary" sx={{ display: "block" }}>
+                  {teacher || "No teacher assigned"} · {cls.studentCount ?? 0} students
+                </Typography>
+              </Box>
+              {cls.isArchived && <Chip size="small" label="Archived" color="warning" variant="outlined" sx={{ height: 20, fontSize: "0.62rem", fontWeight: 700 }} />}
+              {isAdmin && (
+                <IconButton size="small" aria-label="Class actions" onClick={(e) => { e.stopPropagation(); handleMenuOpen(e, cls); }}>
+                  <MoreVertIcon fontSize="small" />
+                </IconButton>
+              )}
+            </Stack>
+          );
+        })}
+        {menuJsx}
+      </Paper>
+    );
+  }
+
   return (
     <Paper
       elevation={0}
@@ -358,92 +474,7 @@ const ClassTable = ({
         </Table>
       </TableContainer>
 
-      {isMobile && (
-        <Box
-          sx={{
-            px: 1.5,
-            py: 0.75,
-            borderTop: "1px solid",
-            borderColor,
-            bgcolor: isDark ? alpha("#fff", 0.02) : "#FAFAFC",
-          }}
-        >
-          <Typography
-            variant="caption"
-            color="text.secondary"
-            sx={{ fontSize: "0.65rem" }}
-          >
-            Swipe sideways for Teacher & Actions · Class stays fixed
-          </Typography>
-        </Box>
-      )}
-
-      <Menu
-        anchorEl={menuAnchor}
-        open={menuOpen}
-        onClose={handleMenuClose}
-        transformOrigin={{ horizontal: "right", vertical: "top" }}
-        anchorOrigin={{ horizontal: "right", vertical: "bottom" }}
-        PaperProps={{
-          elevation: 0,
-          sx: {
-            mt: 0.5,
-            minWidth: 180,
-            borderRadius: 2,
-            border: "1px solid",
-            borderColor,
-          },
-        }}
-      >
-        <MenuItem onClick={() => handleAction(onEdit)} sx={{ py: 1 }}>
-          <ListItemIcon>
-            <EditOutlinedIcon fontSize="small" />
-          </ListItemIcon>
-          <ListItemText
-            primary="Edit class"
-            primaryTypographyProps={{ fontWeight: 600, fontSize: "0.85rem" }}
-          />
-        </MenuItem>
-        <MenuItem onClick={() => handleAction(onResetPassword)} sx={{ py: 1 }}>
-          <ListItemIcon>
-            <PasswordOutlinedIcon fontSize="small" />
-          </ListItemIcon>
-          <ListItemText
-            primary="Reset password"
-            primaryTypographyProps={{ fontWeight: 600, fontSize: "0.85rem" }}
-          />
-        </MenuItem>
-        <MenuItem onClick={() => handleAction(onArchive)} sx={{ py: 1 }}>
-          <ListItemIcon>
-            {activeClass?.isArchived ? (
-              <UnarchiveOutlinedIcon fontSize="small" />
-            ) : (
-              <ArchiveOutlinedIcon fontSize="small" />
-            )}
-          </ListItemIcon>
-          <ListItemText
-            primary={activeClass?.isArchived ? "Unarchive" : "Archive"}
-            primaryTypographyProps={{ fontWeight: 600, fontSize: "0.85rem" }}
-          />
-        </MenuItem>
-        <Divider sx={{ my: 0.5 }} />
-        <MenuItem
-          onClick={() => handleAction(onDelete)}
-          sx={{ py: 1, color: "error.main" }}
-        >
-          <ListItemIcon>
-            <DeleteOutlineOutlinedIcon fontSize="small" color="error" />
-          </ListItemIcon>
-          <ListItemText
-            primary="Delete class"
-            primaryTypographyProps={{
-              fontWeight: 700,
-              fontSize: "0.85rem",
-              color: "error.main",
-            }}
-          />
-        </MenuItem>
-      </Menu>
+      {menuJsx}
     </Paper>
   );
 };

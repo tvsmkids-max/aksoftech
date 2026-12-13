@@ -6,6 +6,7 @@ import {
 } from "@mui/material";
 import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import TrendingUpOutlinedIcon from "@mui/icons-material/TrendingUpOutlined";
+import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
 
 const NAV_ITEMS = [
   {
@@ -17,6 +18,11 @@ const NAV_ITEMS = [
     value: "monthly",
     label: "Monthly",
     icon: <TrendingUpOutlinedIcon />,
+  },
+  {
+    value: "exams",
+    label: "Exams",
+    icon: <SchoolOutlinedIcon />,
   },
 ];
 

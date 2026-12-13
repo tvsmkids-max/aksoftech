@@ -33,6 +33,16 @@ const managementApi = {
       params: { year, month },
     }),
 
+  getExams: (secretKey) => publicClient.get(`/management/${secretKey}/exams`),
+
+  getExamSummary: (secretKey, examId) =>
+    publicClient.get(`/management/${secretKey}/exams/${examId}/summary`),
+
+  getExamToppers: (secretKey, classId) =>
+    publicClient.get(`/management/${secretKey}/exams/toppers`, {
+      params: { classId },
+    }),
+
   getMonthlyMatrix: (secretKey, year, month) =>
     publicClient.get(`/management/${secretKey}/monthly-matrix`, {
       params: { year, month },

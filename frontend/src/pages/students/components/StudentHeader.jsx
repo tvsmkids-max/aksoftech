@@ -1,8 +1,7 @@
-import { Button, Tooltip, useMediaQuery, useTheme, CircularProgress, Stack } from "@mui/material";
+import { Button, Tooltip, Typography, useMediaQuery, useTheme, CircularProgress, Stack } from "@mui/material";
 import PageHeader from "../../../components/common/PageHeader";
 import AddIcon from "@mui/icons-material/Add";
 import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
-import FileUploadOutlinedIcon from "@mui/icons-material/FileUploadOutlined";
 import CheckBoxOutlinedIcon from "@mui/icons-material/CheckBoxOutlined";
 
 const StudentHeader = ({
@@ -12,7 +11,6 @@ const StudentHeader = ({
   exporting = false,
   exportDisabled = false,
   onAdd,
-  onImport,
   onExport,
   onSelectMode,
 }) => {
@@ -51,69 +49,21 @@ const StudentHeader = ({
             </Tooltip>
           )}
 
-          {/* Export */}
-          <Tooltip
-            title={exportDisabled ? "No data to export" : isAdmin ? "Export to Excel" : "Download PDF"}
-          >
-            <span>
-              <Button
-                variant="outlined"
-                size={isMobile ? "small" : "medium"}
-                startIcon={
-                  !isMobile &&
-                  (exporting ? (
-                    <CircularProgress size={14} />
-                  ) : (
-                    <FileDownloadOutlinedIcon sx={{ fontSize: 18 }} />
-                  ))
-                }
-                onClick={onExport}
-                disabled={exporting || exportDisabled}
-                sx={{
-                                    textTransform: "none",
-                  px: { xs: 1.5, sm: 2 },
-                  minWidth: { xs: 40, sm: "auto" },
-                }}
-              >
-                {isMobile ? (
-                  exporting ? (
-                    <CircularProgress size={16} />
-                  ) : (
-                    <FileDownloadOutlinedIcon sx={{ fontSize: 18 }} />
-                  )
-                ) : exporting ? (
-                  "Exporting..."
-                ) : isAdmin ? (
-                  "Export"
-                ) : (
-                  "PDF"
-                )}
-              </Button>
-            </span>
-          </Tooltip>
-
-          {/* Import (admin only) */}
-          {isAdmin && (
-            <Tooltip title="Import from Excel">
-              <Button
-                variant="outlined"
-                size={isMobile ? "small" : "medium"}
-                startIcon={
-                  !isMobile && <FileUploadOutlinedIcon sx={{ fontSize: 18 }} />
-                }
-                onClick={onImport}
-                sx={{
-                                    textTransform: "none",
-                  px: { xs: 1.5, sm: 2 },
-                  minWidth: { xs: 40, sm: "auto" },
-                }}
-              >
-                {isMobile ? (
-                  <FileUploadOutlinedIcon sx={{ fontSize: 18 }} />
-                ) : (
-                  "Import"
-                )}
-              </Button>
+          {/* Teachers download a PDF of their class; Excel import/export for admins lives in Settings */}
+          {!isAdmin && (
+            <Tooltip title={exportDisabled ? "No data to export" : "Download PDF"}>
+              <span>
+                <Button
+                  variant="outlined"
+                  size={isMobile ? "small" : "medium"}
+                  startIcon={!isMobile && (exporting ? <CircularProgress size={14} /> : <FileDownloadOutlinedIcon sx={{ fontSize: 18 }} />)}
+                  onClick={onExport}
+                  disabled={exporting || exportDisabled}
+                  sx={{ textTransform: "none", px: { xs: 1.5, sm: 2 }, minWidth: { xs: 40, sm: "auto" } }}
+                >
+                  {isMobile ? (exporting ? <CircularProgress size={16} /> : <FileDownloadOutlinedIcon sx={{ fontSize: 18 }} />) : exporting ? "Exporting..." : "PDF"}
+                </Button>
+              </span>
             </Tooltip>
           )}
 
@@ -129,11 +79,24 @@ const StudentHeader = ({
         </Stack>
   );
 
+  if (isMobile) {
+    return (
+      <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1.5 }}>
+        <Stack direction="row" alignItems="baseline" spacing={1}>
+          <Typography sx={{ fontSize: "1.45rem", fontWeight: 800, letterSpacing: "-0.02em" }}>Students</Typography>
+          {total !== undefined && (
+            <Typography variant="body2" color="text.secondary" fontWeight={600}>{total}</Typography>
+          )}
+        </Stack>
+        {actions}
+      </Stack>
+    );
+  }
+
   return (
     <PageHeader
       title="Students"
       count={total}
-      subtitle="View and manage student records, classes, and attendance."
       breadcrumbs={[{ label: "Dashboard", path: "/dashboard" }, { label: "Students" }]}
       action={actions}
     />
