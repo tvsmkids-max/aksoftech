@@ -66,7 +66,7 @@ const StudentFilterBar = ({
       sx={{
         p: { xs: 1.2, sm: 1.5 }, // ✅ Compact padding
         mb: 2,
-        borderRadius: 3,
+        borderRadius: { xs: "18px", sm: 3 },
         border: "1px solid",
         borderColor: "divider",
       }}

@@ -31,17 +31,6 @@ import { appleTokens } from "../../themes/appleTokens";
 
 
 
-const getShortName = (fullName) => {
-  if (!fullName) return "SCHOOL";
-  const words = fullName.split(/\s+/).filter(Boolean);
-  if (words.length <= 3) return words.join(" ").toUpperCase();
-  const initials = words
-    .slice(0, -1)
-    .map((w) => w[0])
-    .join("");
-  return `${initials} ${words[words.length - 1]}`.toUpperCase();
-};
-
 const Topbar = ({ onMenuClick }) => {
   const navigate = useNavigate();
   const { user, logout, isAdmin } = useAuth();
@@ -71,10 +60,7 @@ const Topbar = ({ onMenuClick }) => {
       ? settings.schoolName
       : profileSchoolName || "";
 
-  const displayName = isMobile ? getShortName(fullSchoolName) : fullSchoolName;
-  const classLabel = isClassUser
-    ? String(user?.name || "Class").toUpperCase()
-    : null;
+  const displayName = fullSchoolName;
 
   const [profileEl, setProfileEl] = useState(null);
   const initials =
@@ -93,13 +79,13 @@ const Topbar = ({ onMenuClick }) => {
         position="fixed"
         elevation={0}
         sx={{
-          bgcolor: isMobile ? tk.bar : alpha(tk.page, 0.82),
+          bgcolor: alpha(tk.page, 0.82),
           backdropFilter: "saturate(180%) blur(20px)",
           WebkitBackdropFilter: "saturate(180%) blur(20px)",
           color: "text.primary",
           zIndex: (t) => t.zIndex.drawer + 1,
           width: "100%",
-          borderBottom: isMobile ? `1px solid ${tk.line}` : "none",
+          borderBottom: "none",
         }}
       >
         <Toolbar
@@ -165,7 +151,7 @@ const Topbar = ({ onMenuClick }) => {
               <Typography
                 sx={{
                   fontWeight: 700,
-                  fontSize: { xs: "0.8rem", sm: "0.95rem" },
+                  fontSize: { xs: "0.82rem", sm: "0.95rem" },
                   letterSpacing: "-0.01em",
                   whiteSpace: "nowrap",
                   overflow: "hidden",
@@ -175,24 +161,6 @@ const Topbar = ({ onMenuClick }) => {
               >
                 {displayName}
               </Typography>
-              {classLabel && isMobile && (
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                  sx={{
-                    fontSize: "0.65rem",
-                    fontWeight: 700,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.04em",
-                    display: "block",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  {classLabel}
-                </Typography>
-              )}
             </Box>
           </Box>
 
@@ -204,32 +172,19 @@ const Topbar = ({ onMenuClick }) => {
             alignItems="center"
             spacing={{ xs: 0.5, sm: 1 }}
           >
-            {sessionName && !isMobile && (
+            {sessionName && (
               <Chip
                 label={sessionName}
                 size="small"
                 sx={{
-                  height: 28,
+                  height: { xs: 26, sm: 28 },
                   fontWeight: 600,
-                  fontSize: "0.75rem",
+                  fontSize: { xs: "0.7rem", sm: "0.75rem" },
                   borderRadius: 999,
                   bgcolor: tk.card,
                   boxShadow: tk.shadow,
                   color: tk.ink,
-                }}
-              />
-            )}
-            {sessionName && isMobile && (
-              <Chip
-                label={sessionName}
-                size="small"
-                sx={{
-                  height: 22,
-                  fontWeight: 700,
-                  fontSize: "0.62rem",
-                  bgcolor: tk.card,
-                  color: "text.secondary",
-                  "& .MuiChip-label": { px: 0.75 },
+                  "& .MuiChip-label": { px: { xs: 1, sm: 1.25 } },
                 }}
               />
             )}
@@ -250,27 +205,7 @@ const Topbar = ({ onMenuClick }) => {
               </IconButton>
             </Tooltip>
 
-            {isMobile ? (
-            <Tooltip title="Sign out">
-              <IconButton
-                onClick={handleLogout}
-                size="small"
-                aria-label="Sign out"
-                sx={{
-                  color: "error.main",
-                  border: "1px solid",
-                  borderColor: alpha(theme.palette.error.main, 0.35),
-                  borderRadius: "50%",
-                  width: 36,
-                  height: 36,
-                  "&:hover": { bgcolor: alpha(theme.palette.error.main, 0.1) },
-                }}
-              >
-                <ExitToAppOutlinedIcon sx={{ fontSize: 18 }} />
-              </IconButton>
-            </Tooltip>
-            ) : (
-              <>
+            <>
                 <Tooltip title="Account">
                   <IconButton
                     onClick={(e) => setProfileEl(e.currentTarget)}
@@ -323,7 +258,6 @@ const Topbar = ({ onMenuClick }) => {
                   </MenuItem>
                 </Menu>
               </>
-            )}
           </Stack>
         </Toolbar>
       </AppBar>

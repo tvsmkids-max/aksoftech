@@ -211,3 +211,33 @@ export const useDeleteAccessUrl = () => {
     },
   });
 };
+
+export const useManagementExams = (secretKey) =>
+  useQuery({
+    queryKey: [...managementKeys.all, "exams", secretKey],
+    queryFn: async () =>
+      (await managementApi.getExams(secretKey)).data?.data || null,
+    enabled: !!secretKey,
+    staleTime: STALE_TIME_MS,
+  });
+
+export const useManagementExamSummary = (secretKey, examId) =>
+  useQuery({
+    queryKey: [...managementKeys.all, "examSummary", secretKey, examId],
+    queryFn: async () =>
+      (await managementApi.getExamSummary(secretKey, examId)).data?.data ||
+      null,
+    enabled: !!secretKey && !!examId,
+    staleTime: STALE_TIME_MS,
+    retry: false, // 404 = nothing published yet, shown as an empty state
+  });
+
+export const useManagementToppers = (secretKey, classId) =>
+  useQuery({
+    queryKey: [...managementKeys.all, "toppers", secretKey, classId],
+    queryFn: async () =>
+      (await managementApi.getExamToppers(secretKey, classId)).data?.data ||
+      null,
+    enabled: !!secretKey && !!classId,
+    staleTime: STALE_TIME_MS,
+  });

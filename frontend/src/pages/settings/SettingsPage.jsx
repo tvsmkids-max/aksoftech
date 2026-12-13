@@ -34,6 +34,7 @@ import sessionApi from "../../api/sessionApi";
 
 // ✅ NEW: Import Management Access Section
 import SchoolImagesSection from "./components/SchoolImagesSection";
+import DataImportExportSection from "./components/DataImportExportSection";
 
 const TIMEZONES = [
   "Asia/Kolkata",
@@ -547,6 +548,8 @@ const SettingsPage = () => {
               (Positioned at the end, before save panel)
           ═══════════════════════════════════════════════════════ */}
           <SchoolImagesSection />
+
+          <DataImportExportSection />
         </Grid>
 
         {/* ── SAVE PANEL ── */}

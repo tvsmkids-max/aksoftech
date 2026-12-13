@@ -4,7 +4,6 @@ import {
   Box,
   Typography,
   Stack,
-  Chip,
   IconButton,
   Menu,
   MenuItem,
@@ -12,7 +11,6 @@ import {
   ListItemText,
   Divider,
   Checkbox,
-  Tooltip,
 } from "@mui/material";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
@@ -20,30 +18,12 @@ import EditOutlinedIcon from "@mui/icons-material/EditOutlined";
 import EventNoteOutlinedIcon from "@mui/icons-material/EventNoteOutlined";
 import SwapHorizOutlinedIcon from "@mui/icons-material/SwapHorizOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
-import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
-import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
-import CakeOutlinedIcon from "@mui/icons-material/CakeOutlined";
 import PauseCircleOutlineIcon from "@mui/icons-material/PauseCircleOutline";
 import PlayCircleOutlineIcon from "@mui/icons-material/PlayCircleOutline";
 import { formatMobile, formatClassLabel } from "../../../utils/formatters";
 import StatusChip from "../../../components/common/StatusChip";
 import useThemeMode from "../../../hooks/useThemeMode";
 import { alpha } from "@mui/material/styles";
-
-const formatDOB = (dob) => {
-  if (!dob) return "—";
-  try {
-    const date = new Date(dob);
-    if (isNaN(date.getTime())) return "—";
-    return date.toLocaleDateString("en-GB", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    });
-  } catch {
-    return "—";
-  }
-};
 
 const StudentCard = ({
   student,
@@ -93,49 +73,46 @@ const StudentCard = ({
     <Card
       onClick={() => onCardClick?.(student)}
       sx={{
-        borderRadius: 2,
+        borderRadius: 0,
+        boxShadow: "none",
         cursor: "pointer",
-        transition: "all 0.15s ease",
-        border: "1.5px solid",
-        borderColor: isSelected ? "primary.main" : "divider",
+        transition: "background-color 0.15s ease",
+        border: 0,
+        borderBottom: "1px solid",
+        borderColor: "divider",
         bgcolor: isSelected
           ? isDark
             ? alpha("#654EA3", 0.12)
             : alpha("#654EA3", 0.04)
           : "background.paper",
         overflow: "hidden",
-        "&:hover": {
-          borderColor: isDark ? "primary.light" : "primary.main",
-        },
-        "&:active": { transform: "scale(0.99)" },
+        "&:active": { bgcolor: "action.hover" },
       }}
     >
-      <Box sx={{ p: 1.5 }}>
-        <Stack direction="row" alignItems="flex-start" spacing={1}>
+      <Box sx={{ px: 1.5, py: 1.1 }}>
+        <Stack direction="row" alignItems="center" spacing={1.25}>
           {isAdmin && selectionMode && (
             <Checkbox
               checked={isSelected}
               size="small"
               onClick={(e) => e.stopPropagation()}
               onChange={() => onToggleSelect?.(student._id)}
-              sx={{ p: 0.5, mt: -0.25 }}
+              sx={{ p: 0.5 }}
             />
           )}
 
-          {/* ✅ Displays dynamically generated, reactive serialNumber instead of static Roll */}
           <Box
             sx={{
-              minWidth: 32,
-              height: 32,
-              borderRadius: 1,
-              bgcolor: isDark ? alpha("#9B85DE", 0.15) : alpha("#654EA3", 0.08),
+              width: 38,
+              height: 38,
+              borderRadius: "12px",
+              bgcolor: isDark ? alpha("#9B85DE", 0.18) : "#EFEAF8",
               color: isDark ? "#C4B5F0" : "#654EA3",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontWeight: 700,
-              fontSize: "0.75rem",
-              fontFamily: "monospace",
+              fontWeight: 800,
+              fontSize: "0.8rem",
               flexShrink: 0,
             }}
           >
@@ -143,159 +120,31 @@ const StudentCard = ({
           </Box>
 
           <Box sx={{ flex: 1, minWidth: 0 }}>
-            {/* Bold Upper Case Student Name Focus */}
-            <Typography
-              variant="body2"
-              fontWeight={700}
-              noWrap
-              sx={{
-                fontSize: "0.9rem",
-                textTransform: "uppercase",
-                color: "text.primary",
-                lineHeight: 1.3,
-              }}
-            >
+            <Typography noWrap sx={{ fontSize: "0.88rem", fontWeight: 700, textTransform: "uppercase", lineHeight: 1.25 }}>
               {student.name}
             </Typography>
-
-            <Stack
-              direction="row"
-              alignItems="center"
-              spacing={0.75}
-              sx={{ mt: 0.25 }}
-              flexWrap="wrap"
-              useFlexGap
-            >
-              <Typography
-                variant="caption"
-                sx={{
-                  fontFamily: "monospace",
-                  fontWeight: 700,
-                  fontSize: "0.7rem",
-                  color: "text.secondary",
-                }}
-              >
-                #{student.scholarNumber}
+            <Typography noWrap variant="caption" color="text.secondary" sx={{ display: "block", fontSize: "0.72rem" }}>
+              #{student.scholarNumber} · {formatClassLabel(student.class)}
+              {student.fatherName ? ` · ${student.fatherName}` : ""}
+            </Typography>
+            {student.mobile && student.mobile !== "0000000000" && (
+              <Typography noWrap variant="caption" sx={{ display: "block", fontSize: "0.72rem", fontFamily: "monospace", color: "text.secondary" }}>
+                {formatMobile(student.mobile)}
               </Typography>
-              <Box
-                sx={{
-                  width: 3,
-                  height: 3,
-                  borderRadius: "50%",
-                  bgcolor: "text.disabled",
-                }}
-              />
-              <Chip
-                label={formatClassLabel(student.class)}
-                size="small"
-                sx={{
-                  height: 18,
-                  fontSize: "0.62rem",
-                  fontWeight: 700,
-                  bgcolor: isDark ? alpha("#9B85DE", 0.15) : "#EFEAF8",
-                  color: isDark ? "#C4B5F0" : "#654EA3",
-                  "& .MuiChip-label": { px: 0.75 },
-                }}
-              />
-              <StatusChip status={student.status} size="small" />
-            </Stack>
+            )}
           </Box>
 
-          <Tooltip title="More actions">
-            <IconButton
-              size="small"
-              onClick={handleMenuOpen}
-              sx={{
-                width: 28,
-                height: 28,
-                color: "text.secondary",
-                flexShrink: 0,
-              }}
-            >
-              <MoreVertIcon sx={{ fontSize: 18 }} />
-            </IconButton>
-          </Tooltip>
+          <StatusChip status={student.status} size="small" />
+
+          <IconButton
+            size="small"
+            aria-label="More actions"
+            onClick={handleMenuOpen}
+            sx={{ width: 30, height: 30, color: "text.secondary", flexShrink: 0 }}
+          >
+            <MoreVertIcon sx={{ fontSize: 18 }} />
+          </IconButton>
         </Stack>
-
-        <Box sx={{ mt: 1.25, pl: selectionMode && isAdmin ? 4.5 : 0 }}>
-          <Stack spacing={0.5}>
-            {student.fatherName && (
-              <Stack direction="row" alignItems="center" spacing={0.75}>
-                <PersonOutlineIcon
-                  sx={{ fontSize: 14, color: "text.disabled" }}
-                />
-                <Typography
-                  variant="caption"
-                  sx={{ fontSize: "0.75rem", color: "text.secondary" }}
-                >
-                  <Box component="span" sx={{ fontWeight: 700, mr: 0.5 }}>
-                    F:
-                  </Box>
-                  {student.fatherName}
-                </Typography>
-              </Stack>
-            )}
-
-            {student.motherName && (
-              <Stack direction="row" alignItems="center" spacing={0.75}>
-                <PersonOutlineIcon
-                  sx={{ fontSize: 14, color: "text.disabled" }}
-                />
-                <Typography
-                  variant="caption"
-                  sx={{ fontSize: "0.75rem", color: "text.secondary" }}
-                >
-                  <Box component="span" sx={{ fontWeight: 700, mr: 0.5 }}>
-                    M:
-                  </Box>
-                  {student.motherName}
-                </Typography>
-              </Stack>
-            )}
-
-            <Stack direction="row" spacing={2} flexWrap="wrap" useFlexGap>
-              {student.dob && (
-                <Stack direction="row" alignItems="center" spacing={0.5}>
-                  <CakeOutlinedIcon
-                    sx={{ fontSize: 13, color: "text.disabled" }}
-                  />
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      fontSize: "0.72rem",
-                      color: "text.secondary",
-                      fontFamily: "monospace",
-                    }}
-                  >
-                    {formatDOB(student.dob)}
-                  </Typography>
-                </Stack>
-              )}
-
-              {student.mobile && (
-                <Stack direction="row" alignItems="center" spacing={0.5}>
-                  <PhoneOutlinedIcon
-                    sx={{ fontSize: 13, color: "text.disabled" }}
-                  />
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      fontFamily: "monospace",
-                      fontWeight: 600,
-                      fontSize: "0.72rem",
-                      color:
-                        student.mobile === "0000000000"
-                          ? "text.disabled"
-                          : "text.primary",
-                    }}
-                  >
-                    {formatMobile(student.mobile)}
-                  </Typography>
-                </Stack>
-              )}
-            </Stack>
-          </Stack>
-        </Box>
       </Box>
 
       {/* ─── 3-DOT MENU ─── */}

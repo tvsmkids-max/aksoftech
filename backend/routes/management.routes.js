@@ -69,4 +69,8 @@ router.get(
   managementController.getMonthlyMatrix,
 );
 
+router.get("/:secretKey/exams", validateManagementKey, managementController.listExams);
+router.get("/:secretKey/exams/toppers", validateManagementKey, managementController.getExamToppers);
+router.get("/:secretKey/exams/:examId/summary", validateManagementKey, managementController.getExamSummary);
+
 module.exports = router;

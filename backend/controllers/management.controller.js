@@ -67,6 +67,24 @@ const getMonthlyMatrix = asyncHandler(async (req, res) => {
   return sendResponse(res).success({ message: "Monthly matrix fetched", data });
 });
 
+// ─── EXAMS (published results only, read-only) ───
+const examService = require("../services/externalExam.service");
+
+const listExams = asyncHandler(async (req, res) => {
+  const data = await examService.listExams({ sessionId: req.query.sessionId });
+  return sendResponse(res).success({ message: "Exams fetched", data });
+});
+
+const getExamSummary = asyncHandler(async (req, res) => {
+  const data = await examService.getSummary({ examId: req.params.examId, classId: req.query.classId });
+  return sendResponse(res).success({ message: "Exam summary fetched", data });
+});
+
+const getExamToppers = asyncHandler(async (req, res) => {
+  const data = await examService.getToppers({ classId: req.query.classId, sessionId: req.query.sessionId });
+  return sendResponse(res).success({ message: "Toppers fetched", data });
+});
+
 // ─── ADMIN ───
 const listAccessUrls = asyncHandler(async (req, res) => {
   const urls = await managementService.listAccessUrls();
@@ -121,6 +139,9 @@ module.exports = {
   getMonthlyReport,
   getMonthlyClassDetail,
   getMonthlyMatrix,
+  listExams,
+  getExamSummary,
+  getExamToppers,
   listAccessUrls,
   createAccessUrl,
   revokeAccessUrl,
