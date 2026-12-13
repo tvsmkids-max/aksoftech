@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
-  BottomNavigation,
-  BottomNavigationAction,
   Paper,
   Avatar,
   Box,
@@ -18,6 +16,11 @@ import {
   IconButton,
   useTheme,
 } from "@mui/material";
+import ClassOutlinedIcon from "@mui/icons-material/ClassOutlined";
+import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
+import useSettings from "../../hooks/useSettings";
+import FloatingTabBar from "./FloatingTabBar";
+import ProfileSheet from "./ProfileSheet";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import EventNoteOutlinedIcon from "@mui/icons-material/EventNoteOutlined";
@@ -37,9 +40,23 @@ const MobileBottomNav = () => {
   const location = useLocation();
   const { user, isAdmin, logout } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const { settings } = useSettings();
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
   const brand = appleTokens(isDark).brand;
+
+  const tabs = [
+    { value: "home", label: "Home", icon: <HomeOutlinedIcon /> },
+    isAdmin
+      ? { value: "students", label: "Students", icon: <PeopleOutlinedIcon /> }
+      : { value: "mark", label: "Mark", icon: <EventNoteOutlinedIcon /> },
+    isAdmin
+      ? { value: "classes", label: "Classes", icon: <ClassOutlinedIcon /> }
+      : { value: "students", label: "Students", icon: <PeopleOutlinedIcon /> },
+    { value: "more", label: "More", icon: <MenuOutlinedIcon /> },
+    { value: "profile", label: "Profile", icon: <PersonOutlineIcon /> },
+  ];
 
   const homeRoute = isAdmin ? "/dashboard" : "/teacher/dashboard";
 
@@ -57,13 +74,18 @@ const MobileBottomNav = () => {
     if (path.startsWith("/exams")) return "marks";
     if (path.startsWith("/reports/daily")) return "daily";
     if (path.startsWith("/students")) return "students";
+    if (path.startsWith("/classes")) return "classes";
     return false;
   };
 
-  const handleChange = (_event, newValue) => {
+  const handleChange = (newValue) => {
     if (newValue === "more") {
       setOpenGroup(undefined);
       setDrawerOpen(true);
+      return;
+    }
+    if (newValue === "profile") {
+      setProfileOpen(true);
       return;
     }
     const routes = {
@@ -72,6 +94,7 @@ const MobileBottomNav = () => {
       marks: "/exams/mine",
       daily: "/reports/daily",
       students: "/students",
+      classes: "/classes",
     };
     if (routes[newValue]) navigate(routes[newValue]);
   };
@@ -110,94 +133,19 @@ const MobileBottomNav = () => {
 
   return (
     <>
-      <Paper
-        sx={{
-          position: "fixed",
-          bottom: 0,
-          left: 0,
-          right: 0,
-          zIndex: 1100,
-          display: { xs: "block", md: "none" },
-          borderTop: "1px solid",
-          borderColor: "divider",
-          borderRadius: 0,
-          bgcolor: "background.paper",
-          paddingBottom: "env(safe-area-inset-bottom)",
-        }}
-        elevation={0}
-      >
-        <BottomNavigation
-          value={getCurrentValue()}
-          onChange={handleChange}
-          showLabels
-          sx={{
-            height: 60,
-            bgcolor: "background.paper",
-            "& .MuiBottomNavigationAction-root": {
-              minWidth: "auto",
-              padding: "6px 4px",
-              color: "text.secondary",
-              "&.Mui-selected": {
-                color: brand,
-                position: "relative",
-                "&::before": {
-                  content: '""',
-                  position: "absolute",
-                  top: 0,
-                  left: "20%",
-                  right: "20%",
-                  height: 3,
-                  borderRadius: "0 0 4px 4px",
-                  bgcolor: brand,
-                },
-              },
-            },
-            "& .MuiBottomNavigationAction-label": {
-              fontSize: "0.65rem",
-              fontWeight: 600,
-              marginTop: "2px",
-              "&.Mui-selected": { fontSize: "0.68rem", fontWeight: 700 },
-            },
-          }}
-        >
-          <BottomNavigationAction
-            label="Home"
-            value="home"
-            icon={<HomeOutlinedIcon sx={{ fontSize: 22 }} />}
-          />
-          <BottomNavigationAction
-            label="Attendance"
-            value="mark"
-            icon={<EventNoteOutlinedIcon sx={{ fontSize: 22 }} />}
-          />
-          {isAdmin ? (
-            <BottomNavigationAction
-              label="Daily"
-              value="daily"
-              icon={<TodayOutlinedIcon sx={{ fontSize: 22 }} />}
-            />
-          ) : (
-            <BottomNavigationAction
-              label="Exam Marks"
-              value="marks"
-              icon={
-                <EditNoteOutlinedIcon sx={{ fontSize: 22 }} />
-              }
-            />
-          )}
-          {/* ✅ Students icon active on mobile bottom bar */}
-          <BottomNavigationAction
-            label="Students"
-            value="students"
-            icon={<PeopleOutlinedIcon sx={{ fontSize: 22 }} />}
-          />
-          <BottomNavigationAction
-            label="More"
-            value="more"
-            icon={<MenuOutlinedIcon sx={{ fontSize: 22 }} />}
-          />
-        </BottomNavigation>
-      </Paper>
+      <FloatingTabBar items={tabs} active={getCurrentValue()} onChange={handleChange} />
+
+      <ProfileSheet
+        open={profileOpen}
+        onClose={() => setProfileOpen(false)}
+        name={user?.name}
+        role={isAdmin ? "Admin" : "Class teacher"}
+        rows={[
+          { label: "School", value: settings?.schoolName && settings.schoolName !== "Setup Required" ? settings.schoolName : "" },
+          { label: "Session", value: settings?.activeSession && typeof settings.activeSession === "object" ? settings.activeSession.name : "" },
+        ]}
+        onSignOut={handleLogout}
+      />
 
       <Drawer
         anchor="bottom"
@@ -224,54 +172,12 @@ const MobileBottomNav = () => {
           />
         </Box>
 
-        <Box sx={{ px: 2.5, pb: 2 }}>
-          <Stack
-            direction="row"
-            justifyContent="space-between"
-            alignItems="center"
-          >
-            <Stack direction="row" spacing={1.5} alignItems="center">
-              <Avatar
-                sx={{
-                  width: 40,
-                  height: 40,
-                  bgcolor: isAdmin ? "primary.main" : "secondary.main",
-                  fontSize: "0.95rem",
-                  fontWeight: 700,
-                }}
-              >
-                {user?.name?.[0]?.toUpperCase()}
-              </Avatar>
-              <Box>
-                <Typography
-                  variant="body2"
-                  fontWeight={700}
-                  sx={{ textTransform: isAdmin ? "none" : "uppercase" }}
-                >
-                  {user?.name}
-                </Typography>
-                <Typography
-                  variant="caption"
-                  sx={{
-                    color: "text.secondary",
-                    fontSize: "0.7rem",
-                    textTransform: "uppercase",
-                    fontWeight: 700,
-                  }}
-                >
-                  {roleLabel}
-                </Typography>
-              </Box>
-            </Stack>
-            <IconButton
-              onClick={() => setDrawerOpen(false)}
-              size="small"
-              sx={{ bgcolor: "action.hover" }}
-            >
-              <CloseOutlinedIcon sx={{ fontSize: 18 }} />
-            </IconButton>
-          </Stack>
-        </Box>
+        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ px: 2.5, pb: 1.5 }}>
+          <Typography fontWeight={800} sx={{ fontSize: "1.1rem" }}>Menu</Typography>
+          <IconButton onClick={() => setDrawerOpen(false)} size="small" sx={{ bgcolor: "action.hover" }}>
+            <CloseOutlinedIcon sx={{ fontSize: 18 }} />
+          </IconButton>
+        </Stack>
 
         <Divider />
 
@@ -330,27 +236,6 @@ const MobileBottomNav = () => {
             );
           })}
         </List>
-
-        <Divider />
-
-        <Box sx={{ p: 1.5 }}>
-          <ListItemButton
-            onClick={handleLogout}
-            sx={{ borderRadius: 2, py: 1.2, color: "error.main" }}
-          >
-            <ListItemIcon sx={{ minWidth: 36 }}>
-              <LogoutOutlinedIcon sx={{ fontSize: 20, color: "error.main" }} />
-            </ListItemIcon>
-            <ListItemText
-              primary="Sign Out"
-              primaryTypographyProps={{
-                fontSize: "0.88rem",
-                fontWeight: 700,
-                color: "error.main",
-              }}
-            />
-          </ListItemButton>
-        </Box>
 
         <Box sx={{ textAlign: "center", pb: 3 }}>
           <Typography

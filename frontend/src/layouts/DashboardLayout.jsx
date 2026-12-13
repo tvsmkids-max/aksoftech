@@ -53,7 +53,7 @@ const DashboardLayout = () => {
             display: "flex",
             flexDirection: "column",
             minHeight: "100vh",
-            pb: { xs: 8, md: 0 },
+            pb: { xs: 11, md: 0 },
           }}
         >
           <Box

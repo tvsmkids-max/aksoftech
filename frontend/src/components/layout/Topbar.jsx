@@ -205,7 +205,7 @@ const Topbar = ({ onMenuClick }) => {
               </IconButton>
             </Tooltip>
 
-            <>
+            {!isMobile && (<>
                 <Tooltip title="Account">
                   <IconButton
                     onClick={(e) => setProfileEl(e.currentTarget)}
@@ -257,7 +257,7 @@ const Topbar = ({ onMenuClick }) => {
                     Sign out
                   </MenuItem>
                 </Menu>
-              </>
+              </>)}
           </Stack>
         </Toolbar>
       </AppBar>
