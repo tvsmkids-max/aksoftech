@@ -1,126 +1,149 @@
-# TVSMNEPA School Attendance Management System
+<div align="center">
 
-An attendance and school-record management web application for Thakur Virendra
-Singh Memorial School, Nepanagar. This guide is for someone who has just cloned
-the project and wants to run it locally.
+<img src="frontend/public/ak-logo-full.webp" alt="AKSOFTECH Software Solutions" width="180" />
 
-## Purpose
+# School Management Software
 
-The system gives school administrators and teachers one place to manage school
-records and daily attendance. It is intended to reduce manual attendance
-tracking and make it easier to review attendance and produce reports.
+**The all-in-one cloud platform for modern schools.**
+Attendance, exams and result cards, student records, notices and reports, in one place for the school office and every class teacher.
 
-## What it includes
+*A product of AKSOFTECH – Software Solutions*
 
-- Sign-in for administrator and teacher accounts
-- Student, class, and teacher management
-- Academic-session and school settings management
-- Daily attendance marking and attendance reports
-- Analytics dashboard
-- Excel import/export and PDF reports
-- A progressive web app (PWA) frontend
+</div>
+
+---
+
+## What it is
+
+School Management Software is a cloud application that replaces registers, loose spreadsheets and hand-made report cards. The school office gets a single dashboard for students, classes, teachers, attendance, examinations and reports. Each class teacher gets a simple, phone-friendly view of only their own class.
+
+It is built to host **many schools on one platform**. Every school signs in with its own **school code**, sees only its own data, and is managed by the platform owner from a separate owner panel.
+
+## Who uses it
+
+| Role | What they do |
+| --- | --- |
+| **Platform owner** (AKSOFTECH) | Creates and manages schools and their first admin, switches API access and management links on or off per school, sets platform branding, keeps an audit trail. |
+| **School admin** (principal / office) | Runs the whole school: sessions, classes, teachers, students, attendance, exams, reports, notices, backups and integrations. |
+| **Class teacher** | Marks attendance, enters exam marks and prepares report cards for their own class. Sees notices from the admin. |
+| **Management** (trustees, principal) | Views the attendance dashboard through a private link, with no sign-in. |
+
+## Features
+
+### Students and classes
+- Student records with admission details, parent details, photos and a status for each student.
+- Classes and sections, class teachers, and academic sessions.
+- Bulk import from Excel, bulk actions, and a student detail page.
+- **Year-end promotion** with preview before anything changes, and **shifting** students between classes or sections.
+- Sensitive identifiers (Aadhaar, PEN, Samagra ID, APAAR ID) are **encrypted at rest** and shown masked everywhere. Authorised staff can reveal them one student at a time, and every reveal is logged.
+
+### Attendance
+- Daily attendance marking for each class, built for phones.
+- Holidays and school calendar.
+- Reports: daily, monthly, class register, defaulters (low attendance) and **unmarked attendance**.
+- Teacher calendar view and class-wise summaries on the dashboard.
+
+### Examinations and result cards
+- Exam creation per session, with subjects, maximum marks, grade-only subjects and a day-by-day **timetable**.
+- **Admit cards**, marks entry by class teachers, a marks monitor for the admin, and submit / lock / reopen controls.
+- Result calculation, validation and publishing, class by class, with withdraw and close options.
+- **Report cards** with remarks and PDF output. Top-10 ranks apply to the Annual exam only and appear only after the admin approves them.
+- Half-yearly analytics, and exam dates stay editable while an exam is running.
+- Printing is designed to look right in black and white.
+
+### Notices and communication
+- The admin publishes circulars and notices. Teachers see them on their dashboard and can dismiss them for the session.
+
+### Reports and analytics
+- Dashboard with attendance percentage, absentees, pending classes and new admissions.
+- Excel exports and PDF reports.
+- Activity log of important actions (who changed what, and when).
+
+### Integrations (per school)
+- **API Access:** read-only keys that let another website show attendance and published exam results. For each key the admin chooses which data it may read, whether student and parent names are hidden, which classes it covers, how many past days it may see, and a requests-per-minute limit.
+- **Management Links:** private links that open a read-only attendance dashboard for trustees or the principal.
+- **Usage logs** for both: requests per day, blocked attempts, filters and CSV download. Logs are deleted after 90 days.
+
+### Platform (owner panel)
+- Create, edit, archive and restore schools, and create each school's first admin.
+- Manage a school's users, and switch API access and management links on or off per school.
+- Custom platform logo and name, owner accounts and an audit log.
+
+### Everyday comforts
+- Installable web app (PWA), light and dark themes, and a layout that works on phones, tablets and desktops.
+- Automatic sign-out after inactivity, with a warning first.
+- Weekly backup reminders and one-click full backup and restore.
+
+## Security and privacy
+
+- **School separation:** every record belongs to a school and every query is limited to the signed-in school. A request cannot choose or change a record's school.
+- **Passwords** are hashed with bcrypt. Sign-in uses short-lived access tokens with refresh tokens, and repeated failed logins lock the account for a while.
+- **Student identifiers** use AES-256-GCM field encryption with a key you control (`DATA_ENCRYPTION_KEY`), with support for key rotation.
+- **Hardening:** Helmet headers, CORS allow-list, rate limiting, request sanitising against NoSQL injection and XSS, and strict input validation.
+- **API keys and management links** are stored only as hashes. A key or link is shown once, when it is created.
+- **Audit trail** for sensitive actions and owner operations.
+
+This describes how the software is built. It is not a legal or compliance certification. Each school remains responsible for its own privacy obligations, access control and data-retention policy.
 
 ## Technology
 
-- **Frontend:** React 19, Vite, Material UI
-- **Backend:** Node.js, Express
-- **Database:** MongoDB (local MongoDB or MongoDB Atlas)
+| Layer | Stack |
+| --- | --- |
+| Frontend | React 19, Vite, Material UI, TanStack Query, PWA |
+| Backend | Node.js, Express 4, Mongoose 9 |
+| Database | MongoDB (local or MongoDB Atlas) |
+| Files and reports | ExcelJS, jsPDF |
+| Typical hosting | Vercel (frontend), Render (backend), MongoDB Atlas (database) |
 
-The frontend and backend run as separate applications. The backend connects to
-MongoDB and serves the API; the frontend calls that API.
+The frontend and backend are separate applications. The frontend calls the backend's REST API under `/api/v1`.
 
-## Requirements
+## Get started (development)
 
-- Node.js **20.19 or newer** (recommended for this frontend); npm
-- A MongoDB database: either a local MongoDB server or a MongoDB Atlas cluster
-- Git, if you are cloning the repository
-
-The backend package itself supports Node.js 18+, but use Node.js 20.19+ to meet
-the frontend's Vite requirement as well.
-
-## Run locally
-
-### 1. Get the project
+**You need:** Node.js 20.19 or newer, npm, Git, and a MongoDB database (local server or Atlas).
 
 ```sh
-git clone <repository-url>
-cd tvsmnepa
+git clone https://github.com/tvsmkids-max/aksoftech.git
+cd aksoftech
 ```
 
-Replace `<repository-url>` with the URL of your repository. If you already have
-the source code, open a terminal in the project folder instead.
-
-### 2. Configure MongoDB and the backend
-
-Create a database and make sure it is running and reachable. For a local
-MongoDB server, a URI can look like:
-
-```text
-mongodb://127.0.0.1:27017/tvsmnepa
-```
-
-For MongoDB Atlas, use the connection URI provided by Atlas and ensure your
-development computer is allowed to connect to the cluster.
-
-In one terminal, from the project root:
+### 1. Backend
 
 ```sh
 cd backend
+cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
 ```
 
-Copy the example environment file:
+Edit `backend/.env` and set at least:
 
-```powershell
-Copy-Item .env.example .env
-```
+| Variable | Meaning |
+| --- | --- |
+| `MONGODB_URI` | Database connection string |
+| `JWT_SECRET`, `JWT_REFRESH_SECRET` | Two different long random secrets |
+| `ALLOWED_ORIGINS` | Allowed frontend origins, e.g. `http://localhost:5173` |
+| `DATA_ENCRYPTION_KEY` | 32-byte key (base64 or hex) for student identifiers. Keep a safe copy: **lost key = unreadable identifiers** |
+| `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | First school admin |
+| `DEFAULT_SCHOOL_NAME` | Name shown when settings are first created |
+| `NODE_ENV` | `development` locally, `production` when deployed |
 
-On macOS/Linux, use `cp .env.example .env` instead. Edit `backend/.env` and set
-at least:
-
-- `MONGODB_URI` — your database connection URI
-- `JWT_SECRET` and `JWT_REFRESH_SECRET` — two different, long, random secrets
-- `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` — credentials for the first
-  administrator
-- `DEFAULT_SCHOOL_NAME` — the name shown when initial settings are created
-- `NODE_ENV=development` for local development
-- `ALLOWED_ORIGINS=http://localhost:5173` for the local frontend
-
-You can generate a random secret with Node.js; run the command twice to get two
-different values:
+Generate a secret or key with:
 
 ```sh
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-Do not use example or default passwords outside a disposable local setup. Keep
-`.env` private and never commit it or share its contents.
-
-Install backend dependencies and create the first administrator:
+Then install, create the first admin and start the API:
 
 ```sh
 npm install
 npm run create-admin
-```
-
-The admin script creates the account using the `ADMIN_*` values in `.env`. If
-that email already exists, the script does not reset or change its password.
-
-Start the API:
-
-```sh
 npm run dev
 ```
 
-Leave this terminal running. The backend listens on port `5000` by default.
-Check that it is running at:
+The API listens on port `5000`. Health check: `http://localhost:5000/api/v1/health`.
 
-```text
-http://localhost:5000/api/v1/health
-```
+### 2. Frontend
 
-### 3. Start the frontend
-
-Open a **second terminal** at the project root:
+In a second terminal:
 
 ```sh
 cd frontend
@@ -128,123 +151,88 @@ npm install
 npm run dev
 ```
 
-Open the local address Vite prints, normally
-`http://localhost:5173`. Sign in with the administrator email and password you
-configured in `backend/.env`.
-
-The frontend's default API address is
-`http://localhost:5000/api/v1`. If your backend uses a different address, create
-`frontend/.env.local` and set:
+Open `http://localhost:5173`. If your backend is elsewhere, create `frontend/.env.local`:
 
 ```dotenv
 VITE_API_BASE_URL=http://localhost:5000/api/v1
 ```
 
-Restart the frontend after changing frontend environment values.
-
-## First-time setup in the app
-
-The administrator account is created without sample school data. After signing
-in, use the management screens to:
+### 3. First-time setup in the app
 
 1. Check the school settings.
 2. Create and activate an academic session.
-3. Add classes and teachers.
-4. Add students (or use the available import tools).
-5. Begin marking attendance and reviewing reports.
+3. Add classes and teachers (each class teacher gets their own login).
+4. Add students one by one or import them from Excel.
+5. Start marking attendance, then set up exams when needed.
 
-Create teacher accounts through the application and assign the appropriate
-class/access settings. Do not share an administrator account for routine
-attendance work.
+## Running several schools (platform owner)
 
-## Useful commands
+1. Create the owner account (once):
+   ```sh
+   OWNER_USERNAME=you OWNER_PASSWORD='a-strong-password' OWNER_NAME='Your Name' node scripts/createOwner.js
+   ```
+2. Set `TENANCY_ENABLED=true` on the backend and restart.
+3. Sign in to the owner panel, create a school (code, name and its first admin), and share the school code with that school.
+4. Each school's users sign in with the **school code**, their account and their password.
 
-Run these from the relevant folder (`backend` or `frontend`):
+If you already have a single-school database, follow the step-by-step rollout in [`backend/TENANCY.md`](backend/TENANCY.md) (backup, dry run, apply, then switch on). Nothing is deleted or rewritten except one new `school` tag on existing records.
 
-| Folder | Command | Purpose |
+## Deployment
+
+1. **Database:** MongoDB Atlas (or any MongoDB) with network access for the backend host.
+2. **Backend:** deploy `backend/` (for example on Render, using `npm install` and `npm start`). Set the environment variables above, with `NODE_ENV=production`, strong unique secrets and the exact production frontend origin(s) in `ALLOWED_ORIGINS`.
+3. **Frontend:** deploy `frontend/` (for example on Vercel). Set `VITE_API_BASE_URL` to `https://<your-backend>/api/v1` and build with `npm run build`. `frontend/vercel.json` already contains the single-page-app rewrites and cache headers.
+4. **After changing your domain:** update `ALLOWED_ORIGINS` and `VITE_API_BASE_URL`, then redeploy both parts.
+5. **Back up before real use** and confirm you can restore from the backup.
+
+### Turning on student-identifier encryption for existing data
+
+```sh
+cd backend
+node scripts/encryptStudentIds.js            # dry run: shows what would change
+node scripts/encryptStudentIds.js --apply    # encrypts existing identifiers
+node scripts/encryptStudentIds.js --rotate   # re-encrypts after changing the key
+```
+
+To rotate, put the old key in `DATA_ENCRYPTION_KEY_PREVIOUS`, set the new key in `DATA_ENCRYPTION_KEY`, then run `--rotate`.
+
+## Commands
+
+| Folder | Command | What it does |
 | --- | --- | --- |
-| `backend` | `npm run dev` | Start the backend with automatic restart during development |
-| `backend` | `npm start` | Start the backend without the development watcher |
-| `backend` | `npm run create-admin` | Create the initial administrator if that email is not already present |
-| `frontend` | `npm run dev` | Start the Vite development server |
-| `frontend` | `npm run build` | Build the frontend for deployment |
-| `frontend` | `npm run lint` | Run ESLint on the frontend |
-| `frontend` | `npm run preview` | Preview a previously built frontend |
+| `backend` | `npm run dev` | Start the API with auto-restart |
+| `backend` | `npm start` | Start the API |
+| `backend` | `npm test` | Run the backend tests (no database needed) |
+| `backend` | `npm run create-admin` | Create the first school admin |
+| `backend` | `npm run diagnose` | Check the database and setup for common problems |
+| `frontend` | `npm run dev` | Start the web app in development |
+| `frontend` | `npm run build` | Build the web app for deployment |
+| `frontend` | `npm run lint` | Check the code style |
+| `frontend` | `npm test` | Run the frontend tests |
 
-There is no test command configured in the package scripts at the time this
-guide was written.
-
-## Deployment overview
-
-The project has separate frontend and backend deployments. The existing
-project notes name Vercel for the frontend, Render for the backend, and MongoDB
-Atlas for the database; other providers can work if they support the required
-Node.js version and persistent MongoDB connectivity.
-
-Before deploying:
-
-- Set the backend environment variables in the hosting provider's secret
-  settings. Use `NODE_ENV=production`, strong unique JWT secrets, a secure
-  administrator password, and the production MongoDB URI.
-- Set backend `ALLOWED_ORIGINS` to the exact production frontend origin(s),
-  comma-separated. Do not leave placeholder domains in the list.
-- Set frontend `VITE_API_BASE_URL` to the deployed backend API base, for example
-  `https://your-backend.example.com/api/v1`.
-- Ensure HTTPS is enabled and that uploaded files, if used, are stored
-  somewhere persistent. A host's temporary local disk may be cleared when an
-  instance restarts or is replaced.
-- Build the frontend with `npm run build` and deploy the generated `frontend/dist`
-  directory using the hosting provider's Vite/static-site instructions.
-- Back up MongoDB and verify you can restore a backup before relying on the
-  system for real school records.
-
-## Important limits and safety notes
-
-- A reachable MongoDB database is required for normal application use. The
-  health endpoint reports whether the backend has connected to its database.
-- The initial admin command creates an account, not demo students, classes, or
-  attendance records. School data must be entered or imported.
-- This project is configured around one application/database deployment; it is
-  not documented as a multi-school hosted service with tenant isolation.
-- Attendance, student, and staff records are sensitive. Restrict database and
-  hosting access, use strong individual accounts, and follow the school's
-  privacy and data-retention requirements.
-- The app's PWA features do not replace a database backup or a tested recovery
-  plan. Do not assume unsaved attendance changes can be recovered offline.
-- Uploaded content may be stored on the backend host's local filesystem.
-  Confirm persistence and backup behavior for your chosen hosting provider.
-- This README describes the current setup, not a security, legal, or production
-  readiness certification. Review access controls, backups, privacy obligations,
-  and operational monitoring before using real student data.
-
-> **Warning:** `npm run seed` is destructive. The seed script drops existing
-> collections for users, teachers, classes, students, academic sessions,
-> settings, notifications, activity logs, attendance, and holidays before
-> creating a new administrator. Do not run it against a database containing
-> records you need to keep.
+> **Warning:** `npm run seed` wipes users, teachers, classes, students, sessions, settings, attendance and more before creating sample data. Never run it on a database you want to keep.
 
 ## Troubleshooting
 
-- **Backend exits with missing environment variables:** Ensure `backend/.env`
-  exists and has `MONGODB_URI`, `JWT_SECRET`, and `JWT_REFRESH_SECRET`.
-- **MongoDB connection fails:** Check that MongoDB is running, the URI is
-  correct, the Atlas network access rules allow your IP, and database
-  credentials are URL-encoded if needed.
-- **Frontend reports a network/CORS error:** Confirm both servers are running,
-  the API URL is correct, and `ALLOWED_ORIGINS` includes the frontend's exact
-  origin. For local development, set `NODE_ENV=development` and include
-  `http://localhost:5173`.
-- **Port is already in use:** Stop the other process using port `5000` or `5173`,
-  or configure a different port and update the API URL accordingly.
-- **Login does not work:** Verify the admin email/password values in
-  `backend/.env`; `create-admin` will not overwrite an account that already
-  exists. Use the application's supported account-management flow to resolve
-  existing accounts.
+- **"School code not recognised":** the school must exist in the owner panel, and `TENANCY_ENABLED=true` must be set on the backend. Restart after changing it.
+- **Network or CORS error in the browser:** the frontend's exact origin must be in `ALLOWED_ORIGINS`, and `VITE_API_BASE_URL` must point to the live backend.
+- **Backend exits at start-up:** check that `MONGODB_URI`, `JWT_SECRET` and `JWT_REFRESH_SECRET` are set.
+- **Cannot sign in:** `create-admin` never overwrites an existing account. Use `npm run recover-admin-password` if the admin password is lost.
+- **First request is slow on a free host:** the backend may be waking up. It speeds up after the first request.
+- **Student identifiers show as unreadable:** `DATA_ENCRYPTION_KEY` is missing or different from the key used to encrypt them.
 
 ## Project layout
 
 ```text
-backend/    Express API, MongoDB models, routes, and setup scripts
-frontend/   React/Vite web application
-README.md   Project setup and usage guide
+backend/     Express API: models, services, routes, scripts, tests
+frontend/    React web app (PWA)
+docs/        Integration guides
+backend/TENANCY.md   Multi-school rollout guide
 ```
+
+## Support
+
+**AKSOFTECH – Software Solutions**
+Email: 01abhishekwani@gmail.com · Phone: +91 88275 87252
+
+© AKSOFTECH. All rights reserved.
