@@ -1,5 +1,13 @@
-import { Navigate, NavLink, Outlet, useNavigate } from "react-router-dom";
-import { AppBar, Box, Button, Container, Stack, Toolbar, Typography } from "@mui/material";
+import { useState } from "react";
+import { Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { AppBar, Box, Button, Container, Stack, Toolbar, Typography, useMediaQuery, useTheme } from "@mui/material";
+import StoreOutlinedIcon from "@mui/icons-material/StoreOutlined";
+import PaletteOutlinedIcon from "@mui/icons-material/PaletteOutlined";
+import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
+import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
+import ManageAccountsOutlinedIcon from "@mui/icons-material/ManageAccountsOutlined";
+import FloatingTabBar from "../../components/layout/FloatingTabBar";
+import ProfileSheet from "../../components/layout/ProfileSheet";
 import { ownerToken } from "../../api/ownerApi";
 import usePlatformBrand from "../../hooks/usePlatformBrand";
 import AppFooter from "../../components/layout/AppFooter";
@@ -19,11 +27,21 @@ export default function OwnerShell() {
   const { brand } = usePlatformBrand();
   const { isDark } = useThemeMode();
   const t = appleTokens(isDark);
+  const isMobile = useMediaQuery(useTheme().breakpoints.down("md"));
+  const { pathname } = useLocation();
+  const [profileOpen, setProfileOpen] = useState(false);
   if (!ownerToken.get()) return <Navigate to={OWNER_SIGN_IN_PATH} replace />;
   const logout = () => {
     ownerToken.clear();
     navigate(OWNER_SIGN_IN_PATH, { replace: true });
   };
+  const tabs = [
+    { value: "/owner/schools", label: "Schools", icon: <StoreOutlinedIcon /> },
+    { value: "/owner/platform", label: "Brand", icon: <PaletteOutlinedIcon /> },
+    { value: "/owner/owners", label: "Owners", icon: <GroupsOutlinedIcon /> },
+    { value: "profile", label: "Profile", icon: <PersonOutlineIcon /> },
+  ];
+  const active = pathname.startsWith("/owner/account") ? "profile" : tabs.find((x) => x.value !== "profile" && pathname.startsWith(x.value))?.value;
   return (
     <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: "column", bgcolor: t.page }}>
       <AppBar
@@ -43,7 +61,7 @@ export default function OwnerShell() {
             <Box component="img" src={brand.logo || "/ak-logo.png"} alt="" sx={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />
           </Box>
           <Typography fontWeight={700}>{brand.productName || "Platform"} · Owner</Typography>
-          <Stack direction="row" spacing={0.5} sx={{ flexGrow: 1, flexWrap: "wrap" }}>
+          {!isMobile && (<Stack direction="row" spacing={0.5} sx={{ flexGrow: 1, flexWrap: "wrap" }}>
             {TABS.map(([label, to]) => (
               <Button
                 key={to}
@@ -59,16 +77,35 @@ export default function OwnerShell() {
                 {label}
               </Button>
             ))}
-          </Stack>
+          </Stack>)}
+          {isMobile && <Box sx={{ flexGrow: 1 }} />}
+          {!isMobile && (
           <Button size="small" onClick={logout} sx={{ color: t.mute, fontWeight: 600 }}>
             Sign out
-          </Button>
+          </Button>)}
         </Toolbar>
       </AppBar>
-      <Container maxWidth="md" sx={{ py: 3, flexGrow: 1 }}>
+      <Container maxWidth="md" sx={{ py: 3, flexGrow: 1, pb: { xs: 12, md: 3 } }}>
         <Outlet />
       </Container>
       <AppFooter />
+      {isMobile && (
+        <>
+          <FloatingTabBar items={tabs} active={active} onChange={(v) => (v === "profile" ? setProfileOpen(true) : navigate(v))} />
+          <ProfileSheet
+            open={profileOpen}
+            onClose={() => setProfileOpen(false)}
+            name="Platform owner"
+            role="Owner"
+            extra={
+              <Button fullWidth variant="outlined" startIcon={<ManageAccountsOutlinedIcon />} onClick={() => { setProfileOpen(false); navigate("/owner/account"); }} sx={{ py: 1.1, borderRadius: "14px", textTransform: "none", fontWeight: 700 }}>
+                Account settings
+              </Button>
+            }
+            onSignOut={logout}
+          />
+        </>
+      )}
     </Box>
   );
 }
