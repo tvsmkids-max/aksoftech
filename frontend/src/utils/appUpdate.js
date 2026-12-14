@@ -36,7 +36,7 @@ export const isNewVersionAvailable = async () => {
 };
 
 // Check now, every `everyMs`, and each time the app returns to the screen / network.
-export const watchForNewVersion = (onNewVersion, everyMs = 2 * 60 * 1000) => {
+export const watchForNewVersion = (onNewVersion, everyMs = 10 * 60 * 1000) => {
   let found = false;
   const check = async () => {
     if (found || document.visibilityState === "hidden") return;
