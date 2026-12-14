@@ -26,13 +26,8 @@ import MailOutlineIcon from "@mui/icons-material/MailOutline";
 import CallOutlinedIcon from "@mui/icons-material/CallOutlined";
 import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
 import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
-import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import PeopleAltOutlinedIcon from "@mui/icons-material/PeopleAltOutlined";
 import BarChartOutlinedIcon from "@mui/icons-material/BarChartOutlined";
-import CoPresentOutlinedIcon from "@mui/icons-material/CoPresentOutlined";
-import EventNoteOutlinedIcon from "@mui/icons-material/EventNoteOutlined";
-import WorkspacePremiumOutlinedIcon from "@mui/icons-material/WorkspacePremiumOutlined";
-import DevicesOutlinedIcon from "@mui/icons-material/DevicesOutlined";
 import { useSnackbar } from "notistack";
 import useAuth from "../../hooks/useAuth";
 import authApi from "../../api/authApi";
@@ -40,7 +35,6 @@ import ownerApi, { ownerToken } from "../../api/ownerApi";
 import { isOwnerCode } from "../../utils/ownerOrg";
 import usePlatformBrand from "../../hooks/usePlatformBrand";
 import { canOpenPath } from "../../utils/routeAccess";
-import { APP_VERSION } from "../../utils/constants";
 
 // The login page belongs to the software (AKSoftech), not to any school.
 // School details are shown only after sign-in.
@@ -226,69 +220,42 @@ const FooterBar = ({ compact }) => (
     )}
 
     {!compact && (
-      <>
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            flexWrap: "wrap",
-            columnGap: "8px",
-            rowGap: "4px",
-            mt: "4px",
-            fontSize: 12,
-          }}
-        >
-          <Typography sx={{ fontSize: 12, color: "#6B7280", lineHeight: 1.3 }}>
-            Powered by AKSOFTECH - Software Solutions
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: { xs: "column", lg: "row" },
+          alignItems: "center",
+          justifyContent: "space-between",
+          columnGap: "28px",
+          rowGap: "6px",
+          px: "24px",
+          fontSize: 12.5,
+          textAlign: { xs: "center", lg: "left" },
+        }}
+      >
+        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", columnGap: "22px", rowGap: "4px" }}>
+          <Typography sx={{ fontSize: 12.5, color: "#111827", fontWeight: 600, lineHeight: 1.3 }}>
+            Powered by AKSOFTECH — Software Solutions
           </Typography>
-
-          <Typography
-            sx={{ fontSize: 12, color: "#9CA3AF", lineHeight: 1.3 }}
-            aria-hidden="true"
-          >
-            |
-          </Typography>
-
-          <Box
-            component="a"
-            href="mailto:01abhishekwani@gmail.com"
-            sx={footerLink}
-          >
-            <MailOutlineIcon sx={{ fontSize: 14 }} />
-            {" "}01abhishekwani@gmail.com
+          <Box component="a" href="mailto:01abhishekwani@gmail.com" sx={footerLink}>
+            <MailOutlineIcon sx={{ fontSize: 15 }} /> 01abhishekwani@gmail.com
           </Box>
-
-          <Typography
-            sx={{ fontSize: 12, color: "#9CA3AF", lineHeight: 1.3 }}
-            aria-hidden="true"
-          >
-            |
-          </Typography>
-
-          <Box
-            component="a"
-            href="tel:+918827587252"
-            sx={footerLink}
-          >
-            <CallOutlinedIcon sx={{ fontSize: 14 }} />
-            {" "}+91 8827587252
+          <Box component="a" href="tel:+918827587252" sx={footerLink}>
+            <CallOutlinedIcon sx={{ fontSize: 15 }} /> +91 8827587252
           </Box>
         </Box>
-
-        <Typography
-          sx={{
-            fontSize: 12,
-            color: "#6B7280",
-            mt: "4px",
-            lineHeight: 1.3,
-          }}
-        >
-          © {new Date().getFullYear()} AKSOFTECH. All rights reserved.
-          &nbsp;|&nbsp; Privacy Policy &nbsp;·&nbsp; Terms &nbsp;·&nbsp; Support Desk &nbsp;·&nbsp;
-          <Box component="a" href="/pricing" sx={{ color: "inherit", fontWeight: 700 }}>Pricing &amp; Demo</Box>
-        </Typography>
-      </>
+        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", flexWrap: "wrap", columnGap: "12px", rowGap: "4px", color: "#6B7280" }}>
+          <span>© {new Date().getFullYear()} AKSOFTECH. All rights reserved.</span>
+          <span aria-hidden="true" style={{ color: "#D1D5DB" }}>|</span>
+          <span>Privacy Policy</span>
+          <span aria-hidden="true" style={{ color: "#D1D5DB" }}>|</span>
+          <span>Terms</span>
+          <span aria-hidden="true" style={{ color: "#D1D5DB" }}>|</span>
+          <Box component="a" href="/pricing" sx={{ color: "inherit", textDecoration: "none", "&:hover": { color: "#654EA3" } }}>
+            Pricing &amp; Demo
+          </Box>
+        </Box>
+      </Box>
     )}
   </Box>
 );
@@ -310,55 +277,53 @@ const Circle = ({ sx }) => (
 );
 
 // What the software does - shown on the desktop brand panel.
-const FEATURES = [
-  [SchoolOutlinedIcon, "Academics"],
-  [EventAvailableOutlinedIcon, "Attendance"],
-  [DescriptionOutlinedIcon, "Exams & Grading"],
-  [PeopleAltOutlinedIcon, "Student Information System"],
-  [BarChartOutlinedIcon, "Reports & Analytics"],
-  [CoPresentOutlinedIcon, "Teachers & Classes"],
-  [EventNoteOutlinedIcon, "Holidays & Calendar"],
-  [WorkspacePremiumOutlinedIcon, "Result Cards"],
+const FEATURE_CARDS = [
+  [SchoolOutlinedIcon, "Academics & Exams", "Marks, results & result cards"],
+  [PeopleAltOutlinedIcon, "Student Information", "Profiles, classes & records"],
+  [EventAvailableOutlinedIcon, "Attendance & Classes", "Daily marking & class lists"],
+  [BarChartOutlinedIcon, "Reports & Analytics", "Daily & monthly reports"],
 ];
-const HIGHLIGHTS = ["100% Cloud-Based", "Real-time Analytics", "Secure SSL Encryption"];
+const HIGHLIGHTS = ["100% Cloud-Based", "Secure SSL Encryption", "Role-Based Access", "Multi-Device"];
+const GOLD = "#F1D9A6";
+
+const Ring = ({ sx }) => (
+  <Box
+    aria-hidden="true"
+    sx={{ position: "absolute", borderRadius: "50%", border: "1px solid rgba(255,255,255,0.10)", pointerEvents: "none", ...sx }}
+  />
+);
 
 const BrandPanel = ({ logoSrc, logoAlt }) => (
   <Box
     sx={{
-      width: { md: "48%", lg: "50%" },
+      width: { xs: "45%", md: "48%", lg: "50%" },
       flex: "0 0 auto",
-      bgcolor: PURPLE,
+      position: "relative",
+      background:
+        "radial-gradient(circle at 85% 8%, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0) 42%), linear-gradient(160deg, #54419A 0%, #46338A 45%, #3A2877 100%)",
       color: "#FFFFFF",
       display: "flex",
       flexDirection: "column",
-      height: "100dvh",
+      height: "100%",
       overflow: "hidden",
       boxSizing: "border-box",
     }}
   >
-    <Typography
-      sx={{
-        pt: "28px",
-        textAlign: "center",
-        fontSize: 13,
-        fontWeight: 600,
-        letterSpacing: "0.12em",
-        textTransform: "uppercase",
-        color: "rgba(255,255,255,0.78)",
-      }}
-    >
-      School Management Suite · v{APP_VERSION}
-    </Typography>
+    <Ring sx={{ width: 520, height: 520, top: -190, right: -170 }} />
+    <Ring sx={{ width: 380, height: 380, bottom: -150, left: -120 }} />
 
     <Box
       sx={{
+        position: "relative",
+        zIndex: 1,
         flex: 1,
+        minHeight: 0,
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
         px: "32px",
-        py: "16px",
+        py: "8px",
         textAlign: "center",
       }}
     >
@@ -367,48 +332,51 @@ const BrandPanel = ({ logoSrc, logoAlt }) => (
         src={logoSrc}
         alt={logoAlt}
         fetchPriority="high"
-        sx={{ width: "100%", maxWidth: 360, maxHeight: "26dvh", height: "auto", objectFit: "contain" }}
+        sx={{ width: "100%", maxWidth: 300, maxHeight: "25dvh", height: "auto", objectFit: "contain" }}
       />
       <Typography
         component="h2"
-        sx={{ mt: "clamp(10px, 2.6dvh, 28px)", fontSize: "clamp(22px, 2.1vw, 30px)", fontWeight: 700, lineHeight: 1.25 }}
+        sx={{ mt: "clamp(8px, 2dvh, 22px)", fontSize: "clamp(24px, 2.4vw, 36px)", fontWeight: 800, lineHeight: 1.2, letterSpacing: "-0.01em" }}
       >
         School Management Software
       </Typography>
       <Typography
-        sx={{ mt: "6px", fontSize: "clamp(15px, 1.4vw, 19px)", fontWeight: 500, color: "rgba(255,255,255,0.92)", lineHeight: 1.35 }}
+        sx={{ mt: "6px", fontSize: "clamp(14px, 1.3vw, 18px)", fontWeight: 400, color: "rgba(255,255,255,0.88)", lineHeight: 1.35 }}
       >
         The all-in-one cloud platform for modern schools
       </Typography>
 
       <Box
         sx={{
-          mt: "clamp(12px, 2.8dvh, 28px)",
-          display: "flex",
-          flexWrap: "wrap",
-          justifyContent: "center",
-          gap: "7px",
+          mt: "clamp(12px, 3dvh, 30px)",
+          display: { xs: "none", md: "grid" },
+          gridTemplateColumns: "1fr 1fr",
+          gap: "14px",
+          width: "100%",
           maxWidth: 520,
         }}
       >
-        {FEATURES.map(([Icon, label]) => (
+        {FEATURE_CARDS.map(([Icon, title, text]) => (
           <Box
-            key={label}
+            key={title}
             sx={{
-              display: "inline-flex",
+              display: "flex",
               alignItems: "center",
-              gap: "6px",
-              px: "11px",
-              py: "4px",
-              borderRadius: "999px",
-              border: "1px solid rgba(255,255,255,0.35)",
+              gap: "12px",
+              p: "12px 14px",
+              textAlign: "left",
+              borderRadius: "14px",
+              border: "1px solid rgba(255,255,255,0.18)",
               bgcolor: "rgba(255,255,255,0.08)",
-              fontSize: 12.5,
-              fontWeight: 500,
             }}
           >
-            <Icon sx={{ fontSize: 15 }} />
-            {label}
+            <Box sx={{ width: 40, height: 40, flexShrink: 0, borderRadius: "11px", bgcolor: "rgba(255,255,255,0.14)", color: GOLD, display: "grid", placeItems: "center" }}>
+              <Icon sx={{ fontSize: 22 }} />
+            </Box>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography sx={{ fontSize: 14.5, fontWeight: 700, lineHeight: 1.25 }}>{title}</Typography>
+              <Typography sx={{ fontSize: 12.5, color: "rgba(255,255,255,0.78)", lineHeight: 1.35 }}>{text}</Typography>
+            </Box>
           </Box>
         ))}
       </Box>
@@ -416,18 +384,18 @@ const BrandPanel = ({ logoSrc, logoAlt }) => (
       <Box
         sx={{
           mt: "clamp(10px, 2.4dvh, 24px)",
-          display: "flex",
+          display: { xs: "none", md: "flex" },
           flexWrap: "wrap",
           justifyContent: "center",
-          columnGap: "22px",
+          columnGap: "16px",
           rowGap: "6px",
-          fontSize: 14,
+          fontSize: 13,
           color: "rgba(255,255,255,0.9)",
         }}
       >
         {HIGHLIGHTS.map((t) => (
-          <Box key={t} sx={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-            <CheckIcon sx={{ fontSize: 16, color: "#8EE0B0" }} /> {t}
+          <Box key={t} sx={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+            <CheckIcon sx={{ fontSize: 15, color: "#8EE0B0" }} /> {t}
           </Box>
         ))}
       </Box>
@@ -436,60 +404,26 @@ const BrandPanel = ({ logoSrc, logoAlt }) => (
         component="a"
         href="/pricing"
         sx={{
-          mt: "clamp(12px, 2.6dvh, 24px)",
+          mt: "clamp(12px, 3dvh, 28px)",
           display: "inline-flex",
           alignItems: "center",
-          justifyContent: "center",
-          px: "26px",
-          py: "10px",
+          gap: "10px",
+          px: { xs: "18px", md: "28px" },
+          py: "11px",
+          textAlign: "center",
           borderRadius: "999px",
           bgcolor: "#FFFFFF",
-          color: PURPLE,
-          fontSize: 14,
+          color: "#3A2877",
+          fontSize: 15,
           fontWeight: 700,
           textDecoration: "none",
-          boxShadow: "0 6px 18px rgba(0,0,0,0.18)",
-          "&:hover": { bgcolor: "#F2EEFA" },
+          boxShadow: "0 8px 22px rgba(0,0,0,0.22)",
+          "&:hover": { bgcolor: "#F7F2FF" },
         }}
       >
-        Pricing &amp; Demo
+        Explore Pricing &amp; Schedule Demo
+        <ArrowForwardIcon sx={{ fontSize: 18 }} />
       </Box>
-    </Box>
-
-    <Box
-      sx={{
-        bgcolor: "#4B3880",
-        px: "28px",
-        py: "16px",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        gap: "20px",
-        flexWrap: "wrap",
-      }}
-    >
-      <Stack direction="row" spacing="14px" sx={{ alignItems: "center", minWidth: 0 }}>
-        <VerifiedUserOutlinedIcon sx={{ fontSize: 34, color: "#8EE0B0", flexShrink: 0 }} />
-        <Box sx={{ minWidth: 0 }}>
-          <Typography sx={{ fontSize: 15, fontWeight: 700, lineHeight: 1.3 }}>
-            Your school's data stays protected
-          </Typography>
-          <Typography sx={{ fontSize: 12.5, color: "rgba(255,255,255,0.72)", lineHeight: 1.4 }}>
-            Encrypted student records · Role-based access · Activity log
-          </Typography>
-        </Box>
-      </Stack>
-      <Stack direction="row" spacing="10px" sx={{ alignItems: "center" }}>
-        <DevicesOutlinedIcon sx={{ fontSize: 28, color: "rgba(255,255,255,0.85)" }} />
-        <Box>
-          <Typography sx={{ fontSize: 12, color: "rgba(255,255,255,0.72)", lineHeight: 1.3 }}>
-            Works on every device
-          </Typography>
-          <Typography sx={{ fontSize: 14, fontWeight: 700, lineHeight: 1.3 }}>
-            Phone · Tablet · Desktop
-          </Typography>
-        </Box>
-      </Stack>
     </Box>
   </Box>
 );
@@ -1223,11 +1157,13 @@ const LoginPage = () => {
     <Box
       sx={{
         display: "flex",
+        flexDirection: "column",
         height: "100dvh",
         width: "100%",
         overflow: "hidden",
       }}
     >
+      <Box sx={{ display: "flex", flex: 1, minHeight: 0, width: "100%" }}>
       <BrandPanel
         logoSrc={customLogo || "/ak-logo-full-white.webp"}
         logoAlt={brand.productName || "AKSoftech Software Solutions"}
@@ -1242,9 +1178,38 @@ const LoginPage = () => {
           overflow: "hidden",
           display: "flex",
           flexDirection: "column",
-          justifyContent: "space-between",
+          justifyContent: "center",
         }}
       >
+        <Box
+          sx={{
+            position: "absolute",
+            top: 20,
+            right: 24,
+            zIndex: 2,
+            display: "inline-flex",
+            alignItems: "center",
+            gap: "10px",
+            whiteSpace: "nowrap",
+            "@media (max-height: 680px)": { display: "none" }, // would touch the login box; Pricing stays in the footer and left panel
+            px: "16px",
+            py: "7px",
+            borderRadius: "10px",
+            bgcolor: "#FFFFFF",
+            border: "1px solid #E5E7EB",
+            boxShadow: "0 2px 8px rgba(17,24,39,0.06)",
+            fontSize: 14,
+            color: "#374151",
+          }}
+        >
+          <Box component="a" href="/pricing" sx={{ color: "inherit", textDecoration: "none", "&:hover": { color: "#654EA3" } }}>
+            View Pricing
+          </Box>
+          <Box aria-hidden="true" sx={{ width: 4, height: 4, borderRadius: "50%", bgcolor: "#9CA3AF" }} />
+          <Box component="a" href="mailto:01abhishekwani@gmail.com?subject=Support%20request" sx={{ color: "inherit", textDecoration: "none", "&:hover": { color: "#654EA3" } }}>
+            Support Desk
+          </Box>
+        </Box>
         <Circle sx={{ width: 260, height: 260, top: "6%", left: "2%" }} />
         <Circle sx={{ width: 210, height: 210, bottom: "9%", right: "4%" }} />
 
@@ -1277,8 +1242,10 @@ const LoginPage = () => {
           </Box>
         </Box>
 
-        <FooterBar />
       </Box>
+      </Box>
+
+      <FooterBar />
     </Box>
   );
 };
