@@ -51,10 +51,10 @@ const ManagementDashboard = () => {
 
   useEffect(() => {
     if (validation?.valid) {
-      document.title = `Management Dashboard · AKSoftech Attendance`;
+      document.title = `Management Dashboard · AKSOFTECH`;
     }
     return () => {
-      document.title = "AKSoftech Attendance Management System";
+      document.title = "AKSOFTECH – School Management Software";
     };
   }, [validation?.valid]);
 

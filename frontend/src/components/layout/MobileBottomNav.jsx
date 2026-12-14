@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
-  Paper,
-  Avatar,
   Box,
   Drawer,
   List,
@@ -17,20 +15,17 @@ import {
   useTheme,
 } from "@mui/material";
 import ClassOutlinedIcon from "@mui/icons-material/ClassOutlined";
-import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
+import InitialsAvatar from "./InitialsAvatar";
 import useSettings from "../../hooks/useSettings";
 import FloatingTabBar from "./FloatingTabBar";
 import ProfileSheet from "./ProfileSheet";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import EventNoteOutlinedIcon from "@mui/icons-material/EventNoteOutlined";
-import EditNoteOutlinedIcon from "@mui/icons-material/EditNoteOutlined";
-import TodayOutlinedIcon from "@mui/icons-material/TodayOutlined";
 import PeopleOutlinedIcon from "@mui/icons-material/PeopleOutlined";
 import MenuOutlinedIcon from "@mui/icons-material/MenuOutlined";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
 import { examMenuPathFor } from "../../utils/routeAccess";
-import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
 import useAuth from "../../hooks/useAuth";
 import { appleTokens } from "../../themes/appleTokens";
 import { adminNav, teacherNav } from "./navConfig";
@@ -44,19 +39,7 @@ const MobileBottomNav = () => {
   const { settings } = useSettings();
   const theme = useTheme();
   const isDark = theme.palette.mode === "dark";
-  const brand = appleTokens(isDark).brand;
 
-  const tabs = [
-    { value: "home", label: "Home", icon: <HomeOutlinedIcon /> },
-    isAdmin
-      ? { value: "students", label: "Students", icon: <PeopleOutlinedIcon /> }
-      : { value: "mark", label: "Mark", icon: <EventNoteOutlinedIcon /> },
-    isAdmin
-      ? { value: "classes", label: "Classes", icon: <ClassOutlinedIcon /> }
-      : { value: "students", label: "Students", icon: <PeopleOutlinedIcon /> },
-    { value: "more", label: "More", icon: <MenuOutlinedIcon /> },
-    { value: "profile", label: "Profile", icon: <PersonOutlineIcon /> },
-  ];
 
   const homeRoute = isAdmin ? "/dashboard" : "/teacher/dashboard";
 
@@ -77,6 +60,18 @@ const MobileBottomNav = () => {
     if (path.startsWith("/classes")) return "classes";
     return false;
   };
+
+  const tabs = [
+    { value: "home", label: "Home", icon: <HomeOutlinedIcon /> },
+    isAdmin
+      ? { value: "students", label: "Students", icon: <PeopleOutlinedIcon /> }
+      : { value: "mark", label: "Mark", icon: <EventNoteOutlinedIcon /> },
+    isAdmin
+      ? { value: "classes", label: "Classes", icon: <ClassOutlinedIcon /> }
+      : { value: "students", label: "Students", icon: <PeopleOutlinedIcon /> },
+    { value: "more", label: "More", icon: <MenuOutlinedIcon /> },
+    { value: "profile", label: "Profile", icon: <InitialsAvatar name={user?.name} size={26} ring={getCurrentValue() === "profile"} /> },
+  ];
 
   const handleChange = (newValue) => {
     if (newValue === "more") {

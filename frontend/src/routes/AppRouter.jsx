@@ -1,4 +1,5 @@
-import { Suspense, lazy } from "react";
+import { Suspense } from "react";
+import { lazyWithRetry as lazy } from "../utils/lazyWithRetry";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { OWNER_LOGIN_REDIRECT } from "../utils/ownerOrg";
 import ProtectedRoute from "./ProtectedRoute";

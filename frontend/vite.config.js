@@ -14,7 +14,7 @@ export default defineConfig({
     // ─── PWA PLUGIN (Silent Automatic Updates) ───
     VitePWA({
       registerType: "autoUpdate",
-      injectRegister: "auto",
+      injectRegister: null,
       includeAssets: ["ak-logo.png", "apple-touch-icon.png", "favicon-64.png"],
       manifest: {
         name: "AKSoftech Attendance Management System",

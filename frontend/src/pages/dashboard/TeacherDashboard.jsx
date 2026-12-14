@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from "react";
+import { useState, useMemo } from "react";
 import {
   Alert,
   Box,
@@ -11,28 +11,20 @@ import {
   Typography,
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
 
 import useAuth from "../../hooks/useAuth";
 import {
   useTeacherSummary,
   useTeacherDefaulters,
   useUpcomingHolidays,
-  dashboardKeys,
 } from "../../hooks/useDashboard";
 import HolidayBanner from "../../components/common/HolidayBanner";
+import GreetingHeader from "../../components/common/GreetingHeader";
 import TeacherQuickActions from "./components/TeacherQuickActions";
 import TeacherNotices from "./components/TeacherNotices";
 import TeacherExamProgress from "./components/TeacherExamProgress";
 import useThemeMode from "../../hooks/useThemeMode";
 import { appleTokens, cardSx, pillBtnSx } from "../../themes/appleTokens";
-
-const greetingText = () => {
-  const hour = new Date().getHours();
-  if (hour < 12) return "Good morning";
-  if (hour < 17) return "Good afternoon";
-  return "Good evening";
-};
 
 const getClassAccountLabel = (user) => {
   const lc = user?.linkedClass;
@@ -59,7 +51,7 @@ const SectionTitle = ({ children, action }) => {
 };
 
 /** Today's attendance: the main thing on this page. One card per class. */
-const AttendanceSection = ({ classes, onMark, classLabel, greeting, todayLabel }) => {
+const AttendanceSection = ({ classes, onMark }) => {
   const t = useTk();
   const rows = classes || [];
   const pending = rows.filter((c) => !c.isMarkedToday).length;
@@ -81,14 +73,13 @@ const AttendanceSection = ({ classes, onMark, classLabel, greeting, todayLabel }
             }}
           >
             <Box sx={{ minWidth: 0 }}>
-              <Typography sx={{ fontSize: { xs: "0.85rem", sm: "0.95rem" }, color: t.mute }}>{todayLabel}</Typography>
-              <Typography component="h1" sx={{ fontWeight: 700, fontSize: { xs: "1.7rem", sm: "2.1rem" }, letterSpacing: "-0.025em", lineHeight: 1.15, color: t.ink }}>
-                {greeting}, {classLabel || `${cls.name}${cls.section ? ` - ${cls.section}` : ""}`}
+              <Typography component="h2" sx={{ fontWeight: 700, fontSize: { xs: "1.3rem", sm: "1.6rem" }, letterSpacing: "-0.02em", lineHeight: 1.2, color: t.ink }}>
+                {cls.name}{cls.section ? ` - ${cls.section}` : ""}
               </Typography>
               <Box
                 sx={{
                   display: "inline-flex",
-                  mt: 1.5,
+                  mt: 1.25,
                   px: 1.75,
                   py: 0.6,
                   borderRadius: 999,
@@ -199,7 +190,6 @@ const ListPanel = ({ title, loading, empty, children, action }) => {
 const TeacherDashboard = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
-  const queryClient = useQueryClient();
 
   const [period, setPeriod] = useState("today");
 
@@ -209,21 +199,6 @@ const TeacherDashboard = () => {
 
   const t = useTk();
   const classLabel = useMemo(() => getClassAccountLabel(user), [user]);
-  const todayLabel = useMemo(
-    () =>
-      new Date().toLocaleDateString("en-IN", {
-        weekday: "long",
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      }),
-    [],
-  );
-
-  const handleRefresh = useCallback(async () => {
-    await queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
-  }, [queryClient]);
-
   const hasLinkedClass = Boolean(user?.linkedClass?._id || user?.linkedClass);
   const hasClasses = (summary?.totalClasses || 0) > 0;
   const isNonWorking = summary?.isHoliday || summary?.isNonWorkingDay;
@@ -240,15 +215,7 @@ const TeacherDashboard = () => {
     );
   } else if (!hasClasses) {
     attendanceArea = (
-      <Alert
-        severity="info"
-        sx={{ mb: 3 }}
-        action={
-          <Button color="inherit" size="small" onClick={handleRefresh}>
-            Refresh
-          </Button>
-        }
-      >
+      <Alert severity="info" sx={{ mb: 3 }}>
         Class data could not be loaded. The class may be archived or temporarily unavailable.
       </Alert>
     );
@@ -266,7 +233,7 @@ const TeacherDashboard = () => {
   } else {
     attendanceArea = (
       <>
-        <AttendanceSection classes={summary?.classBreakdown} onMark={goMark} classLabel={classLabel} greeting={greetingText()} todayLabel={todayLabel} />
+        <AttendanceSection classes={summary?.classBreakdown} onMark={goMark} />
         <SummaryStrip summary={summary} period={period} setPeriod={setPeriod} />
       </>
     );
@@ -276,6 +243,8 @@ const TeacherDashboard = () => {
 
   return (
     <Box sx={{ width: "100%", maxWidth: 1000, mx: "auto" }}>
+      <GreetingHeader name={classLabel} />
+
       <TeacherNotices />
 
       {attendanceArea}
