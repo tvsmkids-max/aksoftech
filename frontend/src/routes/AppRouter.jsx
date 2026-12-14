@@ -81,6 +81,8 @@ const ExamMyResultsPage = lazy(
   () => import("../pages/exams/ExamMyResultsPage"),
 );
 const ExamSectionPage = lazy(() => import("../pages/exams/ExamSectionPage"));
+const PricingPage = lazy(() => import("../pages/public/PricingPage"));
+const OwnerDemoRequestsPage = lazy(() => import("../pages/owner/OwnerDemoRequestsPage"));
 const OwnerShell = lazy(() => import("../pages/owner/OwnerShell"));
 const OwnerSchoolsPage = lazy(() => import("../pages/owner/OwnerSchoolsPage"));
 const OwnerPlatformPage = lazy(
@@ -156,6 +158,7 @@ const AppRouter = () => (
       <Routes>
         {/* ═══ PUBLIC ROUTES ═══ */}
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/pricing" element={<PricingPage />} />
         <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
         {/* ═══ PLATFORM OWNER (separate login, not a school user) ═══ */}
@@ -169,6 +172,7 @@ const AppRouter = () => (
           <Route path="schools" element={<OwnerSchoolsPage />} />
           <Route path="platform" element={<OwnerPlatformPage />} />
           <Route path="owners" element={<OwnerAccountsPage />} />
+          <Route path="demo-requests" element={<OwnerDemoRequestsPage />} />
           <Route path="account" element={<OwnerAccountPage />} />
         </Route>
         <Route

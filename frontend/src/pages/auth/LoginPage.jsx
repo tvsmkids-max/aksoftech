@@ -219,6 +219,9 @@ const FooterBar = ({ compact }) => (
     {compact && (
       <Typography sx={{ fontSize: 11.5, color: "#6B7280", lineHeight: 1.3 }}>
         Powered by AKSOFTECH - Software Solutions
+        <Box component="a" href="/pricing" sx={{ display: "block", mt: "3px", color: "#654EA3", fontWeight: 700, fontSize: 12 }}>
+          Pricing &amp; Demo
+        </Box>
       </Typography>
     )}
 
@@ -282,7 +285,8 @@ const FooterBar = ({ compact }) => (
           }}
         >
           © {new Date().getFullYear()} AKSOFTECH. All rights reserved.
-          &nbsp;|&nbsp; Privacy Policy &nbsp;·&nbsp; Terms &nbsp;·&nbsp; Support Desk
+          &nbsp;|&nbsp; Privacy Policy &nbsp;·&nbsp; Terms &nbsp;·&nbsp; Support Desk &nbsp;·&nbsp;
+          <Box component="a" href="/pricing" sx={{ color: "inherit", fontWeight: 700 }}>Pricing &amp; Demo</Box>
         </Typography>
       </>
     )}

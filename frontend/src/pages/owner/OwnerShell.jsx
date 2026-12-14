@@ -3,6 +3,7 @@ import { Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-route
 import { AppBar, Box, Button, Container, Stack, Toolbar, Typography, useMediaQuery, useTheme } from "@mui/material";
 import StoreOutlinedIcon from "@mui/icons-material/StoreOutlined";
 import PaletteOutlinedIcon from "@mui/icons-material/PaletteOutlined";
+import ContactPhoneOutlinedIcon from "@mui/icons-material/ContactPhoneOutlined";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import InitialsAvatar from "../../components/layout/InitialsAvatar";
 import ManageAccountsOutlinedIcon from "@mui/icons-material/ManageAccountsOutlined";
@@ -19,6 +20,7 @@ const TABS = [
   ["Schools", "/owner/schools"],
   ["Brand settings", "/owner/platform"],
   ["Owners", "/owner/owners"],
+  ["Demo requests", "/owner/demo-requests"],
   ["Account", "/owner/account"],
 ];
 
@@ -39,6 +41,7 @@ export default function OwnerShell() {
     { value: "/owner/schools", label: "Schools", icon: <StoreOutlinedIcon /> },
     { value: "/owner/platform", label: "Brand", icon: <PaletteOutlinedIcon /> },
     { value: "/owner/owners", label: "Owners", icon: <GroupsOutlinedIcon /> },
+    { value: "/owner/demo-requests", label: "Demos", icon: <ContactPhoneOutlinedIcon /> },
     { value: "profile", label: "Profile", icon: <InitialsAvatar name="Owner" size={26} /> },
   ];
   const active = pathname.startsWith("/owner/account") ? "profile" : tabs.find((x) => x.value !== "profile" && pathname.startsWith(x.value))?.value;

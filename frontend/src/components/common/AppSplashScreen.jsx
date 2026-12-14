@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { Box, Typography, Avatar, useTheme } from "@mui/material";
-import FormatQuoteRoundedIcon from "@mui/icons-material/FormatQuoteRounded";
 import useSchoolProfile from "../../hooks/useSchoolProfile";
-import { getDailyQuoteForUser } from "../../utils/quoteUtils";
 
 import usePlatformBrand from "../../hooks/usePlatformBrand";
 
@@ -29,7 +27,6 @@ const getTeacherSalutation = (user) => {
 
 /**
  * AppSplashScreen — Premium, animated loading screen
- * Shows educational quotes ONLY for Teachers (hidden for Admin)
  */
 const AppSplashScreen = ({ user, onComplete }) => {
   const theme = useTheme();
@@ -38,14 +35,10 @@ const AppSplashScreen = ({ user, onComplete }) => {
   const isDark = theme.palette.mode === "dark";
   const [isFadingOut, setIsFadingOut] = useState(false);
 
-  // Quote is active ONLY for Teachers (Not required for Admin)
   const isTeacher = user?.role === "teacher";
-  const { quote, author } =
-    isTeacher && user ? getDailyQuoteForUser(user) : { quote: "", author: "" };
 
   useEffect(() => {
-    // 3.5s for Teachers so they can read the quote; 1.8s for Admin
-    const duration = isTeacher ? 3500 : 1800;
+    const duration = 1800;
 
     const timer = setTimeout(() => {
       setIsFadingOut(true);
@@ -53,7 +46,7 @@ const AppSplashScreen = ({ user, onComplete }) => {
     }, duration);
 
     return () => clearTimeout(timer);
-  }, [onComplete, isTeacher]);
+  }, [onComplete]);
 
   return (
     <Box
@@ -122,67 +115,11 @@ const AppSplashScreen = ({ user, onComplete }) => {
             color: "text.secondary",
             fontWeight: 500,
             letterSpacing: "0.02em",
-            mb: isTeacher ? 4 : 2,
+            mb: 2,
           }}
         >
           Preparing your dashboard...
         </Typography>
-
-        {/* ── DAILY QUOTE BOX (TEACHER ONLY) ── */}
-        {isTeacher && quote && (
-          <Box
-            sx={{
-              p: 2.5,
-              borderRadius: 4,
-              bgcolor: isDark ? "rgba(255,255,255,0.04)" : "white",
-              border: "1px solid",
-              borderColor: isDark
-                ? "rgba(255,255,255,0.08)"
-                : "rgba(75, 56, 128,0.08)",
-              boxShadow: isDark ? "none" : "0 8px 24px rgba(75, 56, 128,0.04)",
-              position: "relative",
-              textAlign: "center",
-              width: "100%",
-            }}
-          >
-            <FormatQuoteRoundedIcon
-              sx={{
-                position: "absolute",
-                top: -12,
-                left: "50%",
-                transform: "translateX(-50%)",
-                fontSize: 28,
-                color: "primary.main",
-                bgcolor: isDark ? "#131317" : "#F5F5F7",
-                px: 0.5,
-              }}
-            />
-            <Typography
-              variant="body2"
-              sx={{
-                color: "text.primary",
-                fontStyle: "italic",
-                fontWeight: 600,
-                lineHeight: 1.5,
-                mb: 1,
-                fontSize: "0.88rem",
-              }}
-            >
-              "{quote}"
-            </Typography>
-            <Typography
-              variant="caption"
-              sx={{
-                color: "text.secondary",
-                fontWeight: 700,
-                textTransform: "uppercase",
-                letterSpacing: "0.05em",
-              }}
-            >
-              — {author}
-            </Typography>
-          </Box>
-        )}
 
         {/* Loading Dots */}
         <Box sx={{ display: "flex", gap: 1, mt: 3 }}>
