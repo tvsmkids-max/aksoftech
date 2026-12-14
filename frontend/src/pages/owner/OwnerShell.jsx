@@ -4,7 +4,7 @@ import { AppBar, Box, Button, Container, Stack, Toolbar, Typography, useMediaQue
 import StoreOutlinedIcon from "@mui/icons-material/StoreOutlined";
 import PaletteOutlinedIcon from "@mui/icons-material/PaletteOutlined";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
-import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
+import InitialsAvatar from "../../components/layout/InitialsAvatar";
 import ManageAccountsOutlinedIcon from "@mui/icons-material/ManageAccountsOutlined";
 import FloatingTabBar from "../../components/layout/FloatingTabBar";
 import ProfileSheet from "../../components/layout/ProfileSheet";
@@ -39,7 +39,7 @@ export default function OwnerShell() {
     { value: "/owner/schools", label: "Schools", icon: <StoreOutlinedIcon /> },
     { value: "/owner/platform", label: "Brand", icon: <PaletteOutlinedIcon /> },
     { value: "/owner/owners", label: "Owners", icon: <GroupsOutlinedIcon /> },
-    { value: "profile", label: "Profile", icon: <PersonOutlineIcon /> },
+    { value: "profile", label: "Profile", icon: <InitialsAvatar name="Owner" size={26} /> },
   ];
   const active = pathname.startsWith("/owner/account") ? "profile" : tabs.find((x) => x.value !== "profile" && pathname.startsWith(x.value))?.value;
   return (

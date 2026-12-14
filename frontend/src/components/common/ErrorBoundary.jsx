@@ -1,6 +1,7 @@
 import React from "react";
 import { Box, Typography, Button, Paper } from "@mui/material";
 import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
+import { isChunkError, reloadOnceForNewVersion } from "../../utils/lazyWithRetry";
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -12,6 +13,8 @@ class ErrorBoundary extends React.Component {
   }
   componentDidCatch(error, info) {
     console.error("ErrorBoundary:", error, info);
+    // A stale page after a new release: load the new version instead of showing an error.
+    if (isChunkError(error)) reloadOnceForNewVersion();
   }
   render() {
     if (this.state.hasError) {

@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from "react";
+import React, { useMemo } from "react";
 import {
   Box,
   Grid,
@@ -21,7 +21,6 @@ import {
   alpha,
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
 import TrendingUpOutlinedIcon from "@mui/icons-material/TrendingUpOutlined";
 import TrendingDownOutlinedIcon from "@mui/icons-material/TrendingDownOutlined";
 import TrendingFlatOutlinedIcon from "@mui/icons-material/TrendingFlatOutlined";
@@ -32,8 +31,6 @@ import PersonAddOutlinedIcon from "@mui/icons-material/PersonAddOutlined";
 import EventNoteOutlinedIcon from "@mui/icons-material/EventNoteOutlined";
 import TodayOutlinedIcon from "@mui/icons-material/TodayOutlined";
 import PeopleOutlinedIcon from "@mui/icons-material/PeopleOutlined";
-import ClassOutlinedIcon from "@mui/icons-material/ClassOutlined";
-import RefreshOutlinedIcon from "@mui/icons-material/RefreshOutlined";
 import ArrowForwardOutlinedIcon from "@mui/icons-material/ArrowForwardOutlined";
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
 import ScheduleOutlinedIcon from "@mui/icons-material/ScheduleOutlined";
@@ -46,10 +43,10 @@ import {
   useDashboardAlerts,
   useRecentActivity,
   useTodayStats,
-  dashboardKeys,
 } from "../../hooks/useDashboard";
 import WeeklyBackupBanner from "../../components/common/WeeklyBackupBanner";
 import HolidayBanner from "../../components/common/HolidayBanner";
+import GreetingHeader from "../../components/common/GreetingHeader";
 import AlertsCard from "./components/AlertsCard";
 import ActivityTimeline from "./components/ActivityTimeline";
 import { sortClasses } from "../../utils/classSort";
@@ -308,7 +305,6 @@ const AdminDashboard = () => {
   const { settings } = useSettings();
   const { isDark } = useThemeMode();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
@@ -317,21 +313,6 @@ const AdminDashboard = () => {
   const { data: activityData, isLoading: activityLoading } =
     useRecentActivity(8);
   const { data: todayStats, isLoading: todayLoading } = useTodayStats();
-
-  const [refreshing, setRefreshing] = React.useState(false);
-
-  const handleRefresh = useCallback(async () => {
-    setRefreshing(true);
-    await queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
-    setTimeout(() => setRefreshing(false), 600);
-  }, [queryClient]);
-
-  const greeting = () => {
-    const hour = new Date().getHours();
-    if (hour < 12) return "Good morning";
-    if (hour < 17) return "Good afternoon";
-    return "Good evening";
-  };
 
   const sessionName =
     settings?.activeSession?.name ||
@@ -363,83 +344,7 @@ const AdminDashboard = () => {
     >
       <WeeklyBackupBanner />
 
-      {/* Header */}
-      <Stack
-        direction="row"
-        justifyContent="space-between"
-        alignItems="center"
-        sx={{ mb: 2.5 }}
-        flexWrap="wrap"
-        gap={1}
-      >
-        <Stack direction="row" alignItems="center" spacing={1} flexWrap="wrap">
-          <Typography
-            sx={{
-              fontWeight: 700,
-              fontSize: { xs: "1.6rem", sm: "2rem" },
-              letterSpacing: "-0.025em",
-            }}
-          >
-            {greeting()}, {user?.name?.split(" ")[0]}
-          </Typography>
-          {sessionName && (
-            <Chip
-              label={sessionName}
-              size="small"
-              sx={{
-                height: 24,
-                fontWeight: 700,
-                fontSize: "0.7rem",
-                bgcolor: isDark ? alpha("#F59E0B", 0.12) : "#FFF7ED",
-                color: isDark ? "#FCD34D" : "#B45309",
-                border: "1px solid",
-                borderColor: isDark ? alpha("#F59E0B", 0.25) : "#FED7AA",
-              }}
-            />
-          )}
-          <Chip
-            label={new Date().toLocaleDateString("en-IN", {
-              weekday: "short",
-              day: "numeric",
-              month: "short",
-              year: "numeric",
-            })}
-            size="small"
-            sx={{
-              height: 24,
-              fontWeight: 700,
-              fontSize: "0.7rem",
-              bgcolor: isDark ? alpha("#9B85DE", 0.12) : "#EFEAF8",
-              color: isDark ? "#C4B5F0" : "#654EA3",
-            }}
-          />
-        </Stack>
-        <Button
-          size="small"
-          startIcon={
-            <RefreshOutlinedIcon
-              sx={{
-                fontSize: 16,
-                animation: refreshing ? "spin 0.8s linear infinite" : "none",
-                "@keyframes spin": {
-                  from: { transform: "rotate(0deg)" },
-                  to: { transform: "rotate(360deg)" },
-                },
-              }}
-            />
-          }
-          onClick={handleRefresh}
-          disabled={refreshing}
-          sx={{
-            fontWeight: 700,
-            fontSize: "0.75rem",
-            textTransform: "none",
-            color: "text.secondary",
-          }}
-        >
-          Refresh
-        </Button>
-      </Stack>
+      <GreetingHeader name={user?.name?.split(" ")[0]} />
 
       {todayLoading && !todayStats ? (
         <Box sx={{ textAlign: "center", py: 6 }}>

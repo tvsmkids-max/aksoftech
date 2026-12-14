@@ -1,6 +1,7 @@
-import { Avatar, Box, Button, Divider, Drawer, Stack, Switch, Typography } from "@mui/material";
+import { Box, Button, Divider, Drawer, Stack, Switch, Typography } from "@mui/material";
 import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
 import LogoutOutlinedIcon from "@mui/icons-material/LogoutOutlined";
+import InitialsAvatar from "./InitialsAvatar";
 import useThemeMode from "../../hooks/useThemeMode";
 import { appleTokens } from "../../themes/appleTokens";
 
@@ -8,7 +9,6 @@ import { appleTokens } from "../../themes/appleTokens";
 const ProfileSheet = ({ open, onClose, name, role, rows = [], extra = null, onSignOut }) => {
   const { isDark, toggleTheme } = useThemeMode();
   const t = appleTokens(isDark);
-  const initials = String(name || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
 
   return (
     <Drawer
@@ -19,7 +19,7 @@ const ProfileSheet = ({ open, onClose, name, role, rows = [], extra = null, onSi
     >
       <Box sx={{ width: 36, height: 4, borderRadius: 2, bgcolor: "divider", mx: "auto", mt: 1.25, mb: 2 }} />
       <Stack alignItems="center" spacing={0.75} sx={{ px: 2.5, pb: 2 }}>
-        <Avatar sx={{ width: 64, height: 64, fontSize: "1.4rem", fontWeight: 700, bgcolor: t.brand, color: "#fff" }}>{initials}</Avatar>
+        <InitialsAvatar name={name} size={64} />
         <Typography fontWeight={800} sx={{ fontSize: "1.1rem", textAlign: "center" }}>{name || "Account"}</Typography>
         <Typography variant="caption" sx={{ color: t.brand, bgcolor: t.brandSoft, px: 1.25, py: 0.25, borderRadius: 99, fontWeight: 700 }}>
           {role}
