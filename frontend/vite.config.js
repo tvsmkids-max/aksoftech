@@ -7,9 +7,21 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Unique id of this build. The app compares it with /version.json to know a newer release exists.
+const BUILD_ID = Date.now().toString(36);
+
+const versionFile = () => ({
+  name: "emit-version-json",
+  generateBundle() {
+    this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify({ build: BUILD_ID }) });
+  },
+});
+
 export default defineConfig({
+  define: { __APP_BUILD__: JSON.stringify(BUILD_ID) },
   plugins: [
     react(),
+    versionFile(),
 
     // ─── PWA PLUGIN (Silent Automatic Updates) ───
     VitePWA({
@@ -61,8 +73,9 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff,woff2}"],
+        globIgnores: ["version.json"],
         navigateFallback: "/index.html",
-        navigateFallbackDenylist: [/^\/api/],
+        navigateFallbackDenylist: [/^\/api/, /^\/version\.json/],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true, // ✅ Immediately take over without asking
