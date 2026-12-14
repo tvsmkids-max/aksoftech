@@ -1,275 +1,113 @@
-import {
-  Paper,
-  Box,
-  Stack,
-  Typography,
-  Chip,
-  useTheme,
-  alpha,
-} from "@mui/material";
+import { Box, Stack, Typography, useTheme } from "@mui/material";
 import BeachAccessOutlinedIcon from "@mui/icons-material/BeachAccessOutlined";
 import WbSunnyOutlinedIcon from "@mui/icons-material/WbSunnyOutlined";
-import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
+import { appleTokens, cardSx } from "../../themes/appleTokens";
 
 /**
- * Reusable Holiday/Non-Working Day banner
- *
- * Props:
- *   - isHoliday: boolean (true = holiday, false = non-working like Sunday)
- *   - holiday: { name, type, description } (if isHoliday)
- *   - today: { date, dayName } (always present)
- *   - nextWorkingDay: { date, dayName, label }
- *   - compact: boolean (smaller version)
+ * Holiday / non-working day card.
+ *   isHoliday: true = declared holiday, false = weekly off
+ *   holiday: { name, type, description }
+ *   today: { date, dayName }
+ *   nextWorkingDay: { date, dayName, label }
+ *   compact: smaller single-row version
  */
-const HolidayBanner = ({
-  isHoliday,
-  holiday,
-  today,
-  nextWorkingDay,
-  compact = false,
-}) => {
-  const theme = useTheme();
-  const isDark = theme.palette.mode === "dark";
+const HolidayBanner = ({ isHoliday, holiday, today, nextWorkingDay, compact = false }) => {
+  const isDark = useTheme().palette.mode === "dark";
+  const t = appleTokens(isDark);
 
-  // Determine colors and content based on type
-  const isHolidayType = isHoliday;
+  const tone = isHoliday ? "#34C759" : "#0A84FF";
+  const Icon = isHoliday ? BeachAccessOutlinedIcon : WbSunnyOutlinedIcon;
+  const title = isHoliday ? holiday?.name || "Holiday" : today?.dayName || "Weekly off";
+  const kind = isHoliday ? holiday?.type || "Holiday" : "Non-working day";
+  const message = isHoliday
+    ? holiday?.description || "No attendance required today."
+    : "No attendance required today. Enjoy your day off!";
 
-  const config = isHolidayType
-    ? {
-        color: "#16A34A",
-        colorDark: "#4ADE80",
-        bg: isDark ? alpha("#16A34A", 0.12) : "#F0FDF4",
-        border: isDark ? alpha("#16A34A", 0.35) : "#BBF7D0",
-        icon: BeachAccessOutlinedIcon,
-        emoji: "🏖️",
-        title: (holiday?.name || "Holiday").toUpperCase(),
-        subtitle: holiday?.type || "Holiday",
-        message:
-          holiday?.description ||
-          `Happy ${holiday?.name || "Holiday"}! No attendance required today.`,
-      }
-    : {
-        color: "#0EA5E9",
-        colorDark: "#38BDF8",
-        bg: isDark ? alpha("#0EA5E9", 0.12) : "#F0F9FF",
-        border: isDark ? alpha("#0EA5E9", 0.35) : "#BAE6FD",
-        icon: WbSunnyOutlinedIcon,
-        emoji: "🌤️",
-        title: (today?.dayName || "Weekend").toUpperCase(),
-        subtitle: "Non-working Day",
-        message: "No attendance required today. Enjoy your day off!",
-      };
+  const dateText = today?.date
+    ? new Date(today.date).toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
+    : "";
 
-  const Icon = config.icon;
-  const primaryColor = isDark ? config.colorDark : config.color;
+  const tile = (size, icon) => (
+    <Box
+      sx={{
+        width: size,
+        height: size,
+        borderRadius: `${Math.round(size * 0.3)}px`,
+        bgcolor: tone,
+        color: "#fff",
+        display: "grid",
+        placeItems: "center",
+        flexShrink: 0,
+        "& svg": { fontSize: Math.round(size * 0.52) },
+      }}
+    >
+      {icon}
+    </Box>
+  );
 
-  const formatDate = (dateStr) => {
-    if (!dateStr) return "";
-    return new Date(dateStr).toLocaleDateString("en-IN", {
-      weekday: "long",
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
-  };
-
-  // ═══════════════════════════════════════════════════════════════
-  //  COMPACT VARIANT (for smaller spaces)
-  // ═══════════════════════════════════════════════════════════════
   if (compact) {
     return (
-      <Paper
-        sx={{
-          p: 1.5,
-          borderRadius: 2,
-          border: "1px solid",
-          borderColor: config.border,
-          bgcolor: config.bg,
-          display: "flex",
-          alignItems: "center",
-          gap: 1.5,
-        }}
-      >
-        <Icon sx={{ fontSize: 24, color: primaryColor, flexShrink: 0 }} />
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography
-            variant="body2"
-            fontWeight={700}
-            sx={{ color: primaryColor, fontSize: "0.85rem" }}
-          >
-            {config.emoji} {config.title}
-          </Typography>
-          <Typography
-            variant="caption"
-            sx={{ fontSize: "0.7rem", color: "text.secondary" }}
-          >
-            {config.subtitle} · {formatDate(today?.date)}
+      <Box sx={{ ...cardSx(t), p: 1.5, display: "flex", alignItems: "center", gap: 1.5 }}>
+        {tile(40, <Icon />)}
+        <Box sx={{ minWidth: 0 }}>
+          <Typography noWrap sx={{ fontWeight: 700, fontSize: "0.92rem", color: t.ink }}>{title}</Typography>
+          <Typography noWrap sx={{ fontSize: "0.75rem", color: t.mute }}>
+            {kind}{dateText ? ` · ${dateText}` : ""}
           </Typography>
         </Box>
-      </Paper>
+      </Box>
     );
   }
 
-  // ═══════════════════════════════════════════════════════════════
-  //  FULL VARIANT (default)
-  // ═══════════════════════════════════════════════════════════════
   return (
-    <Paper
-      sx={{
-        p: { xs: 2.5, sm: 3.5 },
-        borderRadius: 2.5,
-        border: "1px solid",
-        borderColor: config.border,
-        background: config.bg,
-        position: "relative",
-        overflow: "hidden",
-      }}
-    >
-      {/* Decorative background emoji */}
-      <Box
-        sx={{
-          position: "absolute",
-          right: { xs: -20, sm: -10 },
-          top: { xs: -20, sm: -10 },
-          fontSize: { xs: 120, sm: 160 },
-          opacity: 0.05,
-          pointerEvents: "none",
-          userSelect: "none",
-        }}
-      >
-        {config.emoji}
-      </Box>
-
-      <Stack spacing={2} sx={{ position: "relative", zIndex: 1 }}>
-        {/* Header row */}
-        <Stack direction="row" alignItems="center" spacing={2}>
-          <Box
-            sx={{
-              width: { xs: 50, sm: 64 },
-              height: { xs: 50, sm: 64 },
-              borderRadius: "50%",
-              bgcolor: isDark ? alpha(config.color, 0.2) : "white",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flexShrink: 0,
-              boxShadow: `0 4px 12px ${alpha(config.color, 0.25)}`,
-            }}
+    <Box sx={{ ...cardSx(t), p: { xs: 2.25, sm: 3 } }}>
+      <Stack direction="row" spacing={2} alignItems="center">
+        {tile(56, <Icon />)}
+        <Box sx={{ minWidth: 0, flex: 1 }}>
+          <Typography
+            component="h2"
+            sx={{ fontWeight: 700, fontSize: { xs: "1.25rem", sm: "1.55rem" }, letterSpacing: "-0.02em", lineHeight: 1.15, color: t.ink, wordBreak: "break-word" }}
           >
-            <Icon
-              sx={{
-                fontSize: { xs: 28, sm: 36 },
-                color: primaryColor,
-              }}
-            />
-          </Box>
-
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Stack
-              direction="row"
-              alignItems="center"
-              spacing={1}
-              flexWrap="wrap"
-              useFlexGap
-              sx={{ mb: 0.5 }}
-            >
-              <Typography
-                variant="h5"
-                fontWeight={700}
-                sx={{
-                  color: primaryColor,
-                  fontSize: { xs: "1.15rem", sm: "1.5rem" },
-                  lineHeight: 1.1,
-                }}
-              >
-                {config.emoji} {config.title}
-              </Typography>
-              <Chip
-                label={config.subtitle}
-                size="small"
-                sx={{
-                  fontWeight: 700,
-                  height: 22,
-                  fontSize: "0.65rem",
-                  bgcolor: isDark ? alpha(config.color, 0.25) : "white",
-                  color: primaryColor,
-                  border: "1px solid",
-                  borderColor: config.border,
-                }}
-              />
-            </Stack>
-            <Stack
-              direction="row"
-              alignItems="center"
-              spacing={0.75}
-              sx={{ color: "text.secondary" }}
-            >
-              <CalendarMonthOutlinedIcon sx={{ fontSize: 14 }} />
-              <Typography
-                variant="caption"
-                fontWeight={700}
-                sx={{ fontSize: "0.75rem" }}
-              >
-                {formatDate(today?.date)}
-              </Typography>
-            </Stack>
-          </Box>
-        </Stack>
-
-        {/* Message */}
-        <Typography
-          variant="body2"
+            {title}
+          </Typography>
+          {dateText && <Typography sx={{ fontSize: "0.85rem", color: t.mute, mt: 0.25 }}>{dateText}</Typography>}
+        </Box>
+        <Box
           sx={{
-            fontSize: { xs: "0.85rem", sm: "0.9rem" },
-            color: "text.primary",
-            fontWeight: 500,
-            lineHeight: 1.5,
-            pl: { sm: 10 },
+            display: { xs: "none", sm: "inline-flex" },
+            px: 1.5,
+            py: 0.5,
+            borderRadius: 999,
+            fontSize: "0.78rem",
+            fontWeight: 700,
+            color: tone,
+            bgcolor: isDark ? "rgba(255,255,255,0.08)" : `${tone}1A`,
           }}
         >
-          {config.message}
-        </Typography>
-
-        {/* Next working day */}
-        {nextWorkingDay && (
-          <Box
-            sx={{
-              mt: 1,
-              pt: 2,
-              borderTop: "1px dashed",
-              borderColor: config.border,
-              pl: { sm: 10 },
-            }}
-          >
-            <Stack direction="row" alignItems="center" spacing={1}>
-              <EventAvailableOutlinedIcon
-                sx={{
-                  fontSize: 18,
-                  color: primaryColor,
-                }}
-              />
-              <Typography
-                variant="caption"
-                sx={{
-                  fontSize: "0.75rem",
-                  color: "text.secondary",
-                  fontWeight: 600,
-                }}
-              >
-                Next working day:{" "}
-                <Box
-                  component="span"
-                  sx={{ fontWeight: 700, color: primaryColor }}
-                >
-                  {nextWorkingDay.label || nextWorkingDay.dayName}
-                </Box>
-              </Typography>
-            </Stack>
-          </Box>
-        )}
+          {kind}
+        </Box>
       </Stack>
-    </Paper>
+
+      <Typography sx={{ mt: 2, fontSize: "0.95rem", color: t.ink, lineHeight: 1.5 }}>{message}</Typography>
+
+      {nextWorkingDay && (
+        <Stack
+          direction="row"
+          spacing={1}
+          alignItems="center"
+          sx={{ mt: 2, px: 1.5, py: 1, borderRadius: "14px", bgcolor: t.page, width: "fit-content", maxWidth: "100%" }}
+        >
+          <EventAvailableOutlinedIcon sx={{ fontSize: 18, color: tone }} />
+          <Typography sx={{ fontSize: "0.82rem", color: t.mute }}>
+            Next working day{" "}
+            <Box component="span" sx={{ fontWeight: 700, color: t.ink }}>
+              {nextWorkingDay.label || nextWorkingDay.dayName}
+            </Box>
+          </Typography>
+        </Stack>
+      )}
+    </Box>
   );
 };
 
