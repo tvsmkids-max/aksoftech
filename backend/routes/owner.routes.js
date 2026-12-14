@@ -8,6 +8,7 @@ const { sendResponse } = require("../utils/apiResponse");
 const { authenticateOwner } = require("../middlewares/ownerAuth.middleware");
 const ownerService = require("../services/owner.service");
 const platformService = require("../services/platform.service");
+const demoRequestService = require("../services/demoRequest.service");
 const schoolService = require("../services/school.service");
 const mongoose = require("mongoose");
 
@@ -46,6 +47,28 @@ router.post(
   asyncHandler(async (req, res) => {
     const token = await ownerService.changePassword(req.owner._id, req.body || {});
     return sendResponse(res).success({ message: "Password changed", data: { token } });
+  }),
+);
+
+// ── Demo requests from the public Pricing page ──
+router.get(
+  "/demo-requests",
+  asyncHandler(async (req, res) =>
+    sendResponse(res).success({ message: "OK", data: await demoRequestService.list(req.query) }),
+  ),
+);
+router.patch(
+  "/demo-requests/:id",
+  okId,
+  asyncHandler(async (req, res) => {
+    try {
+      const data = await demoRequestService.setStatus(req.params.id, req.body?.status);
+      return sendResponse(res).success({ message: "Updated", data });
+    } catch (err) {
+      if (err.statusCode === 400) return sendResponse(res).badRequest({ message: err.message });
+      if (err.statusCode === 404) return sendResponse(res).notFound({ message: err.message });
+      throw err;
+    }
   }),
 );
 

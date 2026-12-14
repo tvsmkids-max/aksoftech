@@ -27,6 +27,7 @@ const examRoutes = require("./exam.routes");
 const ownerRoutes = require("./owner.routes");
 const platformRoutes = require("./platform.routes");
 const schoolRoutes = require("./school.routes");
+const publicRoutes = require("./public.routes");
 
 router.use("/auth", authRoutes);
 router.use("/sessions", sessionRoutes);
@@ -52,6 +53,7 @@ router.use("/users", userRoutes);
 router.use("/exams", examRoutes);
 router.use("/owner", ownerRoutes);
 router.use("/platform", platformRoutes);
+router.use("/public", publicRoutes);
 
 router.get("/health", (req, res) => {
   const { getConnectionStatus } = require("../config/db");

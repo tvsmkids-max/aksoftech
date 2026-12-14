@@ -70,6 +70,8 @@ const ownerApi = {
   setSchoolUserActive: (id, uid, isActive) => http.patch(`/schools/${id}/users/${uid}/status`, { isActive }),
   resetSchoolUserPassword: (id, uid, password) => http.post(`/schools/${id}/users/${uid}/reset-password`, { password }),
   deleteSchoolUser: (id, uid, confirmName) => http.delete(`/schools/${id}/users/${uid}`, { data: { confirmName } }),
+  listDemoRequests: (params) => http.get("/demo-requests", { params }),
+  setDemoRequestStatus: (id, status) => http.patch(`/demo-requests/${id}`, { status }),
   setSchoolStatus: (id, status) => http.patch(`/schools/${id}/status`, { status }),
 };
 
