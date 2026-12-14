@@ -38,7 +38,7 @@ if ("serviceWorker" in navigator) {
     onRegisteredSW(_url, reg) {
       if (!reg) return;
       const check = () => reg.update().catch(() => {});
-      setInterval(check, 2 * 60 * 1000);
+      setInterval(check, 10 * 60 * 1000);
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible") check();
       });
