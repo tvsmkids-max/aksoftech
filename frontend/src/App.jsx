@@ -6,7 +6,7 @@ import { AuthProvider } from "./contexts/AuthContext";
 import { SettingsProvider } from "./contexts/SettingsContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import PWAInstallPrompt from "./components/common/PWAInstallPrompt";
-import UpdateNotifier from "./components/common/UpdateNotifier";
+import DailyRefresh from "./components/common/DailyRefresh";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -34,7 +34,7 @@ const App = () => (
               <AppRouter />
               {/* ─── PWA Components ─── */}
               <PWAInstallPrompt />
-              <UpdateNotifier />
+              <DailyRefresh />
             </SettingsProvider>
           </AuthProvider>
         </SnackbarProvider>

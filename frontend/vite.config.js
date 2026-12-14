@@ -77,8 +77,8 @@ export default defineConfig({
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/api/, /^\/version\.json/],
         cleanupOutdatedCaches: true,
-        clientsClaim: true,
-        skipWaiting: true, // ✅ Immediately take over without asking
+        clientsClaim: false, // open pages keep running; the new version applies on next open
+        skipWaiting: true,
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         runtimeCaching: [
           {

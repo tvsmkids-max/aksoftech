@@ -35,27 +35,49 @@ export const isNewVersionAvailable = async () => {
   }
 };
 
-// Check now, every `everyMs`, and each time the app returns to the screen / network.
-export const watchForNewVersion = (onNewVersion, everyMs = 10 * 60 * 1000) => {
-  let found = false;
-  const check = async () => {
-    if (found || document.visibilityState === "hidden") return;
-    if (await isNewVersionAvailable()) {
-      found = true;
-      onNewVersion();
+const DAY = 24 * 60 * 60 * 1000;
+const KEY = "sams_last_refresh";
+
+const readLast = () => {
+  try {
+    return Number(localStorage.getItem(KEY) || 0);
+  } catch {
+    return 0;
+  }
+};
+const writeLast = () => {
+  try {
+    localStorage.setItem(KEY, String(Date.now()));
+  } catch {
+    /* storage blocked: skip */
+  }
+};
+
+// Quiet daily refresh: at most once every 24 hours, only when a newer release exists,
+// the app has just come back on screen, and nobody is typing in a form.
+// Everything else updates on its own the next time the app is opened.
+export const watchDailyRefresh = () => {
+  let running = false;
+  const run = async () => {
+    if (running || document.visibilityState !== "visible") return;
+    if (Date.now() - readLast() < DAY) return;
+    if (isBusyPage()) return;
+    running = true;
+    try {
+      if (await isNewVersionAvailable()) {
+        writeLast();
+        await hardRefresh();
+      }
+    } finally {
+      running = false;
     }
   };
-  const timer = setInterval(check, everyMs);
-  const onVisible = () => document.visibilityState === "visible" && check();
-  document.addEventListener("visibilitychange", onVisible);
-  window.addEventListener("online", check);
-  window.addEventListener("focus", check);
-  check();
+  document.addEventListener("visibilitychange", run);
+  window.addEventListener("online", run);
+  run();
   return () => {
-    clearInterval(timer);
-    document.removeEventListener("visibilitychange", onVisible);
-    window.removeEventListener("online", check);
-    window.removeEventListener("focus", check);
+    document.removeEventListener("visibilitychange", run);
+    window.removeEventListener("online", run);
   };
 };
 
