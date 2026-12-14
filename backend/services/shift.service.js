@@ -5,6 +5,7 @@ const Class = require("../models/Class.model");
 const { createAuditLog } = require("../middlewares/audit.middleware");
 const logger = require("../utils/logger");
 const { oid, oidList } = require("../utils/safeId");
+const { checkShift } = require("../utils/classLevel");
 
 const throwError = (message, statusCode = 400) => {
   throw Object.assign(new Error(message), { statusCode });
@@ -34,6 +35,9 @@ class ShiftService {
     if (targetClass.isArchived) {
       throwError("Cannot shift to an archived class", 400);
     }
+
+    const rule = checkShift(sourceClass.name, targetClass.name);
+    if (!rule.ok) throwError(rule.reason, 400);
 
     const studentFilter = {
       class: sourceClassId,
@@ -138,6 +142,9 @@ class ShiftService {
 
     const sourceClass = await Class.findById(sourceClassId).lean();
     if (!sourceClass) throwError("Source class not found", 404);
+
+    const rule = checkShift(sourceClass.name, targetClass.name);
+    if (!rule.ok) throwError(rule.reason, 400);
 
     const students = await Student.find({
       _id: { $in: studentIds },

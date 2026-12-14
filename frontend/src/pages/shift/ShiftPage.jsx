@@ -19,6 +19,12 @@ import {
   TextField,
   InputAdornment,
   InputLabel,
+  Checkbox,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Alert,
   useTheme,
   alpha,
 } from "@mui/material";
@@ -28,6 +34,7 @@ import SearchIcon from "@mui/icons-material/Search";
 import { useClasses, useStudentList } from "../../hooks/useStudents";
 import { useShiftExecute } from "../../hooks/useShift";
 import { formatScholarNo } from "../../utils/formatters";
+import { checkShift } from "../../utils/classLevel";
 
 // ═══════════════════════════════════════════════════════════════════
 //  UI/UX CONSTANTS & HELPERS
@@ -61,6 +68,12 @@ const ShiftPage = () => {
   // ─── Row-Level Target States ───
   const [rowTargets, setRowTargets] = useState({});
   const [updatingId, setUpdatingId] = useState(null);
+
+  // ─── Bulk selection ───
+  const [selected, setSelected] = useState(() => new Set());
+  const [bulkTarget, setBulkTarget] = useState("");
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [bulkBusy, setBulkBusy] = useState(false);
 
   // ─── Derived Data ───
   const uniqueGrades = useMemo(() => {
@@ -101,6 +114,81 @@ const ShiftPage = () => {
 
     return list.sort((a, b) => (a.name || "").localeCompare(b.name || ""));
   }, [allStudents, activeGrade, filterSection, search]);
+
+  // Selection only counts students that are visible right now.
+  const selectedStudents = useMemo(
+    () => displayStudents.filter((st) => selected.has(st._id)),
+    [displayStudents, selected],
+  );
+  const allVisibleSelected =
+    displayStudents.length > 0 && selectedStudents.length === displayStudents.length;
+
+  const toggleOne = (id) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const toggleAll = () =>
+    setSelected(allVisibleSelected ? new Set() : new Set(displayStudents.map((st) => st._id)));
+
+  // Classes every selected student may move to (one step up/down, or another section).
+  const bulkTargets = useMemo(() => {
+    if (!selectedStudents.length) return [];
+    return classes.filter(
+      (c) =>
+        !c.isArchived &&
+        selectedStudents.every(
+          (st) => st.class?._id !== c._id && checkShift(st.class?.name, c.name).ok,
+        ),
+    );
+  }, [classes, selectedStudents]);
+
+  const bulkTargetClass = bulkTargets.find((c) => c._id === bulkTarget);
+
+  const runBulkShift = async () => {
+    if (!bulkTargetClass) return;
+    setBulkBusy(true);
+    const groups = new Map();
+    selectedStudents.forEach((st) => {
+      const key = st.class._id;
+      groups.set(key, [...(groups.get(key) || []), st._id]);
+    });
+    let shifted = 0;
+    let conflicts = 0;
+    let failedGroups = 0;
+    for (const [sourceClassId, studentIds] of groups) {
+      try {
+        const res = await executeMutation.mutateAsync({
+          sourceClassId,
+          targetClassId: bulkTargetClass._id,
+          studentIds,
+        });
+        const r = res?.data?.data || res?.data || {};
+        shifted += r.shifted || 0;
+        conflicts += r.conflicts || 0;
+      } catch (err) {
+        failedGroups += 1;
+        enqueueSnackbar(err.response?.data?.message || "Some students could not be moved", { variant: "error" });
+      }
+    }
+    setBulkBusy(false);
+    setConfirmOpen(false);
+    if (shifted) {
+      enqueueSnackbar(
+        `${shifted} student${shifted === 1 ? "" : "s"} moved to ${bulkTargetClass.name} - ${bulkTargetClass.section}` +
+          (conflicts ? `. ${conflicts} skipped (same scholar number already there)` : ""),
+        { variant: "success" },
+      );
+    }
+    if (!failedGroups) {
+      setSelected(new Set());
+      setBulkTarget("");
+    }
+    refetch();
+  };
 
   // ─── Handlers ───
   const handleTargetGradeChange = (studentId, newGrade) => {
@@ -300,6 +388,51 @@ const ShiftPage = () => {
         </Stack>
       </Paper>
 
+      {/* ─── BULK MOVE BAR ─── */}
+      {selectedStudents.length > 0 && (
+        <Paper
+          elevation={0}
+          sx={{
+            position: "sticky",
+            top: { xs: 56, md: 64 },
+            zIndex: 5,
+            p: 1.5,
+            mb: 2,
+            borderRadius: 2,
+            border: "1px solid",
+            borderColor: "primary.main",
+            bgcolor: "background.paper",
+          }}
+        >
+          <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems={{ sm: "center" }}>
+            <Typography fontWeight={700} sx={{ fontSize: "0.9rem", flex: 1 }}>
+              {selectedStudents.length} selected
+              <Button size="small" onClick={() => setSelected(new Set())} sx={{ ml: 1, textTransform: "none" }}>
+                Clear
+              </Button>
+            </Typography>
+            <FormControl size="small" sx={{ minWidth: 220 }} disabled={!bulkTargets.length}>
+              <InputLabel>Move to</InputLabel>
+              <Select label="Move to" value={bulkTargetClass ? bulkTarget : ""} onChange={(e) => setBulkTarget(e.target.value)}>
+                {bulkTargets.map((c) => (
+                  <MenuItem key={c._id} value={c._id}>
+                    {c.name} - {c.section}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <Button variant="contained" disabled={!bulkTargetClass} onClick={() => setConfirmOpen(true)} sx={{ textTransform: "none", fontWeight: 700 }}>
+              Move students
+            </Button>
+          </Stack>
+          {!bulkTargets.length && (
+            <Typography variant="caption" color="error" sx={{ display: "block", mt: 0.75 }}>
+              No class suits every selected student. Students can only move one class up or down, so select students of the same class.
+            </Typography>
+          )}
+        </Paper>
+      )}
+
       {/* ─── PROFESSIONAL DATA TABLE ─── */}
       <Paper
         elevation={0}
@@ -324,6 +457,15 @@ const ShiftPage = () => {
           >
             <TableHead>
               <TableRow>
+                <TableCell sx={{ ...headSx, width: 44, px: 1 }} padding="checkbox">
+                  <Checkbox
+                    size="small"
+                    checked={allVisibleSelected}
+                    indeterminate={selectedStudents.length > 0 && !allVisibleSelected}
+                    onChange={toggleAll}
+                    inputProps={{ "aria-label": "Select all students" }}
+                  />
+                </TableCell>
                 <TableCell sx={headSx}>Student Details</TableCell>
                 <TableCell sx={headSx}>Current Class</TableCell>
                 <TableCell sx={headSx}>Target Class</TableCell>
@@ -336,13 +478,13 @@ const ShiftPage = () => {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={5} align="center" sx={{ py: 6 }}>
+                  <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
                     <CircularProgress size={28} />
                   </TableCell>
                 </TableRow>
               ) : displayStudents.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={5} align="center" sx={{ py: 6 }}>
+                  <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
                     <Typography
                       color="text.secondary"
                       fontWeight={500}
@@ -370,6 +512,15 @@ const ShiftPage = () => {
                         },
                       }}
                     >
+                      <TableCell sx={{ ...cellStyle, px: 1 }} padding="checkbox">
+                        <Checkbox
+                          size="small"
+                          checked={selected.has(student._id)}
+                          onChange={() => toggleOne(student._id)}
+                          inputProps={{ "aria-label": `Select ${student.name}` }}
+                        />
+                      </TableCell>
+
                       {/* STICKY COLUMN */}
                       <TableCell sx={cellStyle}>
                         <Typography
@@ -437,15 +588,17 @@ const ShiftPage = () => {
                             >
                               <em>Select Class</em>
                             </MenuItem>
-                            {uniqueGrades.map((g) => (
-                              <MenuItem
-                                key={g}
-                                value={g}
-                                sx={{ fontSize: "0.8rem" }}
-                              >
-                                {g}
-                              </MenuItem>
-                            ))}
+                            {uniqueGrades
+                              .filter((g) => checkShift(student.class?.name, g).ok)
+                              .map((g) => (
+                                <MenuItem
+                                  key={g}
+                                  value={g}
+                                  sx={{ fontSize: "0.8rem" }}
+                                >
+                                  {g}
+                                </MenuItem>
+                              ))}
                           </Select>
                         </FormControl>
                       </TableCell>
@@ -537,6 +690,24 @@ const ShiftPage = () => {
           </Table>
         </TableContainer>
       </Paper>
+
+      <Dialog open={confirmOpen} onClose={() => !bulkBusy && setConfirmOpen(false)} fullWidth maxWidth="xs">
+        <DialogTitle>Move {selectedStudents.length} student{selectedStudents.length === 1 ? "" : "s"}?</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" sx={{ mb: 1.5 }}>
+            They will move to <b>{bulkTargetClass?.name} - {bulkTargetClass?.section}</b>. Attendance and exam marks already recorded stay as they are.
+          </Typography>
+          <Alert severity="info" sx={{ fontSize: "0.8rem" }}>
+            Students with the same scholar number in the new class are skipped.
+          </Alert>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={() => setConfirmOpen(false)} disabled={bulkBusy}>Cancel</Button>
+          <Button variant="contained" onClick={runBulkShift} disabled={bulkBusy}>
+            {bulkBusy ? <CircularProgress size={18} color="inherit" /> : "Move"}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 };
