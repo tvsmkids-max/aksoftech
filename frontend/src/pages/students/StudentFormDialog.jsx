@@ -9,6 +9,7 @@ import {
   MenuItem,
   Grid,
   FormControl,
+  FormHelperText,
   InputLabel,
   Select,
   CircularProgress,
@@ -21,6 +22,7 @@ import * as yup from "yup";
 import { useSnackbar } from "notistack";
 import studentApi from "../../api/studentApi";
 import useSessions from "../../hooks/useSessions";
+import useAuth from "../../hooks/useAuth";
 
 // ═══════════════════════════════════════════════════════════════════
 //  VALIDATION SCHEMAS (Unfailing & Rigid)
@@ -79,6 +81,9 @@ const StudentFormDialog = ({
   const [submitting, setSubmitting] = useState(false);
 
   const isEdit = !!editingStudent;
+  const { user: authUser } = useAuth();
+  // Class accounts (teachers) cannot change a student's class. Only the admin can, via Class Shift.
+  const classLocked = authUser?.role === "class";
 
   const {
     control,
@@ -434,13 +439,16 @@ const StudentFormDialog = ({
                 render={({ field }) => (
                   <FormControl fullWidth size="small" error={!!errors.class}>
                     <InputLabel>Class *</InputLabel>
-                    <Select {...field} label="Class *">
+                    <Select {...field} label="Class *" disabled={classLocked}>
                       {classes.map((c) => (
                         <MenuItem key={c._id} value={c._id}>
                           {c.name} - {c.section}
                         </MenuItem>
                       ))}
                     </Select>
+                    {classLocked && (
+                      <FormHelperText>Only the admin can change a student's class.</FormHelperText>
+                    )}
                   </FormControl>
                 )}
               />

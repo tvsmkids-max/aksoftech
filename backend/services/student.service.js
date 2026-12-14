@@ -3,6 +3,7 @@
 const escapeRegex = require("../utils/escapeRegex");
 const studentRepository = require("../repositories/student.repository");
 const classRepository = require("../repositories/class.repository");
+const { checkShift } = require("../utils/classLevel");
 const Settings = require("../models/Settings.model");
 const { decrypt, looksMasked, hasKey } = require("../utils/fieldCrypto");
 const { createAuditLog } = require("../middlewares/audit.middleware");
@@ -280,6 +281,12 @@ class StudentService {
     if (data.class && data.class.toString() !== existing.class.toString()) {
       const newClass = await classRepository.findById(data.class);
       if (!newClass) throwError("New class not found", 400);
+      // Same one-step rule as the Class Shift tool.
+      const oldClass = await classRepository.findById(existing.class);
+      if (oldClass) {
+        const rule = checkShift(oldClass.name, newClass.name);
+        if (!rule.ok) throwError(rule.reason, 400);
+      }
       data.section = newClass.section;
     }
 
