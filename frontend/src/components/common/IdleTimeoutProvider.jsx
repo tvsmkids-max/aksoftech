@@ -16,7 +16,9 @@ import IdleWarningDialog from "./IdleWarningDialog";
  *   sessionIdleWarning  seconds (e.g. 60) — clamped if >= idle timeout
  */
 const IdleTimeoutProvider = ({ children }) => {
-  const { isAuthenticated, logout } = useAuth();
+  const { isAuthenticated, logout, user } = useAuth();
+  // Teachers (class accounts) get no countdown: they are signed out straight after the idle time.
+  const showWarning = user?.role !== "class";
   const { settings } = useSettings();
   const { enqueueSnackbar } = useSnackbar();
   const navigate = useNavigate();
@@ -43,10 +45,14 @@ const IdleTimeoutProvider = ({ children }) => {
   warningMs = Math.min(warningMs, Math.floor(idleTimeoutMs * 0.5));
   warningMs = Math.max(3000, Math.min(warningMs, idleTimeoutMs - 2000));
 
-  const handleWarn = useCallback((endTimestamp) => {
-    setCountdownEnd(endTimestamp);
-    setWarningOpen(true);
-  }, []);
+  const handleWarn = useCallback(
+    (endTimestamp) => {
+      if (!showWarning) return;
+      setCountdownEnd(endTimestamp);
+      setWarningOpen(true);
+    },
+    [showWarning],
+  );
 
   const handleIdle = useCallback(async () => {
     setWarningOpen(false);
@@ -109,7 +115,7 @@ const IdleTimeoutProvider = ({ children }) => {
   return (
     <>
       {children}
-      {idleEnabled && (
+      {idleEnabled && showWarning && (
         <IdleWarningDialog
           open={warningOpen && idleEnabled}
           countdownEnd={countdownEnd}
