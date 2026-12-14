@@ -387,8 +387,8 @@ const BrandPanel = ({ logoSrc, logoAlt }) => (
           display: "flex",
           flexWrap: "wrap",
           justifyContent: "center",
-          gap: "10px",
-          maxWidth: 560,
+          gap: "7px",
+          maxWidth: 520,
         }}
       >
         {FEATURES.map(([Icon, label]) => (
@@ -397,17 +397,17 @@ const BrandPanel = ({ logoSrc, logoAlt }) => (
             sx={{
               display: "inline-flex",
               alignItems: "center",
-              gap: "8px",
-              px: "14px",
-              py: "7px",
+              gap: "6px",
+              px: "11px",
+              py: "4px",
               borderRadius: "999px",
               border: "1px solid rgba(255,255,255,0.35)",
               bgcolor: "rgba(255,255,255,0.08)",
-              fontSize: 14,
+              fontSize: 12.5,
               fontWeight: 500,
             }}
           >
-            <Icon sx={{ fontSize: 18 }} />
+            <Icon sx={{ fontSize: 15 }} />
             {label}
           </Box>
         ))}
@@ -430,6 +430,29 @@ const BrandPanel = ({ logoSrc, logoAlt }) => (
             <CheckIcon sx={{ fontSize: 16, color: "#8EE0B0" }} /> {t}
           </Box>
         ))}
+      </Box>
+
+      <Box
+        component="a"
+        href="/pricing"
+        sx={{
+          mt: "clamp(12px, 2.6dvh, 24px)",
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          px: "26px",
+          py: "10px",
+          borderRadius: "999px",
+          bgcolor: "#FFFFFF",
+          color: PURPLE,
+          fontSize: 14,
+          fontWeight: 700,
+          textDecoration: "none",
+          boxShadow: "0 6px 18px rgba(0,0,0,0.18)",
+          "&:hover": { bgcolor: "#F2EEFA" },
+        }}
+      >
+        Pricing &amp; Demo
       </Box>
     </Box>
 
