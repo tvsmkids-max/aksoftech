@@ -4,6 +4,7 @@ import { registerSW } from "virtual:pwa-register";
 import App from "./App";
 import "./index.css";
 import { reloadOnceForNewVersion } from "./utils/lazyWithRetry";
+import { isBusyPage } from "./utils/appUpdate";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
@@ -12,12 +13,12 @@ ReactDOM.createRoot(document.getElementById("root")).render(
 );
 
 // ─── New versions reach open apps quickly ───
-// Check for a release every 5 minutes and whenever the app comes back to the screen.
+// Check for a release every 2 minutes and whenever the app comes back to the screen.
 // When the new version takes over, reload; but never in the middle of marking attendance
 // or entering marks. In that case wait until the user leaves the page or hides the app.
 if ("serviceWorker" in navigator) {
   const hadController = Boolean(navigator.serviceWorker.controller);
-  const busy = () => /^\/(attendance\/mark|exams\/mine\/[^/]+\/marks)/.test(window.location.pathname);
+  const busy = isBusyPage;
   let pending = false;
 
   const applyUpdate = () => {
@@ -37,7 +38,7 @@ if ("serviceWorker" in navigator) {
     onRegisteredSW(_url, reg) {
       if (!reg) return;
       const check = () => reg.update().catch(() => {});
-      setInterval(check, 5 * 60 * 1000);
+      setInterval(check, 2 * 60 * 1000);
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible") check();
       });

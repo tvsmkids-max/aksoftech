@@ -35,11 +35,12 @@ const FloatingTabBar = ({ items, active, onChange }) => {
           gap: 0.25,
           p: 0.75,
           borderRadius: "40px",
-          bgcolor: isDark ? "rgba(28,28,33,0.92)" : "rgba(255,255,255,0.94)",
+          bgcolor: isDark ? "rgba(28,28,33,0.92)" : "#FFFFFF",
           backdropFilter: "saturate(180%) blur(18px)",
           WebkitBackdropFilter: "saturate(180%) blur(18px)",
-          border: `1px solid ${t.line}`,
-          boxShadow: isDark ? "0 8px 28px rgba(0,0,0,0.55)" : "0 8px 28px rgba(60,40,110,0.18)",
+          border: isDark ? `1px solid ${t.line}` : "1px solid rgba(101,78,163,0.16)",
+          boxShadow: isDark ? "0 8px 28px rgba(0,0,0,0.55)" : "0 12px 32px rgba(60,40,110,0.22), 0 2px 8px rgba(0,0,0,0.10)",
+          overflow: "hidden",
         }}
       >
         {items.map((it) => {
