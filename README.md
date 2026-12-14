@@ -13,7 +13,7 @@ Attendance, exams and result cards, student records, notices and reports, in one
 
 ---
 
-## What it is
+## What it is:
 
 School Management Software is a cloud application that replaces registers, loose spreadsheets and hand-made report cards. The school office gets a single dashboard for students, classes, teachers, attendance, examinations and reports. Each class teacher gets a simple, phone-friendly view of only their own class.
 
