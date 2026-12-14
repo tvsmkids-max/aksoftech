@@ -413,7 +413,6 @@ const BrandPanel = ({ logoSrc, logoAlt }) => (
           textAlign: "center",
           borderRadius: "999px",
           bgcolor: "#FFFFFF",
-          border: "2px solid #E2B765",
           color: "#3A2877",
           fontSize: 15,
           fontWeight: 700,
@@ -423,7 +422,7 @@ const BrandPanel = ({ logoSrc, logoAlt }) => (
         }}
       >
         Explore Pricing &amp; Schedule Demo
-        <ArrowForwardIcon sx={{ fontSize: 18, color: "#E08A1E" }} />
+        <ArrowForwardIcon sx={{ fontSize: 18 }} />
       </Box>
     </Box>
   </Box>
