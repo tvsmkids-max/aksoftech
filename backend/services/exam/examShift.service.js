@@ -23,54 +23,71 @@ const logger = require("../../utils/logger");
  *    old class: they belong to that class's exams.
  *  - Attendance is not touched.
  */
-async function moveStudentExamData({ student, sourceClass, targetClass }) {
-  const result = { moved: false, rollNumber: null, marks: 0, results: 0, skippedExams: 0 };
-  if (!sameClass(sourceClass.name, targetClass.name)) return result;
+async function moveStudentsExamData({ students, sourceClass, targetClass }) {
+  const result = { moved: false, students: 0, marks: 0, results: 0, skippedExams: 0, rolls: new Map() };
+  if (!sameClass(sourceClass.name, targetClass.name) || !students.length) return result;
 
-  const studentId = student._id;
+  const ids = students.map((s) => s._id);
   const from = `${sourceClass.name}-${sourceClass.section}`;
   const to = `${targetClass.name}-${targetClass.section}`;
 
-  // 1. Roll number
-  const rec = await ExamRollNumber.findOne({ student: studentId, class: sourceClass._id });
-  let newRoll = null;
-  if (rec) {
-    for (let attempt = 0; attempt < 4 && newRoll === null; attempt++) {
-      const top = await ExamRollNumber.findOne({ session: rec.session, class: targetClass._id })
+  // 1. Roll numbers: next free numbers in the new section, in the students' old roll order.
+  //    A handful of queries for any number of students (a class-wide shift must stay fast).
+  const recs = await ExamRollNumber.find({ student: { $in: ids }, class: sourceClass._id })
+    .sort({ rollNumber: 1 })
+    .select("session rollNumber student")
+    .lean();
+  const placed = new Map(); // studentId -> new roll number
+  let pending = recs;
+  for (let attempt = 0; attempt < 4 && pending.length > 0; attempt++) {
+    const topBySession = new Map();
+    for (const r of pending) {
+      const key = String(r.session);
+      if (topBySession.has(key)) continue;
+      const top = await ExamRollNumber.findOne({ session: r.session, class: targetClass._id })
         .sort({ rollNumber: -1 })
         .select("rollNumber")
         .lean();
-      const candidate = (top?.rollNumber || 0) + 1;
-      try {
-        await ExamRollNumber.updateOne(
-          { _id: rec._id },
-          {
-            $set: { class: targetClass._id, rollNumber: candidate, source: "late_joiner" },
-            $push: {
-              history: {
-                rollNumber: rec.rollNumber,
-                changedAt: new Date(),
-                reason: `Shifted from ${from} to ${to}`,
-              },
-            },
-          },
-        );
-        newRoll = candidate;
-      } catch (err) {
-        if (err.code !== 11000) throw err; // someone took that number: try the next one
-      }
+      topBySession.set(key, top?.rollNumber || 0);
     }
-    if (newRoll === null) {
-      logger.error(`[Shift] Could not assign a roll number to ${studentId} in ${to}`);
-      return result;
+    const ops = pending.map((r) => {
+      const key = String(r.session);
+      const next = topBySession.get(key) + 1;
+      topBySession.set(key, next);
+      placed.set(String(r.student), next);
+      return {
+        updateOne: {
+          // only still-unmoved records: running this twice can never move anything twice
+          filter: { _id: r._id, class: sourceClass._id },
+          update: {
+            $set: { class: targetClass._id, rollNumber: next, source: "late_joiner" },
+            $push: { history: { rollNumber: r.rollNumber, changedAt: new Date(), reason: `Shifted from ${from} to ${to}` } },
+          },
+        },
+      };
+    });
+    try {
+      await ExamRollNumber.bulkWrite(ops, { ordered: true });
+      pending = [];
+    } catch (err) {
+      if (err.code !== 11000 && !/E11000/.test(String(err.message))) throw err;
+      // A number was taken meanwhile (or part of the batch ran): keep what moved, retry the rest.
+      const still = await ExamRollNumber.find({ _id: { $in: pending.map((r) => r._id) }, class: sourceClass._id })
+        .sort({ rollNumber: 1 })
+        .select("session rollNumber student")
+        .lean();
+      pending = still;
     }
   }
+  for (const r of pending) placed.delete(String(r.student)); // could not be numbered: their exam data stays put
+  placed.forEach((roll, sid) => result.rolls.set(sid, roll));
 
-  // 2. Marks, results and report-card fields: only for exams the new section has.
+  // 2. Marks and results: only exams the new section has; students whose roll moved (or who had none).
+  const movableStudents = ids.filter((id) => !pending.some((r) => String(r.student) === String(id)));
   const examIds = [
     ...new Set([
-      ...(await ExamMarks.distinct("exam", { student: studentId, class: sourceClass._id })),
-      ...(await ExamResult.distinct("exam", { student: studentId, class: sourceClass._id })),
+      ...(await ExamMarks.distinct("exam", { student: { $in: movableStudents }, class: sourceClass._id })),
+      ...(await ExamResult.distinct("exam", { student: { $in: movableStudents }, class: sourceClass._id })),
     ].map(String)),
   ];
   const configured = new Set(
@@ -81,24 +98,36 @@ async function moveStudentExamData({ student, sourceClass, targetClass }) {
   const movable = examIds.filter((id) => configured.has(id));
   result.skippedExams = examIds.length - movable.length;
 
-  if (movable.length > 0) {
-    const set = { class: targetClass._id };
-    if (newRoll !== null) set.rollNumber = newRoll;
-    const [m, r] = await Promise.all([
-      ExamMarks.updateMany({ student: studentId, class: sourceClass._id, exam: { $in: movable } }, { $set: set }),
-      ExamResult.updateMany({ student: studentId, class: sourceClass._id, exam: { $in: movable } }, { $set: set }),
-    ]);
+  if (movable.length > 0 && movableStudents.length > 0) {
+    const ops = movableStudents.map((sid) => {
+      const roll = placed.get(String(sid));
+      return {
+        updateMany: {
+          filter: { student: sid, class: sourceClass._id, exam: { $in: movable } },
+          update: { $set: roll !== undefined ? { class: targetClass._id, rollNumber: roll } : { class: targetClass._id } },
+        },
+      };
+    });
+    const [m, r] = await Promise.all([ExamMarks.bulkWrite(ops), ExamResult.bulkWrite(ops)]);
     result.marks = m.modifiedCount || 0;
     result.results = r.modifiedCount || 0;
   }
-  await ExamReportCardMeta.updateMany(
-    { student: studentId, class: sourceClass._id },
-    { $set: { class: targetClass._id } },
-  );
+  if (movableStudents.length > 0) {
+    await ExamReportCardMeta.updateMany(
+      { student: { $in: movableStudents }, class: sourceClass._id },
+      { $set: { class: targetClass._id } },
+    );
+  }
 
   result.moved = true;
-  result.rollNumber = newRoll;
+  result.students = movableStudents.length;
   return result;
+}
+
+// One student (admin edit form): same behaviour as the bulk move.
+async function moveStudentExamData({ student, sourceClass, targetClass }) {
+  const out = await moveStudentsExamData({ students: [student], sourceClass, targetClass });
+  return { ...out, rollNumber: out.rolls.get(String(student._id)) ?? null };
 }
 
 /**
@@ -124,11 +153,17 @@ async function healClassExamData(classId, session) {
       (await Class.find({ _id: { $in: [...new Set(stale.map((r) => String(r.class)))] } }).lean()).map((c) => [String(c._id), c]),
     );
     let fixed = 0;
+    const bySource = new Map();
     for (const r of stale) {
-      const source = sources.get(String(r.class));
+      const key = String(r.class);
+      if (!bySource.has(key)) bySource.set(key, []);
+      bySource.get(key).push({ _id: r.student });
+    }
+    for (const [key, list] of bySource) {
+      const source = sources.get(key);
       if (!source || !sameClass(source.name, target.name)) continue;
-      const out = await moveStudentExamData({ student: { _id: r.student }, sourceClass: source, targetClass: target });
-      if (out.moved) fixed++;
+      const out = await moveStudentsExamData({ students: list, sourceClass: source, targetClass: target });
+      if (out.moved) fixed += out.students;
     }
     return fixed;
   } catch (err) {
@@ -137,4 +172,4 @@ async function healClassExamData(classId, session) {
   }
 }
 
-module.exports = { moveStudentExamData, healClassExamData };
+module.exports = { moveStudentExamData, moveStudentsExamData, healClassExamData };

@@ -10,41 +10,55 @@ const ExamMarks = require("../models/exam/ExamMarks.model");
 const ExamResult = require("../models/exam/ExamResult.model");
 const ExamReportCardMeta = require("../models/exam/ExamReportCardMeta.model");
 const ExamClassConfig = require("../models/exam/ExamClassConfig.model");
-const { moveStudentExamData } = require("../services/exam/examShift.service");
+const { moveStudentExamData, moveStudentsExamData } = require("../services/exam/examShift.service");
 
 const A = { _id: "A", name: "LKG", section: "A" };
 const B = { _id: "B", name: "LKG", section: "B" };
 const UKG = { _id: "U", name: "UKG", section: "A" };
 const student = { _id: "s1" };
 
-const stub = ({ topRoll = 7, configured = ["e1"] } = {}) => {
+const chain = (value) => {
+  const q = { sort: () => q, select: () => q, lean: async () => value, then: (res, rej) => Promise.resolve(value).then(res, rej) };
+  return q;
+};
+
+const stub = ({ topRoll = 7, configured = ["e1"], recs } = {}) => {
   const calls = { roll: null, marks: null, results: null, meta: null };
-  ExamRollNumber.findOne = (q) =>
-    q.student
-      ? Promise.resolve({ _id: "r1", session: "ses", rollNumber: 3 })
-      : { sort: () => ({ select: () => ({ lean: async () => ({ rollNumber: topRoll }) }) }) };
-  ExamRollNumber.updateOne = async (_f, u) => { calls.roll = u; };
+  const records = recs || [
+    { _id: "r1", session: "ses", rollNumber: 3, student: "s1" },
+    { _id: "r2", session: "ses", rollNumber: 5, student: "s2" },
+  ];
+  ExamRollNumber.find = () => chain(records);
+  ExamRollNumber.findOne = () => chain({ rollNumber: topRoll });
+  ExamRollNumber.bulkWrite = async (ops) => { calls.roll = ops; };
   ExamMarks.distinct = async () => ["e1", "e2"];
   ExamResult.distinct = async () => ["e1"];
-  ExamClassConfig.find = () => ({ select: () => ({ lean: async () => configured.map((e) => ({ exam: e })) }) });
-  ExamMarks.updateMany = async (f, u) => { calls.marks = { f, u }; return { modifiedCount: 5 }; };
-  ExamResult.updateMany = async (f, u) => { calls.results = { f, u }; return { modifiedCount: 1 }; };
+  ExamClassConfig.find = () => chain(configured.map((e) => ({ exam: e })));
+  ExamMarks.bulkWrite = async (ops) => { calls.marks = ops; return { modifiedCount: 5 }; };
+  ExamResult.bulkWrite = async (ops) => { calls.results = ops; return { modifiedCount: 2 }; };
   ExamReportCardMeta.updateMany = async (f, u) => { calls.meta = { f, u }; };
   return calls;
 };
 
-test("section shift moves roll number, marks, results and report-card fields", async () => {
+test("section shift moves roll numbers, marks, results and report-card fields in a few batched queries", async () => {
   const calls = stub();
-  const out = await moveStudentExamData({ student, sourceClass: A, targetClass: B });
+  const out = await moveStudentsExamData({ students: [{ _id: "s1" }, { _id: "s2" }], sourceClass: A, targetClass: B });
   assert.equal(out.moved, true);
-  assert.equal(out.rollNumber, 8); // next free number in LKG-B
-  assert.equal(calls.roll.$set.class, "B");
-  assert.equal(calls.roll.$push.history.rollNumber, 3); // old number kept in history
-  assert.deepEqual(calls.marks.f.exam.$in, ["e1"]); // only exams configured for LKG-B
-  assert.equal(calls.marks.u.$set.rollNumber, 8);
-  assert.equal(calls.results.u.$set.class, "B");
+  assert.equal(out.rolls.get("s1"), 8); // next free numbers in LKG-B, old order kept
+  assert.equal(out.rolls.get("s2"), 9);
+  assert.equal(calls.roll[0].updateOne.filter.class, "A"); // only ever moves a record that is still in the old section
+  assert.equal(calls.roll[0].updateOne.update.$push.history.rollNumber, 3); // old number kept in history
+  assert.deepEqual(calls.marks[0].updateMany.filter.exam.$in, ["e1"]); // only exams configured for LKG-B
+  assert.equal(calls.marks[1].updateMany.update.$set.rollNumber, 9);
+  assert.equal(calls.results[0].updateMany.update.$set.class, "B");
   assert.equal(calls.meta.u.$set.class, "B");
   assert.equal(out.skippedExams, 1);
+});
+
+test("single-student wrapper returns the new roll number", async () => {
+  stub({ recs: [{ _id: "r1", session: "ses", rollNumber: 3, student: "s1" }] });
+  const out = await moveStudentExamData({ student, sourceClass: A, targetClass: B });
+  assert.equal(out.rollNumber, 8);
 });
 
 test("shift to a different class leaves exam records where they are", async () => {

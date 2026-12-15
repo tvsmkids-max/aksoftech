@@ -6,7 +6,7 @@ const { createAuditLog } = require("../middlewares/audit.middleware");
 const logger = require("../utils/logger");
 const { oid, oidList } = require("../utils/safeId");
 const { checkShift } = require("../utils/classLevel");
-const { moveStudentExamData } = require("./exam/examShift.service");
+const { moveStudentsExamData } = require("./exam/examShift.service");
 
 const throwError = (message, statusCode = 400) => {
   throw Object.assign(new Error(message), { statusCode });
@@ -191,39 +191,41 @@ class ShiftService {
     let failed = 0;
     const shiftedDetails = [];
 
-    for (const student of toShift) {
-      try {
-        await Student.findByIdAndUpdate(student._id, {
-          $set: {
-            class: targetClassId,
-            section: targetClass.section || "",
-          },
+    // One database update for the whole group (a class-wide shift must stay fast),
+    // then the exam records follow in a few batched queries.
+    try {
+      await Student.updateMany(
+        { _id: { $in: toShift.map((s) => s._id) }, class: sourceClassId },
+        {
+          $set: { class: targetClassId, section: targetClass.section || "" },
           // Explicitly do not touch rollNumber
           $unset: { rollNumber: "" },
-        });
+        },
+      );
+      shifted = toShift.length;
+    } catch (err) {
+      failed = toShift.length;
+      logger.error(`[Shift] Failed to shift students: ${err.message}`);
+    }
 
-        // Roll number, marks and results follow the student (same class, other section).
-        let exam = null;
-        try {
-          exam = await moveStudentExamData({ student, sourceClass, targetClass });
-        } catch (err) {
-          logger.error(`[Shift] Exam data move failed for ${student.scholarNumber}: ${err.message}`);
-        }
-
-        shifted++;
+    let exam = { rolls: new Map(), marks: 0, results: 0, skippedExams: 0 };
+    if (shifted > 0) {
+      // Roll number, marks and results follow the students (same class, other section).
+      // Never blocks the shift: if it fails the students are still moved and the exam
+      // records are brought across automatically the next time the class's exam data is opened.
+      try {
+        exam = await moveStudentsExamData({ students: toShift, sourceClass, targetClass });
+      } catch (err) {
+        logger.error(`[Shift] Exam data move failed: ${err.message}`);
+      }
+      for (const student of toShift) {
         shiftedDetails.push({
-          examRollNumber: exam?.rollNumber ?? null,
-          examMarksMoved: exam?.marks ?? 0,
+          examRollNumber: exam.rolls?.get(String(student._id)) ?? null,
           scholarNumber: student.scholarNumber,
           name: student.name,
           from: `${sourceClass.name}-${sourceClass.section}`,
           to: `${targetClass.name}-${targetClass.section}`,
         });
-      } catch (err) {
-        failed++;
-        logger.error(
-          `[Shift] Failed to shift ${student.scholarNumber}: ${err.message}`,
-        );
       }
     }
 
@@ -234,7 +236,9 @@ class ShiftService {
     const moreText =
       shiftedDetails.length > 5 ? ` and ${shiftedDetails.length - 5} more` : "";
 
-    await createAuditLog({
+    // The shift is done; a failing audit entry must never turn it into an error.
+    try {
+      await createAuditLog({
       user,
       action: "UPDATE",
       module: "Student",
@@ -249,9 +253,14 @@ class ShiftService {
         targetClass: `${targetClass.name}-${targetClass.section}`,
         shifted,
         failed,
+        examMarksMoved: exam.marks,
+        examResultsMoved: exam.results,
       },
       req,
     });
+    } catch (err) {
+      logger.error(`[Shift] Audit log failed: ${err.message}`);
+    }
 
     return {
       shifted,

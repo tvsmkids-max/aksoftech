@@ -40,9 +40,13 @@ export const useShiftExecute = () => {
       });
     },
     onError: (err) => {
-      enqueueSnackbar(err.response?.data?.message || "Shift failed", {
-        variant: "error",
-      });
+      enqueueSnackbar(
+        err.response?.data?.message ||
+          (err.response
+            ? "Shift failed"
+            : "The server took too long to answer. The shift may still have gone through - refresh the page to check."),
+        { variant: "error" },
+      );
     },
   });
 };
