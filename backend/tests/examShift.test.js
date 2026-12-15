@@ -22,18 +22,19 @@ const chain = (value) => {
   return q;
 };
 
-const stub = ({ topRoll = 7, configured = ["e1"], recs } = {}) => {
+const stub = ({ topRoll = 7, configured = ["e1"], recs, existingTarget } = {}) => {
   const calls = { roll: null, marks: null, results: null, meta: null };
   const records = recs || [
     { _id: "r1", session: "ses", rollNumber: 3, student: "s1" },
     { _id: "r2", session: "ses", rollNumber: 5, student: "s2" },
   ];
-  ExamRollNumber.find = () => chain(records);
+  ExamRollNumber.find = (q) => chain(q && q.class === "B" ? (existingTarget || []) : records);
   ExamRollNumber.findOne = () => chain({ rollNumber: topRoll });
   ExamRollNumber.bulkWrite = async (ops) => { calls.roll = ops; };
   ExamMarks.distinct = async () => ["e1", "e2"];
   ExamResult.distinct = async () => ["e1"];
   ExamClassConfig.find = () => chain(configured.map((e) => ({ exam: e })));
+  ExamMarks.find = () => ({ lean: async () => [] });
   ExamMarks.bulkWrite = async (ops) => { calls.marks = ops; return { modifiedCount: 5 }; };
   ExamResult.bulkWrite = async (ops) => { calls.results = ops; return { modifiedCount: 2 }; };
   ExamReportCardMeta.updateMany = async (f, u) => { calls.meta = { f, u }; };
@@ -67,4 +68,24 @@ test("shift to a different class leaves exam records where they are", async () =
   assert.equal(out.moved, false);
   assert.equal(calls.roll, null);
   assert.equal(calls.marks, null);
+});
+
+test("a student who already has a roll number in the new section keeps it and nothing is overwritten", async () => {
+  const calls = stub({ existingTarget: [{ student: "s1", rollNumber: 2 }] });
+  const out = await moveStudentsExamData({ students: [{ _id: "s1" }, { _id: "s2" }], sourceClass: A, targetClass: B });
+  assert.equal(out.rolls.get("s1"), 2); // existing number kept
+  assert.equal(out.rolls.get("s2"), 8); // only s2's record moves
+  assert.equal(calls.roll.length, 1);
+  assert.equal(calls.marks[0].updateMany.update.$set.rollNumber, 2); // s1's marks use the existing number
+});
+
+test("a clash in the new section does not stop the move", async () => {
+  stub();
+  ExamResult.bulkWrite = async () => {
+    const e = new Error("E11000 duplicate key");
+    e.code = 11000;
+    throw e;
+  };
+  const out = await moveStudentsExamData({ students: [{ _id: "s1" }], sourceClass: A, targetClass: B });
+  assert.equal(out.moved, true);
 });
