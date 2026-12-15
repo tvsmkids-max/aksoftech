@@ -8,6 +8,7 @@ const Student = require("../../models/Student.model");
 const { STUDENT_STATUS } = require("../../constants/studentStatus");
 const { EXAM_STATUS, EXAM_STATUS_LABELS } = require("../../constants/examStatus");
 const { logExamAudit } = require("./examAudit.service");
+const { healClassExamData } = require("./examShift.service");
 const {
   assertExamClassAccess,
   getTeacherClassId,
@@ -52,6 +53,7 @@ class ExamRollNumberService {
   }
 
   async _view(exam, classId) {
+    await healClassExamData(classId, exam.session);
     const [records, eligible] = await Promise.all([
       ExamRollNumber.find({ session: exam.session, class: classId })
         .sort({ rollNumber: 1 })
@@ -167,6 +169,9 @@ class ExamRollNumberService {
    * change. Safe to call often; a concurrent run is absorbed by the unique indexes.
    */
   async ensureForClass(exam, classId) {
+    // Students shifted here from another section bring their records with them,
+    // even when results are already published.
+    await healClassExamData(classId, exam.session);
     if (exam.status === EXAM_STATUS.RESULTS_PUBLISHED) return;
     const [existing, eligible] = await Promise.all([
       ExamRollNumber.find({ session: exam.session, class: classId }).select("student rollNumber").lean(),

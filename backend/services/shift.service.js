@@ -6,6 +6,7 @@ const { createAuditLog } = require("../middlewares/audit.middleware");
 const logger = require("../utils/logger");
 const { oid, oidList } = require("../utils/safeId");
 const { checkShift } = require("../utils/classLevel");
+const { moveStudentExamData } = require("./exam/examShift.service");
 
 const throwError = (message, statusCode = 400) => {
   throw Object.assign(new Error(message), { statusCode });
@@ -201,8 +202,18 @@ class ShiftService {
           $unset: { rollNumber: "" },
         });
 
+        // Roll number, marks and results follow the student (same class, other section).
+        let exam = null;
+        try {
+          exam = await moveStudentExamData({ student, sourceClass, targetClass });
+        } catch (err) {
+          logger.error(`[Shift] Exam data move failed for ${student.scholarNumber}: ${err.message}`);
+        }
+
         shifted++;
         shiftedDetails.push({
+          examRollNumber: exam?.rollNumber ?? null,
+          examMarksMoved: exam?.marks ?? 0,
           scholarNumber: student.scholarNumber,
           name: student.name,
           from: `${sourceClass.name}-${sourceClass.section}`,
