@@ -169,9 +169,9 @@ const ShiftPage = () => {
         const r = res?.data?.data || res?.data || {};
         shifted += r.shifted || 0;
         conflicts += r.conflicts || 0;
-      } catch (err) {
+      } catch {
         failedGroups += 1;
-        enqueueSnackbar(err.response?.data?.message || "Some students could not be moved", { variant: "error" });
+        // the shift hook already shows the error message for this group
       }
     }
     setBulkBusy(false);
