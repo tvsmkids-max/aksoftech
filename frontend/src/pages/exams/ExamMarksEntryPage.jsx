@@ -5,6 +5,7 @@ import {
   LinearProgress, Paper, Stack, Tab, Table, TableBody, TableCell, TableHead, TableRow, Tabs,
   TextField, Typography, useMediaQuery, useTheme,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import { useNavigate, useParams } from "react-router-dom";
 import { useSnackbar } from "notistack";
 import PageHeader from "../../components/common/PageHeader";
@@ -83,6 +84,10 @@ const ExamMarksEntryPage = () => {
   const [submitOpen, setSubmitOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const inputRefs = useRef({});
+  const rowRefs = useRef({});
+  const jumpRef = useRef(false);
+  const [issue, setIssue] = useState(null); // "unsaved" | "roll" | "pending" | "errors"
+  const [showMissing, setShowMissing] = useState(false);
 
   const needsSave = rows.some((r) => r.needsSave);
   const dirty = JSON.stringify(rows) !== baseline || needsSave;
@@ -152,6 +157,25 @@ const ExamMarksEntryPage = () => {
   const hasTotal = parts.length > 1;
   const att = sheet?.attendance;
   const blocked = !!att?.blocked;
+
+  // A present student whose marks (or grade) are still empty.
+  const rowMissing = (r) => {
+    if (r.attendance === "absent") return false;
+    if (gradeOnly) return !r.grade;
+    return parts.some((p) => String(r[p.key]).trim() === "");
+  };
+  const missingIdx = rows.map((r, i) => (rowMissing(r) ? i : -1)).filter((i) => i >= 0);
+  const missingCount = missingIdx.length;
+
+  // After "Show me where": scroll to the first empty row of this subject.
+  useEffect(() => {
+    if (!jumpRef.current || !showMissing || loading || rows.length === 0) return;
+    jumpRef.current = false;
+    const first = rows.findIndex((r) => rowMissing(r));
+    const el = first >= 0 ? rowRefs.current[first] : null;
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rows, showMissing, loading]);
 
   const errorsOf = (r) =>
     r.attendance === "absent" ? {} : Object.fromEntries(parts.map((p) => [p.key, cellError(r[p.key], p.max)]));
@@ -226,6 +250,32 @@ const ExamMarksEntryPage = () => {
     }
   };
 
+  const trySubmit = () => {
+    if (hasErrors) return setIssue("errors");
+    if (dirty) return setIssue("unsaved");
+    if (overview.missingRoll.length > 0) return setIssue("roll");
+    if (overview.subjects.some((s) => s.pending > 0)) return setIssue("pending");
+    setSubmitOpen(true);
+  };
+
+  // Take the teacher to the first subject with empty entries and mark the empty rows.
+  const showWhere = (key) => {
+    const target = key || overview.subjects.find((s) => s.pending > 0)?.key;
+    setIssue(null);
+    if (!target) return;
+    setShowMissing(true);
+    jumpRef.current = true;
+    if (target !== subjectKey) setSubjectKey(target);
+    else {
+      // same subject: rows are already loaded, so scroll after the dialog closes
+      setTimeout(() => {
+        const first = rows.findIndex((r) => rowMissing(r));
+        rowRefs.current[first]?.scrollIntoView({ behavior: "smooth", block: "center" });
+        jumpRef.current = false;
+      }, 250);
+    }
+  };
+
   if (closed) return <ResultClosedNotice onBack={() => navigate("/exams/mine")} />;
   if (loading || !overview || !sheet) return <LinearProgress />;
 
@@ -235,7 +285,6 @@ const ExamMarksEntryPage = () => {
   // This class's own stage, not the exam-wide status (which waits for every class).
   const classStage = locked ? "marks_locked" : submitted ? "marks_submitted" : exam.status;
   const totalPending = overview.subjects.reduce((a, s) => a + s.pending, 0);
-  const canSubmit = overview.canEdit && !dirty && totalPending === 0 && overview.missingRoll.length === 0;
   const editable = overview.canEdit && !blocked;
   const cls = overview.class;
   const clsLabel = `${cls.name}${cls.section && cls.section !== "-" ? ` - ${cls.section}` : ""}`;
@@ -247,7 +296,7 @@ const ExamMarksEntryPage = () => {
       value={r.attendance === "absent" ? "" : r[p.key]}
       placeholder={r.attendance === "absent" ? "AB" : ""}
       disabled={!editable || r.attendance === "absent"}
-      error={!!errorsOf(r)[p.key]}
+      error={!!errorsOf(r)[p.key] || (showMissing && editable && rowMissing(r) && String(r[p.key]).trim() === "")}
       helperText={errorsOf(r)[p.key] || (dense ? "" : undefined)}
       label={dense ? `${p.label} /${p.max}` : undefined}
       onChange={(e) => setRow(i, { [p.key]: e.target.value })}
@@ -266,6 +315,7 @@ const ExamMarksEntryPage = () => {
       label={dense ? "Grade" : undefined}
       value={r.attendance === "absent" ? "" : r.grade}
       disabled={!editable || r.attendance === "absent"}
+      error={showMissing && editable && rowMissing(r)}
       onChange={(e) => setRow(i, { grade: e.target.value })}
       slotProps={{ select: { displayEmpty: true }, htmlInput: { "aria-label": `Grade for ${r.name}` } }}
       sx={{ width: dense ? "100%" : 110 }}
@@ -383,6 +433,12 @@ const ExamMarksEntryPage = () => {
               change this, correct the attendance first.
             </Alert>
           )}
+          {showMissing && editable && missingCount > 0 && (
+            <Alert severity="error" sx={{ mb: 1.5 }} onClose={() => setShowMissing(false)}>
+              {missingCount} student{missingCount === 1 ? " has" : "s have"} no {gradeOnly ? "grade" : "marks"} for {subj.name}.
+              Fill the highlighted {missingCount === 1 ? "row" : "rows"}, or mark the student Absent in attendance.
+            </Alert>
+          )}
           {dirty && editable && (
             <Alert severity="warning" sx={{ mb: 1.5 }}>
               {needsSave && JSON.stringify(rows) === baseline
@@ -396,7 +452,17 @@ const ExamMarksEntryPage = () => {
           ) : isMobile ? (
             <Stack spacing={1.25}>
               {rows.map((r, i) => (
-                <Paper key={r.studentId} variant="outlined" sx={{ p: 1.5, bgcolor: r.attendance === "absent" ? "action.hover" : "background.paper" }}>
+                <Paper
+                  key={r.studentId}
+                  ref={(el) => { rowRefs.current[i] = el; }}
+                  variant="outlined"
+                  sx={{
+                    p: 1.5,
+                    scrollMarginTop: 80,
+                    bgcolor: r.attendance === "absent" ? "action.hover" : "background.paper",
+                    ...(showMissing && editable && rowMissing(r) && { borderColor: "error.main", bgcolor: (t) => alpha(t.palette.error.main, 0.07) }),
+                  }}
+                >
                   <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "flex-start", mb: 1, gap: 1 }}>
                     <Box sx={{ minWidth: 0 }}>
                       <Typography sx={{ fontWeight: 700, lineHeight: 1.25 }}>
@@ -448,7 +514,16 @@ const ExamMarksEntryPage = () => {
                 </TableHead>
                 <TableBody>
                   {rows.map((r, i) => (
-                    <TableRow key={r.studentId} hover sx={{ bgcolor: r.attendance === "absent" ? "action.hover" : undefined }}>
+                    <TableRow
+                      key={r.studentId}
+                      ref={(el) => { rowRefs.current[i] = el; }}
+                      hover
+                      sx={{
+                        scrollMarginTop: 120,
+                        bgcolor: r.attendance === "absent" ? "action.hover" : undefined,
+                        ...(showMissing && editable && rowMissing(r) && { bgcolor: (t) => alpha(t.palette.error.main, 0.08) }),
+                      }}
+                    >
                       <TableCell sx={{ fontWeight: 600 }}>{r.rollCode}</TableCell>
                       <TableCell>{r.scholarNumber}</TableCell>
                       <TableCell>
@@ -500,19 +575,84 @@ const ExamMarksEntryPage = () => {
               <Button variant="contained" onClick={save} disabled={saving || !dirty}>
                 Save draft
               </Button>
-              <Button variant="outlined" onClick={() => setSubmitOpen(true)} disabled={!canSubmit}>
+              <Button variant="outlined" onClick={trySubmit}>
                 {isMobile ? "Submit" : "Review & submit to Admin"}
               </Button>
-              {!isMobile && !canSubmit && (
-                <Typography variant="caption" color="text.secondary" sx={{ alignSelf: "center" }}>
-                  {dirty ? "Save your draft first. " : ""}
-                  {totalPending > 0 ? `${totalPending} entr${totalPending === 1 ? "y" : "ies"} still pending across subjects.` : ""}
-                </Typography>
-              )}
             </Stack>
           )}
         </Box>
       </Paper>
+
+      <Dialog open={!!issue} onClose={() => setIssue(null)} fullWidth maxWidth="sm">
+        <DialogTitle>
+          {issue === "pending" ? "Marks are not complete" : issue === "roll" ? "Some students have no roll number" : issue === "errors" ? "Some marks are not valid" : "Save your draft first"}
+        </DialogTitle>
+        <DialogContent>
+          {issue === "unsaved" && (
+            <Alert severity="warning">You have unsaved changes in this subject. Save the draft, then submit.</Alert>
+          )}
+          {issue === "errors" && (
+            <Alert severity="error">Some entries are not valid numbers or are above the maximum. Fix the boxes marked in red, then save the draft.</Alert>
+          )}
+          {issue === "roll" && (
+            <>
+              <Alert severity="error" sx={{ mb: 1.5 }}>
+                These students have no roll number, so marks cannot be submitted yet. Ask the Admin to number them (or refresh this page).
+              </Alert>
+              {overview.missingRoll.map((m) => (
+                <Typography key={m._id} variant="body2">• {m.name} (Adm. {m.scholarNumber})</Typography>
+              ))}
+            </>
+          )}
+          {issue === "pending" && (
+            <>
+              <Alert severity="error" sx={{ mb: 1.5 }}>
+                {totalPending} entr{totalPending === 1 ? "y is" : "ies are"} still empty. Fill them, or mark the student Absent in attendance, then submit.
+              </Alert>
+              <Table size="small" sx={gridTableSx}>
+                <TableHead>
+                  <TableRow>
+                    <TableCell>Subject</TableCell>
+                    <TableCell align="right">Missing</TableCell>
+                    <TableCell />
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {overview.subjects.filter((s) => s.pending > 0).map((s) => (
+                    <TableRow key={s.key}>
+                      <TableCell sx={{ fontWeight: 600 }}>{s.name}</TableCell>
+                      <TableCell align="right">{s.pending} of {s.totalStudents}</TableCell>
+                      <TableCell align="right">
+                        <Button size="small" onClick={() => showWhere(s.key)}>Show</Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setIssue(null)}>Close</Button>
+          {issue === "unsaved" && (
+            <Button
+              variant="contained"
+              disabled={saving}
+              onClick={async () => {
+                const ok = await save();
+                if (ok) setIssue(null);
+              }}
+            >
+              Save draft
+            </Button>
+          )}
+          {issue === "pending" && (
+            <Button variant="contained" onClick={() => showWhere()}>
+              Show me where
+            </Button>
+          )}
+        </DialogActions>
+      </Dialog>
 
       <Dialog open={submitOpen} onClose={() => setSubmitOpen(false)} fullWidth maxWidth="sm">
         <DialogTitle>Submit marks to Admin?</DialogTitle>
