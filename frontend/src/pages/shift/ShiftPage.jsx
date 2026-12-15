@@ -33,6 +33,7 @@ import SearchIcon from "@mui/icons-material/Search";
 
 import { useClasses, useStudentList } from "../../hooks/useStudents";
 import { useShiftExecute } from "../../hooks/useShift";
+import shiftApi from "../../api/shiftApi";
 import { formatScholarNo } from "../../utils/formatters";
 import { checkShift } from "../../utils/classLevel";
 
@@ -49,6 +50,30 @@ const ShiftPage = () => {
   // ─── Data Fetching ───
   const { data: classes = [], isLoading: classesLoading } = useClasses();
   const executeMutation = useShiftExecute();
+  const [repairing, setRepairing] = useState(false);
+  const repairExamData = async () => {
+    setRepairing(true);
+    try {
+      const res = await shiftApi.repairExamData();
+      const r = res.data?.data || {};
+      if (r.errors) {
+        enqueueSnackbar("Exam data repair hit an error for some classes. Please try again or contact support.", { variant: "error" });
+      } else if (!r.found) {
+        enqueueSnackbar("Checked: every shifted student's exam data is already in the right section.", { variant: "success" });
+      } else {
+        enqueueSnackbar(
+          `Exam data repaired for ${r.students} student(s): ${r.marks} marks entr${r.marks === 1 ? "y" : "ies"}, ${r.results} result(s) moved.` +
+            (r.skippedExams ? ` ${r.skippedExams} exam(s) not set up for the new section were left in the old one.` : "") +
+            (r.skipped?.length ? ` Left alone: ${r.skipped.join("; ")}.` : ""),
+          { variant: "success", autoHideDuration: 12000 },
+        );
+      }
+    } catch (err) {
+      enqueueSnackbar(err.response?.data?.message || "Could not check exam data. Please try again.", { variant: "error" });
+    } finally {
+      setRepairing(false);
+    }
+  };
 
   const {
     data: studentsData,
@@ -298,6 +323,11 @@ const ShiftPage = () => {
         title="Class / Section Shift"
         subtitle="Move students between classes and sections"
         breadcrumbs={[{ label: "Dashboard", path: "/dashboard" }, { label: "Class / Section Shift" }]}
+        action={
+          <Button variant="outlined" size="small" onClick={repairExamData} disabled={repairing} sx={{ textTransform: "none", fontWeight: 700, borderRadius: 99 }}>
+            {repairing ? "Checking…" : "Repair exam data"}
+          </Button>
+        }
       />
 
       {/* ─── COMPACT FILTER BAR ─── */}

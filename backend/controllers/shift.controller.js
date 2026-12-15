@@ -43,7 +43,18 @@ const execute = asyncHandler(async (req, res) => {
   });
 });
 
+/**
+ * Bring exam records (roll numbers, marks, results) of already-shifted students into their
+ * current section. Safe to run any number of times.
+ */
+const repairExamData = asyncHandler(async (req, res) => {
+  const { repairAllExamData } = require("../services/exam/examShift.service");
+  const data = await repairAllExamData();
+  return sendResponse(res).success({ message: "Exam data checked", data });
+});
+
 module.exports = {
   preview,
   execute,
+  repairExamData,
 };

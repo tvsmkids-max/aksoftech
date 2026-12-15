@@ -144,6 +144,7 @@ async function moveStudentsExamData({ students, sourceClass, targetClass }) {
 
   result.moved = true;
   result.students = movableStudents.length;
+  result.kept = alreadyIds.size;
   return result;
 }
 
@@ -235,4 +236,53 @@ async function healClassExamData(classId, session) {
   }
 }
 
-module.exports = { moveStudentExamData, moveStudentsExamData, healClassExamData };
+/**
+ * Admin repair: every active student whose exam records still sit in a different section of
+ * the same class (shifted earlier, or shifted when the move failed) gets them moved now.
+ * Returns what was found and what was done, so nothing is silent.
+ */
+async function repairAllExamData() {
+  const students = await Student.find({ status: "Active", isActive: true }).select("class session").lean();
+  const byStudent = new Map(students.map((s) => [String(s._id), s]));
+  const stale = await ExamRollNumber.find({ student: { $in: students.map((s) => s._id) } })
+    .select("student class session")
+    .lean();
+
+  const groups = new Map(); // `${source}>${target}` -> { source, target, students: [] }
+  for (const r of stale) {
+    const st = byStudent.get(String(r.student));
+    if (!st || String(r.class) === String(st.class)) continue;
+    const key = `${r.class}>${st.class}`;
+    if (!groups.has(key)) groups.set(key, { source: String(r.class), target: String(st.class), students: [] });
+    groups.get(key).students.push({ _id: r.student });
+  }
+
+  const report = { checked: stale.length, found: 0, students: 0, marks: 0, results: 0, skippedExams: 0, skipped: [], errors: 0 };
+  if (groups.size === 0) return report;
+  const classIds = [...new Set([...groups.values()].flatMap((g) => [g.source, g.target]))];
+  const classes = new Map((await Class.find({ _id: { $in: classIds } }).lean()).map((c) => [String(c._id), c]));
+
+  for (const g of groups.values()) {
+    const sourceClass = classes.get(g.source);
+    const targetClass = classes.get(g.target);
+    if (!sourceClass || !targetClass) continue;
+    report.found += g.students.length;
+    if (!sameClass(sourceClass.name, targetClass.name)) {
+      report.skipped.push(`${sourceClass.name}-${sourceClass.section} to ${targetClass.name}-${targetClass.section} (different class: records stay where they are)`);
+      continue;
+    }
+    try {
+      const out = await moveStudentsExamData({ students: g.students, sourceClass, targetClass });
+      report.students += out.students;
+      report.marks += out.marks;
+      report.results += out.results;
+      report.skippedExams += out.skippedExams;
+    } catch (err) {
+      report.errors += 1;
+      logger.error(`[Shift] Repair failed for ${sourceClass.name}-${sourceClass.section} to ${targetClass.name}-${targetClass.section}: ${err.message}`);
+    }
+  }
+  return report;
+}
+
+module.exports = { moveStudentExamData, moveStudentsExamData, healClassExamData, repairAllExamData };

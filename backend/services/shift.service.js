@@ -208,6 +208,7 @@ class ShiftService {
       logger.error(`[Shift] Failed to shift students: ${err.message}`);
     }
 
+    let examError = false;
     let exam = { rolls: new Map(), marks: 0, results: 0, skippedExams: 0 };
     if (shifted > 0) {
       // Roll number, marks and results follow the students (same class, other section).
@@ -216,7 +217,8 @@ class ShiftService {
       try {
         exam = await moveStudentsExamData({ students: toShift, sourceClass, targetClass });
       } catch (err) {
-        logger.error(`[Shift] Exam data move failed: ${err.message}`);
+        examError = true;
+        logger.error(`[Shift] Exam data move failed: ${err.stack || err.message}`);
       }
       for (const student of toShift) {
         shiftedDetails.push({
@@ -270,6 +272,15 @@ class ShiftService {
       sourceClass: `${sourceClass.name}-${sourceClass.section}`,
       targetClass: `${targetClass.name}-${targetClass.section}`,
       shiftedDetails,
+      // What happened to the exam records (roll numbers, marks, results) of the moved students.
+      examData: {
+        failed: examError,
+        sameClass: exam.moved === true,
+        rollNumbersMoved: exam.rolls ? exam.rolls.size : 0,
+        marksMoved: exam.marks || 0,
+        resultsMoved: exam.results || 0,
+        examsSkipped: exam.skippedExams || 0,
+      },
     };
   }
 }
