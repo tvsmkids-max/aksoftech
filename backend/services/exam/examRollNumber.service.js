@@ -62,11 +62,13 @@ class ExamRollNumberService {
     ]);
     const have = new Set(records.map((r) => String(r.student)));
     const current = await Student.find({ _id: { $in: records.map((r) => r.student) } })
-      .select("status")
+      .select("status class")
       .lean();
     const statusById = new Map(current.map((s) => [String(s._id), s.status]));
+    // Only students who belong to this class now (not ones shifted to another class).
+    const here = new Set(current.filter((s) => String(s.class) === String(classId)).map((s) => String(s._id)));
     return {
-      records: records.map((r) => ({
+      records: records.filter((r) => here.has(String(r.student))).map((r) => ({
         ...r,
         studentStatus: statusById.get(String(r.student)) || "Unknown",
       })),

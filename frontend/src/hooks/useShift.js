@@ -38,9 +38,9 @@ export const useShiftExecute = () => {
       const ex = res.data?.data?.examData;
       const base = res.data?.message || "Students shifted successfully";
       if (ex?.failed) {
-        enqueueSnackbar(`${base}. Exam data could not be moved automatically: use "Repair exam data" on this page.`, { variant: "warning", autoHideDuration: 9000 });
-      } else if (ex?.sameClass && (ex.rollNumbersMoved || ex.marksMoved)) {
-        enqueueSnackbar(`${base}. Exam data moved: ${ex.rollNumbersMoved} roll number(s), ${ex.marksMoved} marks entr${ex.marksMoved === 1 ? "y" : "ies"}${ex.examsSkipped ? ` (${ex.examsSkipped} exam(s) not set up for the new section were left in the old one)` : ""}.`, { variant: "success", autoHideDuration: 8000 });
+        enqueueSnackbar(`${base}. Their exam data will be moved automatically the next time the class's exams are opened.`, { variant: "warning", autoHideDuration: 9000 });
+      } else if (ex?.moved && (ex.attendanceMoved || ex.rollNumbersMoved || ex.marksMoved)) {
+        enqueueSnackbar(`${base}. Attendance and exam data moved with them.`, { variant: "success", autoHideDuration: 6000 });
       } else {
         enqueueSnackbar(base, { variant: "success" });
       }

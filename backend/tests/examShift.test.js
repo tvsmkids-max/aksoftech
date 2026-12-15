@@ -9,7 +9,8 @@ const ExamRollNumber = require("../models/exam/ExamRollNumber.model");
 const ExamMarks = require("../models/exam/ExamMarks.model");
 const ExamResult = require("../models/exam/ExamResult.model");
 const ExamReportCardMeta = require("../models/exam/ExamReportCardMeta.model");
-const ExamClassConfig = require("../models/exam/ExamClassConfig.model");
+const Attendance = require("../models/Attendance.model");
+const Student = require("../models/Student.model");
 const { moveStudentExamData, moveStudentsExamData } = require("../services/exam/examShift.service");
 
 const A = { _id: "A", name: "LKG", section: "A" };
@@ -22,8 +23,8 @@ const chain = (value) => {
   return q;
 };
 
-const stub = ({ topRoll = 7, configured = ["e1"], recs, existingTarget } = {}) => {
-  const calls = { roll: null, marks: null, results: null, meta: null };
+const stub = ({ topRoll = 7, recs, existingTarget } = {}) => {
+  const calls = { roll: null, marks: null, results: null, meta: null, attendance: null };
   const records = recs || [
     { _id: "r1", session: "ses", rollNumber: 3, student: "s1" },
     { _id: "r2", session: "ses", rollNumber: 5, student: "s2" },
@@ -33,7 +34,8 @@ const stub = ({ topRoll = 7, configured = ["e1"], recs, existingTarget } = {}) =
   ExamRollNumber.bulkWrite = async (ops) => { calls.roll = ops; };
   ExamMarks.distinct = async () => ["e1", "e2"];
   ExamResult.distinct = async () => ["e1"];
-  ExamClassConfig.find = () => chain(configured.map((e) => ({ exam: e })));
+  Student.distinct = async () => ["ses"];
+  Attendance.updateMany = async (f, u) => { calls.attendance = { f, u }; return { modifiedCount: 12 }; };
   ExamMarks.find = () => ({ lean: async () => [] });
   ExamMarks.bulkWrite = async (ops) => { calls.marks = ops; return { modifiedCount: 5 }; };
   ExamResult.bulkWrite = async (ops) => { calls.results = ops; return { modifiedCount: 2 }; };
@@ -49,11 +51,13 @@ test("section shift moves roll numbers, marks, results and report-card fields in
   assert.equal(out.rolls.get("s2"), 9);
   assert.equal(calls.roll[0].updateOne.filter.class, "A"); // only ever moves a record that is still in the old section
   assert.equal(calls.roll[0].updateOne.update.$push.history.rollNumber, 3); // old number kept in history
-  assert.deepEqual(calls.marks[0].updateMany.filter.exam.$in, ["e1"]); // only exams configured for LKG-B
+  assert.deepEqual(calls.marks[0].updateMany.filter.exam.$in, ["e1", "e2"]); // every exam moves with the student
+  assert.equal(calls.attendance.u.$set.class, "B"); // attendance of the current session follows
+  assert.equal(calls.attendance.f.class, "A");
+  assert.equal(out.attendance, 12);
   assert.equal(calls.marks[1].updateMany.update.$set.rollNumber, 9);
   assert.equal(calls.results[0].updateMany.update.$set.class, "B");
   assert.equal(calls.meta.u.$set.class, "B");
-  assert.equal(out.skippedExams, 1);
 });
 
 test("single-student wrapper returns the new roll number", async () => {
@@ -62,12 +66,20 @@ test("single-student wrapper returns the new roll number", async () => {
   assert.equal(out.rollNumber, 8);
 });
 
-test("shift to a different class leaves exam records where they are", async () => {
+test("shift to a different class (LKG -> UKG) moves attendance and exam data too", async () => {
   const calls = stub();
-  const out = await moveStudentExamData({ student, sourceClass: A, targetClass: UKG });
+  const out = await moveStudentsExamData({ students: [{ _id: "s1" }], sourceClass: A, targetClass: UKG });
+  assert.equal(out.moved, true);
+  assert.equal(calls.attendance.u.$set.class, "U");
+  assert.equal(calls.marks[0].updateMany.update.$set.class, "U");
+  assert.equal(calls.results[0].updateMany.update.$set.class, "U");
+});
+
+test("moving to the same class does nothing", async () => {
+  const calls = stub();
+  const out = await moveStudentsExamData({ students: [{ _id: "s1" }], sourceClass: A, targetClass: A });
   assert.equal(out.moved, false);
-  assert.equal(calls.roll, null);
-  assert.equal(calls.marks, null);
+  assert.equal(calls.attendance, null);
 });
 
 test("a student who already has a roll number in the new section keeps it and nothing is overwritten", async () => {

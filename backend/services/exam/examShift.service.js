@@ -4,29 +4,26 @@ const ExamRollNumber = require("../../models/exam/ExamRollNumber.model");
 const ExamMarks = require("../../models/exam/ExamMarks.model");
 const ExamResult = require("../../models/exam/ExamResult.model");
 const ExamReportCardMeta = require("../../models/exam/ExamReportCardMeta.model");
-const ExamClassConfig = require("../../models/exam/ExamClassConfig.model");
-const { sameClass } = require("../../utils/classLevel");
+const Attendance = require("../../models/Attendance.model");
 const { isEntered } = require("./examMarksRules");
 const Class = require("../../models/Class.model");
 const Student = require("../../models/Student.model");
 const logger = require("../../utils/logger");
 
 /**
- * When a student moves between sections of the same class (LKG-A -> LKG-B), their
- * examination records move with them: roll number, entered marks, calculated /
- * published results and report-card fields.
- *
- *  - Roll number: the student gets the next free number in the new section (existing
- *    numbers are never changed or reused). The old number is kept in the history.
- *  - Marks and results: moved only for examinations that are configured for the new
- *    section; they carry the student's new roll number.
- *  - A move to a different class (e.g. LKG -> UKG) leaves earlier exam records in the
- *    old class: they belong to that class's exams.
- *  - Attendance is not touched.
+ * Everything a student has in their class moves with them when they are shifted to another
+ * class or section (LKG-A -> LKG-B, LKG -> UKG, ...):
+ *  - attendance of the current session,
+ *  - exam roll number (the next free number in the new class; the old one stays in the
+ *    history, existing numbers are never changed or reused),
+ *  - entered marks, calculated / published results and report-card fields.
+ * Nothing is deleted. Running it twice cannot move anything twice (every update only
+ * touches records still in the old class). A class in this system is one record per section,
+ * so a section change is a class change for the data.
  */
 async function moveStudentsExamData({ students, sourceClass, targetClass }) {
-  const result = { moved: false, students: 0, marks: 0, results: 0, skippedExams: 0, rolls: new Map() };
-  if (!sameClass(sourceClass.name, targetClass.name) || !students.length) return result;
+  const result = { moved: false, students: 0, marks: 0, results: 0, attendance: 0, skippedExams: 0, rolls: new Map() };
+  if (!students.length || String(sourceClass._id) === String(targetClass._id)) return result;
 
   const ids = students.map((s) => s._id);
   const from = `${sourceClass.name}-${sourceClass.section}`;
@@ -102,13 +99,7 @@ async function moveStudentsExamData({ students, sourceClass, targetClass }) {
       ...(await ExamResult.distinct("exam", { student: { $in: movableStudents }, class: sourceClass._id })),
     ].map(String)),
   ];
-  const configured = new Set(
-    (await ExamClassConfig.find({ class: targetClass._id, exam: { $in: examIds } }).select("exam").lean()).map((c) =>
-      String(c.exam),
-    ),
-  );
-  const movable = examIds.filter((id) => configured.has(id));
-  result.skippedExams = examIds.length - movable.length;
+  const movable = examIds; // every exam of the student moves with them
 
   if (movable.length > 0 && movableStudents.length > 0) {
     const ops = movableStudents.map((sid) => {
@@ -140,6 +131,19 @@ async function moveStudentsExamData({ students, sourceClass, targetClass }) {
       { student: { $in: movableStudents }, class: sourceClass._id },
       { $set: { class: targetClass._id } },
     );
+  }
+
+  // Attendance of the current session follows the student (one record per student per day,
+  // so it can never clash).
+  if (movableStudents.length > 0) {
+    const sessions = await Student.distinct("session", { _id: { $in: movableStudents } });
+    if (sessions.length > 0) {
+      const a = await Attendance.updateMany(
+        { student: { $in: movableStudents }, class: sourceClass._id, session: { $in: sessions } },
+        { $set: { class: targetClass._id } },
+      );
+      result.attendance = a.modifiedCount || 0;
+    }
   }
 
   result.moved = true;
@@ -225,7 +229,7 @@ async function healClassExamData(classId, session) {
     }
     for (const [key, list] of bySource) {
       const source = sources.get(key);
-      if (!source || !sameClass(source.name, target.name)) continue;
+      if (!source) continue;
       const out = await moveStudentsExamData({ students: list, sourceClass: source, targetClass: target });
       if (out.moved) fixed += out.students;
     }
@@ -236,53 +240,4 @@ async function healClassExamData(classId, session) {
   }
 }
 
-/**
- * Admin repair: every active student whose exam records still sit in a different section of
- * the same class (shifted earlier, or shifted when the move failed) gets them moved now.
- * Returns what was found and what was done, so nothing is silent.
- */
-async function repairAllExamData() {
-  const students = await Student.find({ status: "Active", isActive: true }).select("class session").lean();
-  const byStudent = new Map(students.map((s) => [String(s._id), s]));
-  const stale = await ExamRollNumber.find({ student: { $in: students.map((s) => s._id) } })
-    .select("student class session")
-    .lean();
-
-  const groups = new Map(); // `${source}>${target}` -> { source, target, students: [] }
-  for (const r of stale) {
-    const st = byStudent.get(String(r.student));
-    if (!st || String(r.class) === String(st.class)) continue;
-    const key = `${r.class}>${st.class}`;
-    if (!groups.has(key)) groups.set(key, { source: String(r.class), target: String(st.class), students: [] });
-    groups.get(key).students.push({ _id: r.student });
-  }
-
-  const report = { checked: stale.length, found: 0, students: 0, marks: 0, results: 0, skippedExams: 0, skipped: [], errors: 0 };
-  if (groups.size === 0) return report;
-  const classIds = [...new Set([...groups.values()].flatMap((g) => [g.source, g.target]))];
-  const classes = new Map((await Class.find({ _id: { $in: classIds } }).lean()).map((c) => [String(c._id), c]));
-
-  for (const g of groups.values()) {
-    const sourceClass = classes.get(g.source);
-    const targetClass = classes.get(g.target);
-    if (!sourceClass || !targetClass) continue;
-    report.found += g.students.length;
-    if (!sameClass(sourceClass.name, targetClass.name)) {
-      report.skipped.push(`${sourceClass.name}-${sourceClass.section} to ${targetClass.name}-${targetClass.section} (different class: records stay where they are)`);
-      continue;
-    }
-    try {
-      const out = await moveStudentsExamData({ students: g.students, sourceClass, targetClass });
-      report.students += out.students;
-      report.marks += out.marks;
-      report.results += out.results;
-      report.skippedExams += out.skippedExams;
-    } catch (err) {
-      report.errors += 1;
-      logger.error(`[Shift] Repair failed for ${sourceClass.name}-${sourceClass.section} to ${targetClass.name}-${targetClass.section}: ${err.message}`);
-    }
-  }
-  return report;
-}
-
-module.exports = { moveStudentExamData, moveStudentsExamData, healClassExamData, repairAllExamData };
+module.exports = { moveStudentExamData, moveStudentsExamData, healClassExamData };

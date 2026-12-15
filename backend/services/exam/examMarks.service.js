@@ -88,22 +88,23 @@ class ExamMarksService {
    */
   async _roster(exam, classId) {
     await examRollNumber.ensureForClass(exam, classId);
-    const [rolls, activeStudents] = await Promise.all([
+    const [allRolls, allInClass] = await Promise.all([
       ExamRollNumber.find({ session: exam.session, class: classId })
         .sort({ rollNumber: 1 })
         .lean(),
-      Student.find({
-        class: classId,
-        session: exam.session,
-        status: STUDENT_STATUS.ACTIVE,
-      })
-        .select("name scholarNumber")
+      // Everyone who belongs to this class now (any status), so the lists never show
+      // students who were shifted to another class.
+      Student.find({ class: classId, session: exam.session })
+        .select("name scholarNumber status")
         .lean(),
     ]);
+    const inClass = new Set(allInClass.map((s) => String(s._id)));
+    const activeStudents = allInClass.filter((s) => s.status === STUDENT_STATUS.ACTIVE);
     const activeIds = new Set(activeStudents.map((s) => String(s._id)));
+    const rolls = allRolls.filter((r) => inClass.has(String(r.student)));
     const rolled = new Set(rolls.map((r) => String(r.student)));
     return {
-      rolls, // every numbered student (active or not)
+      rolls, // every numbered student of this class (active or not)
       active: rolls.filter((r) => activeIds.has(String(r.student))),
       missingRoll: activeStudents
         .filter((s) => !rolled.has(String(s._id)))
