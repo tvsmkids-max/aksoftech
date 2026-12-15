@@ -214,11 +214,15 @@ class ShiftService {
       // Roll number, marks and results follow the students (same class, other section).
       // Never blocks the shift: if it fails the students are still moved and the exam
       // records are brought across automatically the next time the class's exam data is opened.
-      try {
-        exam = await moveStudentsExamData({ students: toShift, sourceClass, targetClass });
-      } catch (err) {
-        examError = true;
-        logger.error(`[Shift] Exam data move failed: ${err.stack || err.message}`);
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          exam = await moveStudentsExamData({ students: toShift, sourceClass, targetClass });
+          examError = false;
+          break;
+        } catch (err) {
+          examError = true;
+          logger.error(`[Shift] Exam data move failed (try ${attempt}): ${err.stack || err.message}`);
+        }
       }
       for (const student of toShift) {
         shiftedDetails.push({
@@ -257,6 +261,7 @@ class ShiftService {
         failed,
         examMarksMoved: exam.marks,
         examResultsMoved: exam.results,
+        attendanceMoved: exam.attendance || 0,
       },
       req,
     });
@@ -275,7 +280,8 @@ class ShiftService {
       // What happened to the exam records (roll numbers, marks, results) of the moved students.
       examData: {
         failed: examError,
-        sameClass: exam.moved === true,
+        moved: exam.moved === true,
+        attendanceMoved: exam.attendance || 0,
         rollNumbersMoved: exam.rolls ? exam.rolls.size : 0,
         marksMoved: exam.marks || 0,
         resultsMoved: exam.results || 0,
