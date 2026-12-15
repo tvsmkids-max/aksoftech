@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { AppBar, Box, Button, Container, Stack, Toolbar, Typography, useMediaQuery, useTheme } from "@mui/material";
+import { AppBar, Box, Button, Container, IconButton, Stack, Toolbar, Tooltip, Typography, useMediaQuery, useTheme } from "@mui/material";
+import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
+import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
 import StoreOutlinedIcon from "@mui/icons-material/StoreOutlined";
 import PaletteOutlinedIcon from "@mui/icons-material/PaletteOutlined";
 import ContactPhoneOutlinedIcon from "@mui/icons-material/ContactPhoneOutlined";
@@ -27,7 +29,7 @@ const TABS = [
 export default function OwnerShell() {
   const navigate = useNavigate();
   const { brand } = usePlatformBrand();
-  const { isDark } = useThemeMode();
+  const { isDark, toggleTheme } = useThemeMode();
   const t = appleTokens(isDark);
   const isMobile = useMediaQuery(useTheme().breakpoints.down("md"));
   const { pathname } = useLocation();
@@ -82,6 +84,11 @@ export default function OwnerShell() {
             ))}
           </Stack>)}
           {isMobile && <Box sx={{ flexGrow: 1 }} />}
+          <Tooltip title={isDark ? "Light mode" : "Dark mode"}>
+            <IconButton onClick={toggleTheme} size="small" aria-label="Toggle theme" sx={{ color: t.mute }}>
+              {isDark ? <LightModeOutlinedIcon sx={{ fontSize: 20 }} /> : <DarkModeOutlinedIcon sx={{ fontSize: 20 }} />}
+            </IconButton>
+          </Tooltip>
           {!isMobile && (
           <Button size="small" onClick={logout} sx={{ color: t.mute, fontWeight: 600 }}>
             Sign out

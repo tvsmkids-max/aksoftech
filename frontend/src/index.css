@@ -150,3 +150,20 @@ body {
 .MuiBackdrop-root + * [tabindex]:not([tabindex="-1"]):not(:focus) {
   /* Better than aria-hidden for modals */
 }
+
+/* Smooth scrolling everywhere: page, inner scroll areas, tabs, lists, dialogs. */
+html,
+body,
+* {
+  scroll-behavior: smooth;
+}
+html {
+  scroll-padding-top: 72px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body,
+  * {
+    scroll-behavior: auto !important;
+  }
+}
