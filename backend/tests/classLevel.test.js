@@ -41,3 +41,11 @@ test("unrecognised names are refused with a clear reason", () => {
   assert.strictEqual(r.ok, false);
   assert.match(r.reason, /not recognised/);
 });
+
+test("sameClass: sections of one class match, different classes do not", () => {
+  const { sameClass } = require("../utils/classLevel");
+  assert.equal(sameClass("LKG", "LKG"), true);
+  assert.equal(sameClass("Class 1", "1st"), true);
+  assert.equal(sameClass("LKG", "UKG"), false);
+  assert.equal(sameClass("", ""), false);
+});

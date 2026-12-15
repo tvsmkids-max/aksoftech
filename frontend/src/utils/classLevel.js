@@ -55,3 +55,11 @@ export const checkShift = (fromName, toName) => {
 };
 
 
+
+// True when two class names are the same class (e.g. LKG-A and LKG-B).
+export const sameClass = (a, b) => {
+  if (normalise(a) === "" || normalise(b) === "") return false;
+  if (normalise(a) === normalise(b)) return true;
+  const la = classLevel(a);
+  return la !== null && la === classLevel(b);
+};

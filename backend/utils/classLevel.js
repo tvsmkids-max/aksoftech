@@ -55,4 +55,12 @@ const checkShift = (fromName, toName) => {
   return { ok: true };
 };
 
-module.exports = { classLevel, checkShift };
+// True when two class names are the same class (e.g. LKG-A and LKG-B), i.e. a section change.
+const sameClass = (a, b) => {
+  if (normalise(a) === "" || normalise(b) === "") return false;
+  if (normalise(a) === normalise(b)) return true;
+  const la = classLevel(a);
+  return la !== null && la === classLevel(b);
+};
+
+module.exports = { classLevel, checkShift, sameClass };

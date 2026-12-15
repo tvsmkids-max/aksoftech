@@ -1,6 +1,7 @@
 "use strict";
 
 const mongoose = require("mongoose");
+const { healClassExamData } = require("./examShift.service");
 const Exam = require("../../models/exam/Exam.model");
 const ExamClassConfig = require("../../models/exam/ExamClassConfig.model");
 const ExamRollNumber = require("../../models/exam/ExamRollNumber.model");
@@ -55,6 +56,8 @@ class ExamResultService {
       );
     const classIds = configs.map((c) => c.class._id);
     const sessionId = exam.session?._id || exam.session;
+    // Students shifted between sections bring their records along before we read them.
+    for (const id of classIds) await healClassExamData(id, sessionId);
     const [rolls, active, subs, marks] = await Promise.all([
       ExamRollNumber.find({ session: sessionId, class: { $in: classIds } })
         .select("class student rollNumber scholarNumber studentName")
