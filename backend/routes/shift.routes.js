@@ -11,5 +11,6 @@ router.use(adminOnly); // Admin only — sensitive operation
 
 router.post("/preview", shiftController.preview);
 router.post("/execute", shiftController.execute);
+router.post("/repair-exam-data", shiftController.repairExamData);
 
 module.exports = router;
