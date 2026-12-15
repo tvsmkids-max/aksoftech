@@ -6,6 +6,7 @@ const ExamResult = require("../../models/exam/ExamResult.model");
 const ExamReportCardMeta = require("../../models/exam/ExamReportCardMeta.model");
 const ExamClassConfig = require("../../models/exam/ExamClassConfig.model");
 const { sameClass } = require("../../utils/classLevel");
+const { isEntered } = require("./examMarksRules");
 const Class = require("../../models/Class.model");
 const Student = require("../../models/Student.model");
 const logger = require("../../utils/logger");
@@ -38,7 +39,18 @@ async function moveStudentsExamData({ students, sourceClass, targetClass }) {
     .select("session rollNumber student")
     .lean();
   const placed = new Map(); // studentId -> new roll number
-  let pending = recs;
+
+  // A student who already has a roll number in the new section (e.g. shifted there earlier,
+  // before exam records followed students) keeps that number: nothing is overwritten or reused.
+  const already = await ExamRollNumber.find({ student: { $in: ids }, class: targetClass._id })
+    .select("student rollNumber")
+    .lean();
+  const alreadyIds = new Set();
+  for (const a of already) {
+    placed.set(String(a.student), a.rollNumber);
+    alreadyIds.add(String(a.student));
+  }
+  let pending = recs.filter((r) => !alreadyIds.has(String(r.student)));
   for (let attempt = 0; attempt < 4 && pending.length > 0; attempt++) {
     const topBySession = new Map();
     for (const r of pending) {
@@ -108,9 +120,20 @@ async function moveStudentsExamData({ students, sourceClass, targetClass }) {
         },
       };
     });
-    const [m, r] = await Promise.all([ExamMarks.bulkWrite(ops), ExamResult.bulkWrite(ops)]);
-    result.marks = m.modifiedCount || 0;
-    result.results = r.modifiedCount || 0;
+    // ordered:false so one clash never stops the rest of the batch
+    const settle = async (model, label) => {
+      try {
+        const out = await model.bulkWrite(ops, { ordered: false });
+        return out.modifiedCount || 0;
+      } catch (err) {
+        if (err.code !== 11000 && !/E11000/.test(String(err.message))) throw err;
+        logger.warn(`[Shift] ${label}: some records already exist in ${to}; merging them`);
+        return err.result?.modifiedCount ?? err.result?.nModified ?? 0;
+      }
+    };
+    result.results = await settle(ExamResult, "results");
+    result.marks = await settle(ExamMarks, "marks");
+    result.merged = await mergeLeftoverMarks({ studentIds: movableStudents, movable, sourceClass, targetClass, placed });
   }
   if (movableStudents.length > 0) {
     await ExamReportCardMeta.updateMany(
@@ -128,6 +151,46 @@ async function moveStudentsExamData({ students, sourceClass, targetClass }) {
 async function moveStudentExamData({ student, sourceClass, targetClass }) {
   const out = await moveStudentsExamData({ students: [student], sourceClass, targetClass });
   return { ...out, rollNumber: out.rolls.get(String(student._id)) ?? null };
+}
+
+/**
+ * Marks that could not simply move because the student already has a row for the same
+ * subject in the new section (for example an empty draft row). The entered values are copied
+ * onto the new section's row, and only into rows that are still empty; nothing already entered
+ * there is ever overwritten, and the old row is left untouched.
+ */
+async function mergeLeftoverMarks({ studentIds, movable, sourceClass, targetClass, placed }) {
+  const left = await ExamMarks.find({ student: { $in: studentIds }, class: sourceClass._id, exam: { $in: movable } }).lean();
+  if (left.length === 0) return 0;
+  const there = await ExamMarks.find({ student: { $in: studentIds }, class: targetClass._id, exam: { $in: movable } }).lean();
+  const key = (d) => `${d.exam}|${d.subjectKey}|${d.student}`;
+  const mine = new Map(there.map((d) => [key(d), d]));
+  const ops = [];
+  for (const d of left) {
+    const t = mine.get(key(d));
+    if (!t || !isEntered(d) || isEntered(t)) continue;
+    ops.push({
+      updateOne: {
+        filter: { _id: t._id },
+        update: {
+          $set: {
+            attendance: d.attendance,
+            marks: d.marks ?? null,
+            writtenMarks: d.writtenMarks ?? null,
+            internalMarks: d.internalMarks ?? null,
+            oralMarks: d.oralMarks ?? null,
+            grade: d.grade ?? null,
+            remarks: d.remarks || "",
+            status: d.status,
+            ...(placed.get(String(d.student)) !== undefined ? { rollNumber: placed.get(String(d.student)) } : {}),
+          },
+        },
+      },
+    });
+  }
+  if (ops.length === 0) return 0;
+  const out = await ExamMarks.bulkWrite(ops, { ordered: false });
+  return out.modifiedCount || 0;
 }
 
 /**
