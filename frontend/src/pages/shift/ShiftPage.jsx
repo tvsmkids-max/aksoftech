@@ -40,6 +40,10 @@ import { checkShift } from "../../utils/classLevel";
 //  UI/UX CONSTANTS & HELPERS
 // ═══════════════════════════════════════════════════════════════════
 
+// Classes of another academic session are never offered (a shift stays inside one session).
+const idOf = (v) => String(v?._id || v || "");
+const sameSession = (a, b) => !idOf(a) || !idOf(b) || idOf(a) === idOf(b);
+
 const ShiftPage = () => {
   const { enqueueSnackbar } = useSnackbar();
   const theme = useTheme();
@@ -140,7 +144,7 @@ const ShiftPage = () => {
         selectedStudents.every(
           (st) =>
             st.class?._id !== c._id &&
-            (!st.class?.session || !c.session || String(st.class.session?._id || st.class.session) === String(c.session?._id || c.session)),
+            sameSession(st.session || st.class?.session, c.session),
         ),
     );
   }, [classes, selectedStudents]);
