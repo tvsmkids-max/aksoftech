@@ -36,7 +36,11 @@ const stub = ({ topRoll = 7, recs, existingTarget } = {}) => {
   ExamResult.distinct = async () => ["e1"];
   Student.distinct = async () => ["ses"];
   Attendance.updateMany = async (f, u) => { calls.attendance = { f, u }; return { modifiedCount: 12 }; };
-  ExamMarks.find = () => ({ lean: async () => [] });
+  ExamMarks.find = () => ({ lean: async () => [{ student: "s1", exam: "e1", session: "ses", marks: 7 }] });
+  ExamResult.find = () => ({ lean: async () => [] });
+  ExamReportCardMeta.find = () => ({ lean: async () => [] });
+  calls.backup = null;
+  require("../models/exam/ExamShiftBackup.model").insertMany = async (docs) => { calls.backup = docs; };
   ExamMarks.bulkWrite = async (ops) => { calls.marks = ops; return { modifiedCount: 5 }; };
   ExamResult.bulkWrite = async (ops) => { calls.results = ops; return { modifiedCount: 2 }; };
   ExamReportCardMeta.updateMany = async (f, u) => { calls.meta = { f, u }; };
@@ -49,6 +53,9 @@ test("section shift moves roll numbers, marks, results and report-card fields in
   const calls = stub();
   const out = await moveStudentsExamData({ students: [{ _id: "s1" }, { _id: "s2" }], sourceClass: A, targetClass: B });
   assert.equal(out.moved, true);
+  assert.equal(calls.backup.length, 2); // both students had data (roll numbers): backed up before moving
+  assert.equal(calls.backup[0].marks[0].marks, 7);
+  assert.equal(calls.backup[0].fromLabel, "LKG-A");
   assert.equal(out.rolls.get("s1"), 8); // next free numbers in LKG-B, old order kept
   assert.equal(out.rolls.get("s2"), 9);
   assert.equal(calls.roll[0].updateOne.filter.class, "A"); // only ever moves a record that is still in the old section

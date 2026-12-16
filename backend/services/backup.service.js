@@ -21,6 +21,7 @@ const ExamMarksSubmission = require("../models/exam/ExamMarksSubmission.model");
 const ExamResult = require("../models/exam/ExamResult.model");
 const ExamReportCardMeta = require("../models/exam/ExamReportCardMeta.model");
 const ExamRankApproval = require("../models/exam/ExamRankApproval.model");
+const ExamShiftBackup = require("../models/exam/ExamShiftBackup.model");
 const ExamRollNumber = require("../models/exam/ExamRollNumber.model");
 const ExamSubject = require("../models/exam/ExamSubject.model");
 const ExamTimetableEntry = require("../models/exam/ExamTimetableEntry.model");
@@ -57,6 +58,7 @@ const BACKUP_MODELS = [
   { name: "examResults", label: "Calculated results", group: "Exams", model: ExamResult, includeInRestore: true },
   { name: "examReportCardMeta", label: "Report card remarks", group: "Exams", model: ExamReportCardMeta, includeInRestore: true },
   { name: "examRankApprovals", label: "Rank approvals", group: "Exams", model: ExamRankApproval, includeInRestore: true },
+  { name: "examShiftBackups", label: "Shift marks backups", group: "Exams", model: ExamShiftBackup, includeInRestore: true },
   // Append-only audit trail (no TTL, unlike activityLogs): kept in backups.
   { name: "examAuditLogs", label: "Exam audit trail", group: "Exams", model: ExamAuditLog, includeInRestore: true },
   { name: "activityLogs", label: "Activity logs", group: "System", model: ActivityLog, includeInRestore: false },

@@ -28,6 +28,7 @@ import ConfirmDialog from "../../components/common/ConfirmDialog";
 import promotionApi from "../../api/promotionApi";
 import sessionApi from "../../api/sessionApi";
 import classApi from "../../api/classApi";
+import { classLevel } from "../../utils/classLevel";
 
 const PromotionPage = () => {
   const { enqueueSnackbar } = useSnackbar();
@@ -74,7 +75,38 @@ const PromotionPage = () => {
   const sourceClasses = allClasses.filter(
     (c) => !sourceSession || (c.session?._id || c.session) === sourceSession,
   );
-  const targetClasses = allClasses;
+  const idOf = (v) => String(v?._id || v || "");
+  const targetClasses = allClasses.filter((c) => !targetSession || idOf(c.session) === targetSession);
+
+  // The next grade, same section, in the target session (LKG-A -> UKG-A).
+  const nextClassOf = (srcId, classes, tgtSession) => {
+    const src = classes.find((c) => c._id === srcId);
+    const level = src ? classLevel(src.name) : null;
+    if (level === null) return "";
+    return (
+      classes.find(
+        (c) => idOf(c.session) === tgtSession && c.section === src.section && classLevel(c.name) === level + 1,
+      )?._id || ""
+    );
+  };
+
+  // Promotion needs the next session's classes: any that are missing are created from the
+  // earlier session's classes (with their logins), so nothing has to be set up by hand.
+  const prepareClasses = async (src, tgt) => {
+    if (!src || !tgt || src === tgt) return allClasses;
+    try {
+      const res = await promotionApi.prepareSession({ sourceSessionId: src, targetSessionId: tgt });
+      const classRes = await classApi.list({ limit: 500, all: true });
+      const list = classRes.data?.data || [];
+      setAllClasses(list);
+      const n = res.data?.data?.created || 0;
+      if (n > 0) enqueueSnackbar(`${n} class(es) created in the new session from the earlier session.`, { variant: "info" });
+      return list;
+    } catch (err) {
+      enqueueSnackbar(err.response?.data?.message || "Could not prepare the new session's classes", { variant: "error" });
+      return allClasses;
+    }
+  };
 
   const handlePreview = async () => {
     if (!sourceSession || !sourceClass || !targetSession || !targetClass) {
@@ -287,7 +319,9 @@ const PromotionPage = () => {
                   onChange={(e) => {
                     setSourceSession(e.target.value);
                     setSourceClass("");
+                    setTargetClass("");
                     setPreview(null);
+                    prepareClasses(e.target.value, targetSession);
                   }}
                 >
                   {sessions.map((s) => (
@@ -306,6 +340,7 @@ const PromotionPage = () => {
                   label="Source Class"
                   onChange={(e) => {
                     setSourceClass(e.target.value);
+                    setTargetClass(nextClassOf(e.target.value, allClasses, targetSession));
                     setPreview(null);
                   }}
                 >
@@ -354,6 +389,9 @@ const PromotionPage = () => {
                     setTargetSession(e.target.value);
                     setTargetClass("");
                     setPreview(null);
+                    prepareClasses(sourceSession, e.target.value).then((list) =>
+                      setTargetClass(nextClassOf(sourceClass, list, e.target.value)),
+                    );
                   }}
                 >
                   {sessions

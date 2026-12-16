@@ -300,7 +300,7 @@ class StudentService {
     if (classMove) {
       // Roll number, marks and results follow the student (same class, other section).
       try {
-        await require("./exam/examShift.service").moveStudentExamData({ student: existing, ...classMove });
+        await require("./exam/examShift.service").moveStudentExamData({ student: existing, ...classMove, by: user?._id });
       } catch (err) {
         require("../utils/logger").error(`[Student] Exam data move failed for ${id}: ${err.message}`);
       }

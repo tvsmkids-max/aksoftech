@@ -30,6 +30,15 @@ const preview = asyncHandler(async (req, res) => {
   return sendResponse(res).success({ message: "Preview ready", data });
 });
 
+const prepareSession = asyncHandler(async (req, res) => {
+  const { sourceSessionId, targetSessionId } = req.body;
+  if (!sourceSessionId || !targetSessionId) {
+    return sendResponse(res).badRequest({ message: "sourceSessionId and targetSessionId are required" });
+  }
+  const data = await promotionService.prepareSession({ sourceSessionId, targetSessionId, user: req.user, req });
+  return sendResponse(res).success({ message: "Classes ready", data });
+});
+
 const execute = asyncHandler(async (req, res) => {
   const {
     sourceClassId,
@@ -68,4 +77,4 @@ const execute = asyncHandler(async (req, res) => {
   });
 });
 
-module.exports = { preview, execute };
+module.exports = { preview, execute, prepareSession };
