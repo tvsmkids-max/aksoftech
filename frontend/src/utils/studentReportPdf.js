@@ -21,7 +21,6 @@ export const markText = (s) => {
   if (s.gradeOnly || s.result === "graded") return dash(s.grade);
   return dash(s.marks);
 };
-export const resultText = (s) => ({ pass: "PASS", fail: "FAIL", absent: "AB", graded: "-" })[s.result] || "-";
 
 const STYLES = { font: "times", fontSize: 8.5, cellPadding: 1.6, lineColor: [0, 0, 0], lineWidth: 0.1, textColor: 0 };
 const HEAD = { fillColor: [225, 225, 225], textColor: 0, fontStyle: "bold" };
@@ -137,9 +136,9 @@ export const buildStudentReportPdf = (report, sections, logo, school) => {
       doc.text(`${e.exam}   (Class ${e.class}, Roll ${e.rollNumber})`, M, y + 3);
       y += 5;
       table({
-        head: [["Subject", "Max", "Pass", "Written", "Internal", "Oral", "Total / Grade", "Result"]],
-        body: e.subjects.map((s) => [s.name, s.gradeOnly ? "-" : s.maxMarks, s.gradeOnly ? "-" : s.passingMarks, dash(s.written), dash(s.internal), dash(s.oral), { content: markText(s), styles: { fontStyle: "bold" } }, resultText(s)]),
-        foot: [[{ content: `Total: ${e.totalObtained === null ? "Incomplete" : `${e.totalObtained} / ${e.totalMax}`}    Percentage: ${e.percentage === null ? "-" : `${e.percentage}%`}    Result: ${e.result}${e.rank ? `    Class rank: ${e.rank}` : ""}`, colSpan: 8, styles: { halign: "left", fontStyle: "bold" } }]],
+        head: [["Subject", "Max", "Written", "Internal", "Oral", "Total / Grade"]],
+        body: e.subjects.map((s) => [s.name, s.gradeOnly ? "-" : s.maxMarks, dash(s.written), dash(s.internal), dash(s.oral), { content: markText(s), styles: { fontStyle: "bold" } }]),
+        foot: [[{ content: `Total: ${e.totalObtained === null ? "Incomplete" : `${e.totalObtained} / ${e.totalMax}`}    Percentage: ${e.percentage === null ? "-" : `${e.percentage}%`}    Result: ${e.result}${e.rank ? `    Class rank: ${e.rank}` : ""}`, colSpan: 6, styles: { halign: "left", fontStyle: "bold" } }]],
         footStyles: { fillColor: [240, 240, 240], textColor: 0 },
         columnStyles: { 1: { halign: "right" }, 2: { halign: "right" }, 3: { halign: "right" }, 4: { halign: "right" }, 5: { halign: "right" }, 6: { halign: "right" }, 7: { halign: "center" } },
       });
@@ -171,7 +170,7 @@ export const studentReportSheets = (r, s) => {
   if (s.exams)
     sheets.push({
       name: "Exams",
-      data: r.exams.flatMap((e) => e.subjects.map((x) => ({ Exam: e.exam, Class: e.class, Roll: e.rollNumber, Subject: x.name, Max: x.gradeOnly ? "" : x.maxMarks, Written: x.written ?? "", Internal: x.internal ?? "", Oral: x.oral ?? "", "Total / Grade": markText(x), Result: resultText(x), "Exam total": e.totalObtained ?? "Incomplete", "Exam %": e.percentage ?? "", "Overall result": e.result, Rank: e.rank ?? "" }))),
+      data: r.exams.flatMap((e) => e.subjects.map((x) => ({ Exam: e.exam, Class: e.class, Roll: e.rollNumber, Subject: x.name, Max: x.gradeOnly ? "" : x.maxMarks, Written: x.written ?? "", Internal: x.internal ?? "", Oral: x.oral ?? "", "Total / Grade": markText(x), "Exam total": e.totalObtained ?? "Incomplete", "Exam %": e.percentage ?? "", "Overall result": e.result, Rank: e.rank ?? "" }))),
     });
   return sheets;
 };

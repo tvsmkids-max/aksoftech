@@ -140,4 +140,12 @@ const staleEntries = (entries, before, normalized) =>
     return !sameSnapshot(snapshot(doc), normalized.get(String(e.studentId)));
   });
 
-module.exports = { staleEntries, GRADES, round2, componentMax, subjectResult, isEntered, normalizeEntry, snapshot, sameSnapshot };
+// A student passes the exam when the overall percentage is at least this, in every class.
+// (Subject passing marks no longer decide the overall result.)
+const PASS_PERCENTAGE = 33;
+const overallFromPercentage = (percentage, hasAbsent = false) => {
+  if (hasAbsent || percentage === null || percentage === undefined) return "INCOMPLETE";
+  return Number(percentage) >= PASS_PERCENTAGE ? "PASS" : "FAIL";
+};
+
+module.exports = { PASS_PERCENTAGE, overallFromPercentage, staleEntries, GRADES, round2, componentMax, subjectResult, isEntered, normalizeEntry, snapshot, sameSnapshot };

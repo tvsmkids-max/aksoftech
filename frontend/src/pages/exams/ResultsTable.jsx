@@ -32,7 +32,7 @@ export default function ResultsTable({ students }) {
                 {s.subjectName}
                 {!s.gradeOnly && (
                   <Typography component="span" variant="caption" color="text.secondary" sx={{ ml: 0.75, fontWeight: 400 }}>
-                    max {s.maxMarks} · pass {s.passingMarks}
+                    max {s.maxMarks}
                   </Typography>
                 )}
               </TableCell>
@@ -66,11 +66,10 @@ export default function ResultsTable({ students }) {
                     </TableCell>
                   );
                 const p = parts(s);
-                const fail = s.result === "fail";
                 return [
-                  <TableCell key={`${s.subjectKey}-w`} align="center" sx={{ ...left, ...(fail && { color: "error.main" }) }}>{has(p.written) ? p.written : dash}</TableCell>,
+                  <TableCell key={`${s.subjectKey}-w`} align="center" sx={{ ...left }}>{has(p.written) ? p.written : dash}</TableCell>,
                   <TableCell key={`${s.subjectKey}-io`} align="center">{has(p.extra) ? p.extra : dash}</TableCell>,
-                  <TableCell key={`${s.subjectKey}-t`} align="center" sx={{ fontWeight: 700, ...(fail && { color: "error.main" }) }}>{has(p.total) ? p.total : dash}</TableCell>,
+                  <TableCell key={`${s.subjectKey}-t`} align="center" sx={{ fontWeight: 700 }}>{has(p.total) ? p.total : dash}</TableCell>,
                 ];
               })}
               <TableCell align="right" sx={{ fontWeight: 700, borderLeft: "2px solid", borderLeftColor: "divider" }}>

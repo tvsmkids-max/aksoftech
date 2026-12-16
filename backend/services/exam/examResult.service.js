@@ -30,7 +30,7 @@ const isNum = (v) => typeof v === "number" && Number.isFinite(v);
  *  - Percentage = obtained / maximum * 100.
  *  - Overall total/percentage exist only when the student is present in every
  *    subject; otherwise the overall figure is "Incomplete" (approved rule).
- *  - No overall pass/fail, no grades, no ranks.
+ *  - Overall PASS/FAIL (where shown) = overall percentage >= 33% in every class; no grades, no ranks here.
  *  - Calculation requires every class's marks to be approved (locked).
  */
 class ExamResultService {
