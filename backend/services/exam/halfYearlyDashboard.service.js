@@ -3,6 +3,7 @@
 // Half-Yearly academic dashboard: one self-contained HTML page built from the
 // live half-yearly exam results. Read-only — nothing is written.
 const fs = require("fs");
+const { PASS_PERCENTAGE } = require("./examMarksRules");
 const path = require("path");
 const mongoose = require("mongoose");
 const Exam = require("../../models/exam/Exam.model");
@@ -105,7 +106,7 @@ function buildData({ classes, results, meta }) {
     const gd = Object.fromEntries(GRADES.map((g) => [g, 0]));
     list.forEach((s) => { gd[s.grade]++; schoolGrades[s.grade]++; });
     const top = [...list].sort((a, b) => b.pct - a.pct)[0];
-    const fails = list.filter((s) => s.pct < 50).length;
+    const fails = list.filter((s) => s.pct < PASS_PERCENTAGE).length;
     subjects[label] = subjectStats(rows);
     classRows.push({
       cls: label, short: classShort(c), total: list.length,

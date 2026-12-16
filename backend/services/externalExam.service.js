@@ -16,6 +16,7 @@ const externalApi = require("./externalApi.service");
 
 const MAX_RANK = 10;
 const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
+const { PASS_PERCENTAGE } = require("./exam/examMarksRules");
 const fail = (message, statusCode = 400) => Object.assign(new Error(message), { statusCode });
 const label = (c) => (c ? `${c.name}${c.section ? ` - ${c.section}` : ""}` : "");
 
@@ -98,7 +99,7 @@ class ExternalExamService {
       .sort((a, b) => (a.cls.displayOrder ?? 0) - (b.cls.displayOrder ?? 0))
       .map(({ cls, docs: ds }) => {
         const complete = ds.filter((d) => d.overallComplete && d.percentage !== null);
-        const passed = complete.filter((d) => d.subjects.every((s) => s.result === "pass" || s.result === "graded"));
+        const passed = complete.filter((d) => d.percentage >= PASS_PERCENTAGE);
         const subj = new Map();
         for (const d of ds) {
           for (const s of d.subjects) {
