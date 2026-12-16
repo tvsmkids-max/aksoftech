@@ -227,7 +227,7 @@ class ShiftService {
       // records are brought across automatically the next time the class's exam data is opened.
       for (let attempt = 1; attempt <= 2; attempt++) {
         try {
-          exam = await moveStudentsExamData({ students: toShift, sourceClass, targetClass });
+          exam = await moveStudentsExamData({ students: toShift, sourceClass, targetClass, by: user?._id });
           examError = false;
           break;
         } catch (err) {

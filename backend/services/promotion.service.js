@@ -11,7 +11,53 @@ const throwError = (message, statusCode = 400) => {
   throw Object.assign(new Error(message), { statusCode });
 };
 
+// A class belongs to one session: the chosen classes must match the chosen sessions.
+const assertClassInSession = (cls, sessionId, label) => {
+  if (cls.session && String(cls.session) !== String(sessionId)) {
+    throwError(`The ${label} class does not belong to the ${label} session you selected`, 400);
+  }
+};
+
 class PromotionService {
+  /**
+   * Makes sure the target session has every class the source session has (same name, section
+   * and teacher label). Existing classes are left alone, so it is safe to run any number of
+   * times. Each new class gets its own login (the earlier session's PIN is kept).
+   */
+  async prepareSession({ sourceSessionId, targetSessionId, user, req }) {
+    sourceSessionId = oid(sourceSessionId, "source session");
+    targetSessionId = oid(targetSessionId, "target session");
+    if (sourceSessionId === targetSessionId) throwError("Source and target session must be different", 400);
+    const [src, tgt] = await Promise.all([
+      AcademicSession.findById(sourceSessionId).lean(),
+      AcademicSession.findById(targetSessionId).lean(),
+    ]);
+    if (!src) throwError("Source session not found", 404);
+    if (!tgt) throwError("Target session not found", 404);
+
+    const classService = require("./class.service");
+    const [fromClasses, toClasses] = await Promise.all([
+      Class.find({ session: sourceSessionId, isArchived: false }).sort({ displayOrder: 1, createdAt: 1 }).lean(),
+      Class.find({ session: targetSessionId }).select("name section").lean(),
+    ]);
+    const have = new Set(toClasses.map((c) => `${c.name}|${c.section}`));
+    let created = 0;
+    for (const c of fromClasses) {
+      if (have.has(`${c.name}|${c.section}`)) continue;
+      try {
+        await classService.create(
+          { name: c.name, section: c.section, session: targetSessionId, teacherLabel: c.teacherLabel || "", displayOrder: c.displayOrder || 0, description: c.description || "" },
+          user,
+          req,
+        );
+        created++;
+      } catch (e) {
+        if (e.statusCode !== 409) throw e; // created meanwhile by someone else
+      }
+    }
+    return { created, alreadyThere: fromClasses.length - created, total: fromClasses.length };
+  }
+
   /**
    * Preview promotion — shows what will happen
    */
@@ -27,6 +73,7 @@ class PromotionService {
     targetSessionId = oid(targetSessionId, "target session");
     const sourceClass = await Class.findById(sourceClassId).lean();
     if (!sourceClass) throwError("Source class not found", 404);
+    assertClassInSession(sourceClass, sourceSessionId, "source");
 
     const sourceSession =
       await AcademicSession.findById(sourceSessionId).lean();
@@ -34,6 +81,7 @@ class PromotionService {
 
     const targetClass = await Class.findById(targetClassId).lean();
     if (!targetClass) throwError("Target class not found", 404);
+    assertClassInSession(targetClass, targetSessionId, "target");
 
     const targetSession =
       await AcademicSession.findById(targetSessionId).lean();
@@ -145,6 +193,7 @@ class PromotionService {
     studentIds = oidList(studentIds, "student");
     const targetClass = await Class.findById(targetClassId).lean();
     if (!targetClass) throwError("Target class not found", 404);
+    assertClassInSession(targetClass, targetSessionId, "target");
 
     const targetSession =
       await AcademicSession.findById(targetSessionId).lean();
