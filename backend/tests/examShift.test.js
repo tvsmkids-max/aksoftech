@@ -40,6 +40,8 @@ const stub = ({ topRoll = 7, recs, existingTarget } = {}) => {
   ExamMarks.bulkWrite = async (ops) => { calls.marks = ops; return { modifiedCount: 5 }; };
   ExamResult.bulkWrite = async (ops) => { calls.results = ops; return { modifiedCount: 2 }; };
   ExamReportCardMeta.updateMany = async (f, u) => { calls.meta = { f, u }; };
+  calls.approvals = null;
+  require("../models/exam/ExamRankApproval.model").deleteMany = async (f) => { calls.approvals = f; };
   return calls;
 };
 
@@ -58,6 +60,7 @@ test("section shift moves roll numbers, marks, results and report-card fields in
   assert.equal(calls.marks[1].updateMany.update.$set.rollNumber, 9);
   assert.equal(calls.results[0].updateMany.update.$set.class, "B");
   assert.equal(calls.meta.u.$set.class, "B");
+  assert.deepEqual(calls.approvals.class.$in, ["A", "B"]); // rank approval of both classes is withdrawn
 });
 
 test("single-student wrapper returns the new roll number", async () => {

@@ -3,6 +3,7 @@
 const ExamRollNumber = require("../../models/exam/ExamRollNumber.model");
 const ExamMarks = require("../../models/exam/ExamMarks.model");
 const ExamResult = require("../../models/exam/ExamResult.model");
+const ExamRankApproval = require("../../models/exam/ExamRankApproval.model");
 const ExamMarksSubmission = require("../../models/exam/ExamMarksSubmission.model");
 const ExamReportCardMeta = require("../../models/exam/ExamReportCardMeta.model");
 const Attendance = require("../../models/Attendance.model");
@@ -158,6 +159,15 @@ async function moveStudentsExamData({ students, sourceClass, targetClass, resetM
         { $set: { class: targetClass._id } },
       );
       result.attendance = a.modifiedCount || 0;
+    }
+  }
+
+  // Ranks of both classes change when students move, so an earlier rank approval no longer
+  // matches: it is withdrawn and the admin approves the ranks again (nothing else is touched).
+  if (movableStudents.length > 0) {
+    const sessions = await Student.distinct("session", { _id: { $in: movableStudents } });
+    if (sessions.length > 0) {
+      await ExamRankApproval.deleteMany({ class: { $in: [sourceClass._id, targetClass._id] }, session: { $in: sessions } });
     }
   }
 
