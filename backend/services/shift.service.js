@@ -8,15 +8,17 @@ const { oid, oidList } = require("../utils/safeId");
 const { checkShift } = require("../utils/classLevel");
 const { moveStudentsExamData } = require("./exam/examShift.service");
 
-const throwError = (message, statusCode = 400) => {
-  throw Object.assign(new Error(message), { statusCode });
-};
-
 // A shift stays inside one academic session (moving to another session is Promotion).
 const assertSameSession = (a, b) => {
   if (a.session && b.session && String(a.session) !== String(b.session)) {
-    throwError("Students can only be shifted within the same academic session. Use Promotion for a new session.", 400);
+    const e = new Error("Students can only be shifted within the same academic session. Use Promotion for a new session.");
+    e.statusCode = 400;
+    throw e;
   }
+};
+
+const throwError = (message, statusCode = 400) => {
+  throw Object.assign(new Error(message), { statusCode });
 };
 
 class ShiftService {
@@ -46,6 +48,7 @@ class ShiftService {
 
     assertSameSession(sourceClass, targetClass);
     const rule = checkShift(sourceClass.name, targetClass.name);
+    if (!rule.ok) throwError(rule.reason, 400);
 
     const studentFilter = {
       class: sourceClassId,
@@ -117,7 +120,6 @@ class ShiftService {
       },
       shiftable,
       conflicts,
-      farShift: rule.far,
       summary: {
         totalStudents: students.length,
         canShift: shiftable.length,
@@ -154,6 +156,7 @@ class ShiftService {
 
     assertSameSession(sourceClass, targetClass);
     const rule = checkShift(sourceClass.name, targetClass.name);
+    if (!rule.ok) throwError(rule.reason, 400);
 
     const students = await Student.find({
       _id: { $in: studentIds },
@@ -224,7 +227,7 @@ class ShiftService {
       // records are brought across automatically the next time the class's exam data is opened.
       for (let attempt = 1; attempt <= 2; attempt++) {
         try {
-          exam = await moveStudentsExamData({ students: toShift, sourceClass, targetClass, resetMarks: rule.far });
+          exam = await moveStudentsExamData({ students: toShift, sourceClass, targetClass });
           examError = false;
           break;
         } catch (err) {
@@ -294,11 +297,7 @@ class ShiftService {
         marksMoved: exam.marks || 0,
         resultsMoved: exam.results || 0,
         examsSkipped: exam.skippedExams || 0,
-        marksReset: exam.reset === true,
-        marksDeleted: exam.marksDeleted || 0,
-        examsReopened: exam.examsReopened || 0,
       },
-      farShift: rule.far,
     };
   }
 }

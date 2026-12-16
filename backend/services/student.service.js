@@ -289,7 +289,8 @@ class StudentService {
           throwError("A student can only be moved to a class of the same academic session. Use Promotion for a new session.", 400);
         }
         const rule = checkShift(oldClass.name, newClass.name);
-        classMove = { sourceClass: oldClass, targetClass: newClass, resetMarks: rule.far };
+        if (!rule.ok) throwError(rule.reason, 400);
+        classMove = { sourceClass: oldClass, targetClass: newClass };
       }
       data.section = newClass.section;
     }

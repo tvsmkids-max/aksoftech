@@ -37,12 +37,7 @@ export const useShiftExecute = () => {
 
       const ex = res.data?.data?.examData;
       const base = res.data?.message || "Students shifted successfully";
-      if (ex?.marksReset) {
-        enqueueSnackbar(
-          `${base}. They moved two or more classes, so their old marks were deleted${ex.examsReopened ? " and marks entry was reopened" : ""}. Please fill their marks again in the new class.`,
-          { variant: "warning", autoHideDuration: 12000 },
-        );
-      } else if (ex?.failed) {
+      if (ex?.failed) {
         enqueueSnackbar(`${base}. Their exam data will be moved automatically the next time the class's exams are opened.`, { variant: "warning", autoHideDuration: 9000 });
       } else if (ex?.moved && (ex.attendanceMoved || ex.rollNumbersMoved || ex.marksMoved)) {
         enqueueSnackbar(`${base}. Attendance and exam data moved with them.`, { variant: "success", autoHideDuration: 6000 });
