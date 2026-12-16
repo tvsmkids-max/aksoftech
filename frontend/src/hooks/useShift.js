@@ -31,9 +31,9 @@ export const useShiftExecute = () => {
     mutationFn: (data) => shiftApi.execute(data),
     onSuccess: (res) => {
       // Invalidate student queries so list refreshes
-      queryClient.invalidateQueries({ queryKey: studentKeys.all });
-      queryClient.invalidateQueries({ queryKey: ["classes"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      // A shift changes class lists, attendance, exams, results and dashboards, so every
+      // screen's cached data is refreshed (not just a few lists).
+      queryClient.invalidateQueries();
 
       const ex = res.data?.data?.examData;
       const base = res.data?.message || "Students shifted successfully";

@@ -204,6 +204,7 @@ async function mergeLeftoverMarks({ studentIds, movable, sourceClass, targetClas
  * moves them. Cheap when nothing is stale (one indexed query).
  */
 async function healClassExamData(classId, session) {
+  await healClassAttendance(classId, session);
   try {
     const students = await Student.find({ class: classId, session, status: "Active" }).select("_id").lean();
     if (students.length === 0) return 0;
@@ -240,4 +241,24 @@ async function healClassExamData(classId, session) {
   }
 }
 
-module.exports = { moveStudentExamData, moveStudentsExamData, healClassExamData };
+/**
+ * Attendance of students shifted before attendance moved with them: any attendance row of the
+ * class's current students that still sits in another class (same session) is moved here.
+ * One indexed update; does nothing when everything is already in place.
+ */
+async function healClassAttendance(classId, session) {
+  try {
+    const students = await Student.find({ class: classId, session }).select("_id").lean();
+    if (students.length === 0) return 0;
+    const out = await Attendance.updateMany(
+      { student: { $in: students.map((x) => x._id) }, class: { $ne: classId }, session },
+      { $set: { class: classId } },
+    );
+    return out.modifiedCount || 0;
+  } catch (e) {
+    logger.warn(`Attendance heal failed for class ${classId}: ${e.message}`);
+    return 0;
+  }
+}
+
+module.exports = { moveStudentExamData, moveStudentsExamData, healClassExamData, healClassAttendance };

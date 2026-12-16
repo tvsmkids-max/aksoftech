@@ -106,6 +106,8 @@ class AttendanceService {
     }
 
     const Student = require("../models/Student.model");
+    // Students shifted earlier: bring their attendance into this class before showing it.
+    await require("./exam/examShift.service").healClassAttendance(classId, sessionId);
     const students = await Student.find({
       class: classId,
       status: { $nin: STATUSES_BLOCKING_ATTENDANCE },
