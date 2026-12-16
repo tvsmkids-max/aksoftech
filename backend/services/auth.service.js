@@ -10,6 +10,7 @@ const {
   generateAccessToken,
 } = require("../utils/jwtHelper");
 const { createAuditLog } = require("../middlewares/audit.middleware");
+const logger = require("../utils/logger");
 const { getClassSortRank } = require("../utils/classSort");
 
 class AuthService {
@@ -126,25 +127,30 @@ class AuthService {
       });
     }
 
-    const userDoc = await User.findById(user._id).select("+loginAttempts");
-    await userDoc.resetLoginAttempts();
-
     const tokens = generateTokenPair({
       _id: user._id,
       name: user.name,
       role: user.role,
     });
 
-    await userRepository.addRefreshToken(user._id, tokens.refreshToken);
+    // One round-trip each, run together (was: load user, update, save token, write log in sequence).
+    await Promise.all([
+      User.updateOne(
+        { _id: user._id },
+        { $set: { loginAttempts: 0, lastLogin: new Date() }, $unset: { lockUntil: 1 } },
+      ),
+      userRepository.addRefreshToken(user._id, tokens.refreshToken),
+    ]);
 
-    await createAuditLog({
+    // The audit entry is not needed to answer the login, so it no longer holds the user up.
+    createAuditLog({
       user: { _id: user._id, name: user.name, role: user.role },
       action: "LOGIN",
       module: "Auth",
       description: `${user.name} logged in successfully`,
       req,
       status: "success",
-    });
+    }).catch((e) => logger.warn(`Login audit log failed: ${e.message}`));
 
     const safeUser = {
       _id: user._id,

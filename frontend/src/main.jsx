@@ -5,6 +5,15 @@ import App from "./App";
 import "./index.css";
 import { reloadOnceForNewVersion } from "./utils/lazyWithRetry";
 
+// Wake the server early: free hosting sleeps when idle, so the first request after a pause is
+// slow. Pinging the health check as the page opens overlaps that wait with page loading.
+try {
+  const api = import.meta.env.VITE_API_BASE_URL;
+  if (api) fetch(`${api.replace(/\/$/, "")}/health`, { cache: "no-store", mode: "cors" }).catch(() => {});
+} catch {
+  /* ignore */
+}
+
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <App />
