@@ -135,25 +135,19 @@ const ShiftPage = () => {
   const toggleAll = () =>
     setSelected(allVisibleSelected ? new Set() : new Set(displayStudents.map((st) => st._id)));
 
-  // Classes the selected students may move to: any class of the same session.
+  // Classes every selected student may move to (one step up/down, or another section).
   const bulkTargets = useMemo(() => {
     if (!selectedStudents.length) return [];
     return classes.filter(
       (c) =>
         !c.isArchived &&
         selectedStudents.every(
-          (st) =>
-            st.class?._id !== c._id &&
-            sameSession(st.session || st.class?.session, c.session),
+          (st) => st.class?._id !== c._id && checkShift(st.class?.name, c.name).ok && sameSession(st.session || st.class?.session, c.session),
         ),
     );
   }, [classes, selectedStudents]);
 
   const bulkTargetClass = bulkTargets.find((c) => c._id === bulkTarget);
-  // Students jumping 2+ classes lose their old marks (they must be filled again in the new class).
-  const farCount = bulkTargetClass
-    ? selectedStudents.filter((st) => checkShift(st.class?.name, bulkTargetClass.name).far).length
-    : 0;
 
   const runBulkShift = async () => {
     if (!bulkTargetClass) return;
@@ -358,7 +352,7 @@ const ShiftPage = () => {
           </Stack>
           {!bulkTargets.length && (
             <Typography variant="caption" color="error" sx={{ display: "block", mt: 0.75 }}>
-              No class is available for the selected students (a shift stays inside one academic session).
+              No class suits every selected student. Students can only move one class up or down, so select students of the same class.
             </Typography>
           )}
         </Paper>
@@ -497,13 +491,6 @@ const ShiftPage = () => {
           <Typography variant="body2" sx={{ mb: 1.5 }}>
             They will move to <b>{bulkTargetClass?.name} - {bulkTargetClass?.section}</b>. Their attendance and exam data (roll number, marks, results) move with them.
           </Typography>
-          {farCount > 0 && (
-            <Alert severity="warning" sx={{ fontSize: "0.8rem", mb: 1.5 }}>
-              {farCount === 1 ? "1 student moves" : `${farCount} students move`} two or more classes up or down. Their old exam
-              marks and results will be <b>permanently deleted</b>, and marks entry in the new class opens again so the marks can
-              be filled. Roll number and attendance still move.
-            </Alert>
-          )}
           <Alert severity="info" sx={{ fontSize: "0.8rem" }}>
             Students with the same scholar number in the new class are skipped.
           </Alert>

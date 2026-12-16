@@ -12,7 +12,6 @@ import {
   Grid,
   FormControl,
   FormHelperText,
-  Alert,
   InputLabel,
   Select,
   CircularProgress,
@@ -91,7 +90,6 @@ const StudentFormDialog = ({
 
   const {
     control,
-    watch,
     handleSubmit,
     reset,
     formState: { errors },
@@ -174,16 +172,19 @@ const StudentFormDialog = ({
     return () => clearTimeout(timer);
   }, [open, editingStudent, isEdit, reset]);
 
-  // Classes offered when editing: the student's own session only (the current class always stays).
+  // Classes offered when editing: same session as the student, and the current class or one
+  // class up/down (the same rule as Class Shift).
   const idOf = (v) => String(v?._id || v || "");
   const studentSession = idOf(editingStudent?.session) || idOf(editingStudent?.class?.session);
-  const classOptions = isEdit && studentSession
-    ? classes.filter((c) => !idOf(c.session) || idOf(c.session) === studentSession || c._id === idOf(editingStudent?.class))
+  const currentClassId = idOf(editingStudent?.class);
+  const classOptions = isEdit
+    ? classes.filter(
+        (c) =>
+          c._id === currentClassId ||
+          ((!studentSession || !idOf(c.session) || idOf(c.session) === studentSession) &&
+            (!editingStudent?.class?.name || checkShift(editingStudent.class.name, c.name).ok)),
+      )
     : classes;
-  const chosenClass = classes.find((c) => c._id === watch("class"));
-  const farMove = isEdit && chosenClass && editingStudent?.class?.name
-    ? checkShift(editingStudent.class.name, chosenClass.name).far
-    : false;
 
   // ═══════════════════════════════════════════════════════════════════
   //  SUBMISSION HANDLER
@@ -198,13 +199,8 @@ const StudentFormDialog = ({
       if (isEdit) {
         delete payload.admissionDate;
         await studentApi.update(editingStudent._id, payload);
-        const classChanged = String(editingStudent.class?._id || editingStudent.class) !== data.class;
-        if (classChanged) queryClient.invalidateQueries(); // every screen shows the new class
-        if (classChanged && farMove) {
-          enqueueSnackbar("Student updated. They moved two or more classes, so their old marks were deleted. Please fill their marks again in the new class.", { variant: "warning", autoHideDuration: 12000 });
-        } else {
-          enqueueSnackbar("Student updated successfully", { variant: "success" });
-        }
+        if (currentClassId !== data.class) queryClient.invalidateQueries(); // every screen shows the new class
+        enqueueSnackbar("Student updated successfully", { variant: "success" });
       } else {
         payload.session = activeSession?._id;
         await studentApi.create(payload);
@@ -475,14 +471,6 @@ const StudentFormDialog = ({
                 )}
               />
             </Grid>
-            {farMove && (
-              <Grid item xs={12}>
-                <Alert severity="warning" sx={{ fontSize: "0.8rem" }}>
-                  This moves the student two or more classes. Their old exam marks and results will be <b>permanently deleted</b>,
-                  and marks entry in the new class opens again so the marks can be filled. Roll number and attendance still move.
-                </Alert>
-              </Grid>
-            )}
             {!isEdit && (
               <Grid item xs={12} sm={6}>
                 <Controller
