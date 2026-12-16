@@ -33,8 +33,21 @@ class AuthService {
         });
       });
 
-    const classUsers = users
-      .filter((u) => u.role === "class" && u.linkedClass)
+    // Only the active session's classes are listed, so last session's logins disappear by
+    // themselves. If the active session is unknown or has no class login yet, everything is
+    // shown (nobody is ever locked out of the list).
+    let activeSession = null;
+    try {
+      const Settings = require("../models/Settings.model");
+      activeSession = String((await Settings.getSettings())?.activeSession || "");
+    } catch (e) {
+      logger.warn(`Login list: active session unavailable: ${e.message}`);
+    }
+    const allClassUsers = users.filter((u) => u.role === "class" && u.linkedClass);
+    const inSession = activeSession
+      ? allClassUsers.filter((u) => String(u.linkedClass.session?._id || u.linkedClass.session) === activeSession)
+      : [];
+    const classUsers = (inSession.length > 0 ? inSession : allClassUsers)
       .map((u) => {
         const teacherSuffix = u.linkedClass.teacherLabel
           ? ` (${u.linkedClass.teacherLabel.toUpperCase()})`
