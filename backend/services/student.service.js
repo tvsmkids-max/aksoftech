@@ -285,9 +285,11 @@ class StudentService {
       // Same one-step rule as the Class Shift tool.
       const oldClass = await classRepository.findById(existing.class);
       if (oldClass) {
+        if (oldClass.session && newClass.session && String(oldClass.session) !== String(newClass.session)) {
+          throwError("A student can only be moved to a class of the same academic session. Use Promotion for a new session.", 400);
+        }
         const rule = checkShift(oldClass.name, newClass.name);
-        if (!rule.ok) throwError(rule.reason, 400);
-        classMove = { sourceClass: oldClass, targetClass: newClass };
+        classMove = { sourceClass: oldClass, targetClass: newClass, resetMarks: rule.far };
       }
       data.section = newClass.section;
     }

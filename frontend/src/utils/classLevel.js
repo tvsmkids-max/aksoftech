@@ -36,22 +36,14 @@ export const classLevel = (name) => {
   return null;
 };
 
-// Same class name (another section) is always fine. Otherwise only one step up or down.
+// Any class in the same session is allowed. `far` is true when the student jumps two or more
+// classes (e.g. LKG to Class 2): the old marks do not belong to the new class, so they are cleared.
+// Names that are not recognised are never treated as far (their data simply moves).
 export const checkShift = (fromName, toName) => {
-  if (normalise(fromName) === normalise(toName)) return { ok: true };
+  if (normalise(fromName) === normalise(toName)) return { ok: true, far: false };
   const a = classLevel(fromName);
   const b = classLevel(toName);
-  if (a === null || b === null) {
-    const bad = a === null ? fromName : toName;
-    return {
-      ok: false,
-      reason: `The class name "${bad}" is not recognised, so the one-step rule cannot be checked. Name it like "Class 5", "UKG" or "Nursery".`,
-    };
-  }
-  if (Math.abs(a - b) > 1) {
-    return { ok: false, reason: `A student can only move one class up or down, not from ${fromName} to ${toName}.` };
-  }
-  return { ok: true };
+  return { ok: true, far: a !== null && b !== null && Math.abs(a - b) >= 2 };
 };
 
 

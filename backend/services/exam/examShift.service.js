@@ -3,6 +3,7 @@
 const ExamRollNumber = require("../../models/exam/ExamRollNumber.model");
 const ExamMarks = require("../../models/exam/ExamMarks.model");
 const ExamResult = require("../../models/exam/ExamResult.model");
+const ExamMarksSubmission = require("../../models/exam/ExamMarksSubmission.model");
 const ExamReportCardMeta = require("../../models/exam/ExamReportCardMeta.model");
 const Attendance = require("../../models/Attendance.model");
 const { isEntered } = require("./examMarksRules");
@@ -21,8 +22,8 @@ const logger = require("../../utils/logger");
  * touches records still in the old class). A class in this system is one record per section,
  * so a section change is a class change for the data.
  */
-async function moveStudentsExamData({ students, sourceClass, targetClass }) {
-  const result = { moved: false, students: 0, marks: 0, results: 0, attendance: 0, skippedExams: 0, rolls: new Map() };
+async function moveStudentsExamData({ students, sourceClass, targetClass, resetMarks = false }) {
+  const result = { moved: false, reset: false, marksDeleted: 0, resultsDeleted: 0, examsReopened: 0, students: 0, marks: 0, results: 0, attendance: 0, skippedExams: 0, rolls: new Map() };
   if (!students.length || String(sourceClass._id) === String(targetClass._id)) return result;
 
   const ids = students.map((s) => s._id);
@@ -101,7 +102,21 @@ async function moveStudentsExamData({ students, sourceClass, targetClass }) {
   ];
   const movable = examIds; // every exam of the student moves with them
 
-  if (movable.length > 0 && movableStudents.length > 0) {
+  if (resetMarks && movableStudents.length > 0) {
+    // Moved two or more classes: the old marks do not belong to the new class. They are deleted
+    // (the admin chose permanent deletion), the marks entry of the new class is reopened so they
+    // can be filled again, and the roll number, attendance and everything else still moves.
+    if (examIds.length > 0) {
+      const gone = { student: { $in: movableStudents }, class: sourceClass._id, exam: { $in: examIds } };
+      result.marksDeleted = (await ExamMarks.deleteMany(gone)).deletedCount || 0;
+      result.resultsDeleted = (await ExamResult.deleteMany(gone)).deletedCount || 0;
+      result.examsReopened = await reopenMarksEntry({ examIds, targetClass, from, to });
+    }
+    await ExamReportCardMeta.deleteMany({ student: { $in: movableStudents }, class: sourceClass._id });
+    result.reset = true;
+  }
+
+  if (!resetMarks && movable.length > 0 && movableStudents.length > 0) {
     const ops = movableStudents.map((sid) => {
       const roll = placed.get(String(sid));
       return {
@@ -126,7 +141,7 @@ async function moveStudentsExamData({ students, sourceClass, targetClass }) {
     result.marks = await settle(ExamMarks, "marks");
     result.merged = await mergeLeftoverMarks({ studentIds: movableStudents, movable, sourceClass, targetClass, placed });
   }
-  if (movableStudents.length > 0) {
+  if (!resetMarks && movableStudents.length > 0) {
     await ExamReportCardMeta.updateMany(
       { student: { $in: movableStudents }, class: sourceClass._id },
       { $set: { class: targetClass._id } },
@@ -152,9 +167,26 @@ async function moveStudentsExamData({ students, sourceClass, targetClass }) {
   return result;
 }
 
+// Opens marks entry again for the new class in these exams (draft = teachers can enter marks).
+async function reopenMarksEntry({ examIds, targetClass, from, to }) {
+  const subs = await ExamMarksSubmission.find({ exam: { $in: examIds }, class: targetClass._id, status: { $ne: "draft" } })
+    .select("_id")
+    .lean();
+  if (subs.length === 0) return 0;
+  await ExamMarksSubmission.updateMany(
+    { _id: { $in: subs.map((x) => x._id) } },
+    {
+      $set: { status: "draft", submittedAt: null, lockedAt: null },
+      $inc: { reopenCount: 1 },
+      $push: { history: { action: "reopened", at: new Date(), byName: "System", reason: `Student shifted from ${from} to ${to}: marks to be filled again` } },
+    },
+  );
+  return subs.length;
+}
+
 // One student (admin edit form): same behaviour as the bulk move.
-async function moveStudentExamData({ student, sourceClass, targetClass }) {
-  const out = await moveStudentsExamData({ students: [student], sourceClass, targetClass });
+async function moveStudentExamData({ student, sourceClass, targetClass, resetMarks = false }) {
+  const out = await moveStudentsExamData({ students: [student], sourceClass, targetClass, resetMarks });
   return { ...out, rollNumber: out.rolls.get(String(student._id)) ?? null };
 }
 
