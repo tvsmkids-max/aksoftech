@@ -24,22 +24,19 @@ test("one step up or down is allowed, including UKG <-> 1st", () => {
   assert.ok(checkShift("LKG", "UKG").ok);
 });
 
-test("jumping more than one step is refused", () => {
-  assert.strictEqual(checkShift("Class 1", "Class 4").ok, false);
-  assert.strictEqual(checkShift("Class 1", "LKG").ok, false);
-  assert.strictEqual(checkShift("Nursery", "UKG").ok, false);
-  assert.match(checkShift("Class 1", "Class 4").reason, /one class up or down/);
+test("any jump is allowed; two or more classes is flagged far", () => {
+  assert.equal(checkShift("Class 1", "Class 4").ok, true);
+  assert.equal(checkShift("Class 1", "Class 4").far, true);
+  assert.equal(checkShift("LKG", "Class 2").far, true);
+  assert.equal(checkShift("Class 1", "Class 2").far, false);
+  assert.equal(checkShift("UKG", "Class 1").far, false);
+  assert.equal(checkShift("Class 3", "class 3").far, false);
 });
 
-test("same class name in another section is allowed even if unrecognised", () => {
-  assert.ok(checkShift("Class 3", "Class 3").ok);
-  assert.ok(checkShift("Special", "special").ok);
-});
-
-test("unrecognised names are refused with a clear reason", () => {
+test("unrecognised names are allowed and never flagged far", () => {
   const r = checkShift("Class 3", "Mystery");
-  assert.strictEqual(r.ok, false);
-  assert.match(r.reason, /not recognised/);
+  assert.equal(r.ok, true);
+  assert.equal(r.far, false);
 });
 
 test("sameClass: sections of one class match, different classes do not", () => {

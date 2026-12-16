@@ -101,3 +101,26 @@ test("a clash in the new section does not stop the move", async () => {
   const out = await moveStudentsExamData({ students: [{ _id: "s1" }], sourceClass: A, targetClass: B });
   assert.equal(out.moved, true);
 });
+
+test("a jump of two or more classes deletes the old marks, reopens marks entry and still moves attendance and roll", async () => {
+  const calls = stub();
+  const recsAll = [{ _id: "r1", session: "ses", rollNumber: 3, student: "s1" }];
+  ExamRollNumber.find = (q) => chain(q && q.class === "C" ? [] : recsAll);
+  const del = [];
+  ExamMarks.deleteMany = async (f) => { del.push(["marks", f]); return { deletedCount: 6 }; };
+  ExamResult.deleteMany = async (f) => { del.push(["results", f]); return { deletedCount: 2 }; };
+  ExamReportCardMeta.deleteMany = async (f) => { del.push(["meta", f]); return { deletedCount: 1 }; };
+  const ExamMarksSubmission = require("../models/exam/ExamMarksSubmission.model");
+  let reopened = null;
+  ExamMarksSubmission.find = () => chain([{ _id: "sub1" }]);
+  ExamMarksSubmission.updateMany = async (f, u) => { reopened = { f, u }; };
+  const out = await moveStudentsExamData({ students: [{ _id: "s1" }], sourceClass: A, targetClass: { _id: "C", name: "Class 2", section: "A" }, resetMarks: true });
+  assert.equal(out.reset, true);
+  assert.equal(out.marksDeleted, 6);
+  assert.equal(out.examsReopened, 1);
+  assert.equal(reopened.u.$set.status, "draft");
+  assert.equal(calls.marks, null); // old marks are not moved
+  assert.equal(calls.attendance.u.$set.class, "C"); // attendance still follows
+  assert.equal(out.rolls.get("s1"), 8); // roll number still moves
+  assert.deepEqual(del.map((d) => d[0]), ["marks", "results", "meta"]);
+});
