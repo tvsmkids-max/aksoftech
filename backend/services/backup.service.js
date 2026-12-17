@@ -9,6 +9,7 @@ const Class = require("../models/Class.model");
 const Teacher = require("../models/Teacher.model");
 const Attendance = require("../models/Attendance.model");
 const Holiday = require("../models/Holiday.model");
+const Notice = require("../models/Notice.model");
 const AcademicSession = require("../models/AcademicSession.model");
 const Settings = require("../models/Settings.model");
 const User = require("../models/User.model");
@@ -47,6 +48,7 @@ const BACKUP_MODELS = [
   { name: "students", label: "Students", group: "People", model: Student, includeInRestore: true },
   { name: "attendance", label: "Attendance records", group: "Attendance", model: Attendance, includeInRestore: true },
   { name: "holidays", label: "Holidays", group: "Attendance", model: Holiday, includeInRestore: true },
+  { name: "notices", label: "Notices", group: "School", model: Notice, includeInRestore: true },
   { name: "exams", label: "Exams", group: "Exams", model: Exam, includeInRestore: true },
   { name: "examClassConfigs", label: "Exam class setup", group: "Exams", model: ExamClassConfig, includeInRestore: true },
   { name: "examTimetableEntries", label: "Exam timetable", group: "Exams", model: ExamTimetableEntry, includeInRestore: true },
