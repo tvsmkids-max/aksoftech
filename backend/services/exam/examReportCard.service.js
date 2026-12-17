@@ -80,7 +80,7 @@ class ExamReportCardService {
   _result(annual) {
     if (!annual) return null;
     const scored = annual.subjects.filter((s) => !s.gradeOnly);
-    return overallFromPercentage(annual.percentage, scored.some((s) => s.result === "absent"));
+    return overallFromPercentage(annual.percentage, scored.some((s) => s.result === "absent"), annual.passPercentage);
   }
 
   async _attendance(sessionId, classId, studentIds) {
@@ -224,6 +224,7 @@ class ExamReportCardService {
                     obtained: r[t].totalObtained,
                     max: r[t].totalMax,
                     percentage: r[t].percentage,
+                    passPercentage: r[t].passPercentage || 33,
                   }
                 : null,
             ]),

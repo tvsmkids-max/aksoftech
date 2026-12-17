@@ -16,8 +16,8 @@ const MAX_RANK = 10; // same rule as the result sheets: positions 1-10 only
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** PASS / FAIL / INCOMPLETE from one result's subjects (grade-only subjects do not count). */
-const overall = (subjects, percentage) =>
-  overallFromPercentage(percentage, subjects.some((s) => !s.gradeOnly && s.result === "absent"));
+const overall = (subjects, percentage, passPercentage) =>
+  overallFromPercentage(percentage, subjects.some((s) => !s.gradeOnly && s.result === "absent"), passPercentage);
 
 /** Equal percentages share a rank; only positions 1-10 are given. */
 const rankMap = (results) => {
@@ -126,7 +126,7 @@ class StudentProfileService {
           totalObtained: r.overallComplete ? r.totalObtained : null,
           totalMax: r.totalMax,
           percentage: r.overallComplete ? r.percentage : null,
-          result: overall(r.subjects, r.percentage),
+          result: overall(r.subjects, r.percentage, r.passPercentage),
           rank: rankMap(group).get(String(r.student)) || null,
           classStrength: group.length,
         };

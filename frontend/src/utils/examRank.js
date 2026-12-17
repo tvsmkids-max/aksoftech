@@ -40,5 +40,5 @@ export const overallResult = (card, type, subjects) => {
   const rs = subjects.filter((s) => !s.gradeOnly).map((s) => card.marks?.[s.key]?.[type]?.result);
   const pct = card.totals?.[type]?.percentage;
   if (rs.includes("absent") || !card.totals?.[type]?.complete || pct === null || pct === undefined) return "INCOMPLETE";
-  return Number(pct) >= PASS_PERCENTAGE ? "PASS" : "FAIL";
+  return Number(pct) >= (card.totals[type].passPercentage || PASS_PERCENTAGE) ? "PASS" : "FAIL";
 };

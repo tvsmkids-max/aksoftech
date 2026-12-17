@@ -99,7 +99,7 @@ class ExternalExamService {
       .sort((a, b) => (a.cls.displayOrder ?? 0) - (b.cls.displayOrder ?? 0))
       .map(({ cls, docs: ds }) => {
         const complete = ds.filter((d) => d.overallComplete && d.percentage !== null);
-        const passed = complete.filter((d) => d.percentage >= PASS_PERCENTAGE);
+        const passed = complete.filter((d) => d.percentage >= (d.passPercentage || PASS_PERCENTAGE));
         const subj = new Map();
         for (const d of ds) {
           for (const s of d.subjects) {

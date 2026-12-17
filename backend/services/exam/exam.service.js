@@ -58,6 +58,7 @@ const progressFor = async (examIds) => {
   return out;
 };
 
+const { passingMarksFor } = require("./examMarksRules");
 class ExamService {
   async _getExam(id) {
     assertId(id, "examination ID");
@@ -162,7 +163,7 @@ class ExamService {
         );
       }
       const other = Object.keys(body).filter(
-        (k) => !["startDate", "endDate"].includes(k),
+        (k) => !["startDate", "endDate", "passPercentage"].includes(k),
       );
       if (other.length > 0) {
         throwError(
@@ -356,17 +357,11 @@ class ExamService {
           400,
         );
       }
-      if (s.passingMarks > s.maxMarks) {
-        throwError(
-          `Passing marks (${s.passingMarks}) cannot exceed maximum marks (${s.maxMarks}) for ${s.name.trim()}`,
-          400,
-        );
-      }
       return {
         name: s.name.trim(),
         nameKey,
         maxMarks: s.gradeOnly ? 0 : s.maxMarks,
-        passingMarks: s.gradeOnly ? 0 : s.passingMarks,
+        passingMarks: s.gradeOnly ? 0 : passingMarksFor({ maxMarks: s.maxMarks, internalMax, oralMax }, exam.passPercentage),
         internalMax,
         oralMax,
         gradeOnly: !!s.gradeOnly,

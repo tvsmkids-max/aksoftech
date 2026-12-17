@@ -43,7 +43,7 @@ import {
   toDateInput,
 } from "./examConstants";
 
-const emptyForm = { name: "", examType: "quarterly", session: "", startDate: "", endDate: "", instructions: "" };
+const emptyForm = { name: "", examType: "quarterly", session: "", startDate: "", endDate: "", passPercentage: 33, instructions: "" };
 const apiMsg = (err, fb) => err.response?.data?.errors?.[0]?.message || err.response?.data?.message || fb;
 
 // All Examinations: create, edit (details + status) and delete only.
@@ -100,6 +100,7 @@ const ExamListPage = () => {
       session: e.session?._id || e.session || sessionId,
       startDate: toDateInput(e.startDate),
       endDate: toDateInput(e.endDate),
+      passPercentage: e.passPercentage || 33,
       instructions: e.instructions || "",
     });
     setEditing(e);
@@ -110,7 +111,13 @@ const ExamListPage = () => {
   const save = async () => {
     setSaving(true);
     try {
-      const payload = { ...form, startDate: form.startDate || null, endDate: form.endDate || null };
+      const pp = Number(form.passPercentage);
+      if (!(pp >= 1 && pp <= 100)) {
+        enqueueSnackbar("Minimum pass percentage must be between 1 and 100", { variant: "error" });
+        setSaving(false);
+        return;
+      }
+      const payload = { ...form, passPercentage: pp, startDate: form.startDate || null, endDate: form.endDate || null };
       if (isNew) {
         await examApi.create(payload);
         enqueueSnackbar("Examination created", { variant: "success" });
@@ -123,9 +130,10 @@ const ExamListPage = () => {
                 examType: payload.examType,
                 startDate: payload.startDate,
                 endDate: payload.endDate,
+                passPercentage: payload.passPercentage,
                 instructions: payload.instructions,
               }
-            : { startDate: payload.startDate, endDate: payload.endDate },
+            : { startDate: payload.startDate, endDate: payload.endDate, passPercentage: payload.passPercentage },
         );
         enqueueSnackbar("Examination updated", { variant: "success" });
       }
@@ -270,6 +278,16 @@ const ExamListPage = () => {
               <TextField label="Start date" type="date" value={form.startDate} onChange={set("startDate")} InputLabelProps={{ shrink: true }} fullWidth disabled={!datesEditable} />
               <TextField label="End date" type="date" value={form.endDate} onChange={set("endDate")} InputLabelProps={{ shrink: true }} fullWidth disabled={!datesEditable} />
             </Stack>
+            <TextField
+              label="Minimum pass percentage"
+              type="number"
+              value={form.passPercentage}
+              onChange={set("passPercentage")}
+              helperText="A student passes when the overall percentage is at least this (33 by default). Subject passing marks follow it."
+              slotProps={{ htmlInput: { min: 1, max: 100, step: "any" } }}
+              fullWidth
+              disabled={!datesEditable}
+            />
             <TextField label="Instructions (optional)" value={form.instructions} onChange={set("instructions")} multiline minRows={3} fullWidth disabled={!detailsEditable} />
 
             {!isNew && editing && (
