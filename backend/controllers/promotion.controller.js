@@ -5,8 +5,16 @@ const { sendResponse } = require("../utils/apiResponse");
 const asyncHandler = require("../utils/asyncHandler");
 
 const preview = asyncHandler(async (req, res) => {
-  const { sourceClassId, sourceSessionId, targetClassId, targetSessionId } =
+  const { sourceClassId, sourceSessionId, targetClassId, targetSessionId, passOut } =
     req.body;
+
+  if (passOut) {
+    if (!sourceClassId || !sourceSessionId) {
+      return sendResponse(res).badRequest({ message: "sourceClassId and sourceSessionId are required" });
+    }
+    const data = await promotionService.previewPassOut({ sourceClassId, sourceSessionId });
+    return sendResponse(res).success({ message: "Preview ready", data });
+  }
 
   if (
     !sourceClassId ||
@@ -46,7 +54,16 @@ const execute = asyncHandler(async (req, res) => {
     targetClassId,
     targetSessionId,
     studentIds,
+    passOut,
   } = req.body;
+
+  if (passOut) {
+    if (!sourceClassId || !sourceSessionId || !Array.isArray(studentIds) || studentIds.length === 0) {
+      return sendResponse(res).badRequest({ message: "Source class, session and students are required" });
+    }
+    const out = await promotionService.executePassOut({ sourceClassId, sourceSessionId, studentIds, user: req.user, req });
+    return sendResponse(res).success({ message: `${out.promoted} student(s) passed out`, data: out });
+  }
 
   if (
     !sourceClassId ||
