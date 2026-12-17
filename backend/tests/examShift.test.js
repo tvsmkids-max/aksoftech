@@ -39,8 +39,6 @@ const stub = ({ topRoll = 7, recs, existingTarget } = {}) => {
   ExamMarks.find = () => ({ lean: async () => [{ student: "s1", exam: "e1", session: "ses", marks: 7 }] });
   ExamResult.find = () => ({ lean: async () => [] });
   ExamReportCardMeta.find = () => ({ lean: async () => [] });
-  calls.backup = null;
-  require("../models/exam/ExamShiftBackup.model").insertMany = async (docs) => { calls.backup = docs; };
   ExamMarks.bulkWrite = async (ops) => { calls.marks = ops; return { modifiedCount: 5 }; };
   ExamResult.bulkWrite = async (ops) => { calls.results = ops; return { modifiedCount: 2 }; };
   ExamReportCardMeta.updateMany = async (f, u) => { calls.meta = { f, u }; };
@@ -53,9 +51,6 @@ test("section shift moves roll numbers, marks, results and report-card fields in
   const calls = stub();
   const out = await moveStudentsExamData({ students: [{ _id: "s1" }, { _id: "s2" }], sourceClass: A, targetClass: B });
   assert.equal(out.moved, true);
-  assert.equal(calls.backup.length, 2); // both students had data (roll numbers): backed up before moving
-  assert.equal(calls.backup[0].marks[0].marks, 7);
-  assert.equal(calls.backup[0].fromLabel, "LKG-A");
   assert.equal(out.rolls.get("s1"), 8); // next free numbers in LKG-B, old order kept
   assert.equal(out.rolls.get("s2"), 9);
   assert.equal(calls.roll[0].updateOne.filter.class, "A"); // only ever moves a record that is still in the old section
@@ -110,4 +105,27 @@ test("a clash in the new section does not stop the move", async () => {
   };
   const out = await moveStudentsExamData({ students: [{ _id: "s1" }], sourceClass: A, targetClass: B });
   assert.equal(out.moved, true);
+});
+
+test("moving to a different class deletes the old marks, reopens marks entry, keeps roll and attendance", async () => {
+  const calls = stub();
+  const recsAll = [{ _id: "r1", session: "ses", rollNumber: 3, student: "s1" }];
+  ExamRollNumber.find = (q) => chain(q && q.class === "C" ? [] : recsAll);
+  const del = [];
+  ExamMarks.distinct = async () => ["e1"];
+  ExamMarks.deleteMany = async () => { del.push("marks"); return { deletedCount: 6 }; };
+  ExamResult.deleteMany = async () => { del.push("results"); return { deletedCount: 2 }; };
+  ExamReportCardMeta.deleteMany = async () => { del.push("meta"); return { deletedCount: 1 }; };
+  const ExamMarksSubmission = require("../models/exam/ExamMarksSubmission.model");
+  let reopened = null;
+  ExamMarksSubmission.find = () => chain([{ _id: "sub1" }]);
+  ExamMarksSubmission.updateMany = async (f, u) => { reopened = u; };
+  const out = await moveStudentsExamData({ students: [{ _id: "s1" }], sourceClass: A, targetClass: { _id: "C", name: "UKG", section: "A" }, resetMarks: true });
+  assert.equal(out.reset, true);
+  assert.equal(out.marksDeleted, 6);
+  assert.equal(out.examsReopened, 1);
+  assert.equal(reopened.$set.status, "draft");
+  assert.equal(calls.marks, null); // old marks are not moved
+  assert.equal(calls.attendance.u.$set.class, "C"); // attendance stays with the student
+  assert.deepEqual(del, ["marks", "results", "meta"]);
 });

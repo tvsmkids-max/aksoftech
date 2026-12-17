@@ -148,6 +148,10 @@ const ShiftPage = () => {
   }, [classes, selectedStudents]);
 
   const bulkTargetClass = bulkTargets.find((c) => c._id === bulkTarget);
+  // Moving to a different class (not just another section) resets marks.
+  const resetCount = bulkTargetClass
+    ? selectedStudents.filter((st) => checkShift(st.class?.name, bulkTargetClass.name).resetsMarks).length
+    : 0;
 
   const runBulkShift = async () => {
     if (!bulkTargetClass) return;
@@ -221,7 +225,7 @@ const ShiftPage = () => {
       {/* ─── BREADCRUMBS & HEADER ─── */}
       <PageHeader
         title="Class / Section Shift"
-        subtitle="Tick the students, choose the new class or section and move them. Attendance and exam data move with them."
+        subtitle="Tick the students, choose the new class or section and move them. Attendance moves with them; marks are reset when the class changes."
         breadcrumbs={[{ label: "Dashboard", path: "/dashboard" }, { label: "Class / Section Shift" }]}
       />
 
@@ -489,8 +493,14 @@ const ShiftPage = () => {
         <DialogTitle>Move {selectedStudents.length} student{selectedStudents.length === 1 ? "" : "s"}?</DialogTitle>
         <DialogContent>
           <Typography variant="body2" sx={{ mb: 1.5 }}>
-            They will move to <b>{bulkTargetClass?.name} - {bulkTargetClass?.section}</b>. Their attendance and exam data (roll number, marks, results) move with them.
+            They will move to <b>{bulkTargetClass?.name} - {bulkTargetClass?.section}</b>. Their attendance always stays with them.
           </Typography>
+          {resetCount > 0 && (
+            <Alert severity="warning" sx={{ fontSize: "0.8rem", mb: 1.5 }}>
+              {resetCount === 1 ? "1 student moves" : `${resetCount} students move`} to a different class, so their exam marks and results will be{" "}
+              <b>reset (deleted)</b>. Marks entry opens again, and the marks must be filled again in the new class. Attendance stays as it is.
+            </Alert>
+          )}
           <Alert severity="info" sx={{ fontSize: "0.8rem" }}>
             Students with the same scholar number in the new class are skipped.
           </Alert>
