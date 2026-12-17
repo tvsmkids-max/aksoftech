@@ -13,7 +13,7 @@ const { STUDENT_STATUS } = require("../../constants/studentStatus");
 const { EXAM_STATUS, EXAM_STATUS_LABELS } = require("../../constants/examStatus");
 const { logExamAudit } = require("./examAudit.service");
 const { getTeacherClassId, assertResultNotClosed } = require("./examAccess.service");
-const { GRADES, componentMax, subjectResult } = require("./examMarksRules");
+const { GRADES, componentMax, subjectResult , passingMarksFor } = require("./examMarksRules");
 
 const throwError = (message, statusCode = 400) => {
   throw Object.assign(new Error(message), { statusCode });
@@ -167,11 +167,14 @@ class ExamResultService {
       if (!ok?.ready) continue;
       const activeIds = new Set(g.active.filter((s) => String(s.class) === cid).map((s) => String(s._id)));
       const roster = g.rolls.filter((r) => String(r.class) === cid && activeIds.has(String(r.student)));
+      const passPct = exam.passPercentage || 33;
       for (const r of roster) {
         let obtained = 0;
         let max = 0;
         let absentCount = 0;
-        const subjects = c.subjects.map((s) => {
+        const subjects = c.subjects.map((cs) => {
+          // Passing marks follow the exam's minimum pass percentage, not stored per-subject values.
+          const s = { ...cs, passingMarks: cs.gradeOnly ? 0 : passingMarksFor(cs, passPct) };
           const m = g.marks.find(
             (x) => String(x.class) === cid && x.subjectKey === s.nameKey && String(x.student) === String(r.student),
           );
@@ -203,7 +206,7 @@ class ExamResultService {
         docs.push({
           exam: exam._id, class: c.class._id, student: r.student, version, status: "prepared",
           rollNumber: r.rollNumber, scholarNumber: r.scholarNumber, studentName: r.studentName,
-          subjects, absentCount, overallComplete: complete,
+          subjects, absentCount, overallComplete: complete, passPercentage: passPct,
           totalObtained: complete ? round2(obtained) : null,
           totalMax: complete ? max : null,
           percentage: complete && max ? round2((obtained / max) * 100) : null,

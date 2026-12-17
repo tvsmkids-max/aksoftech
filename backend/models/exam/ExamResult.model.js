@@ -52,6 +52,8 @@ const examResultSchema = new mongoose.Schema(
     totalObtained: { type: Number, default: null },
     totalMax: { type: Number, default: null },
     percentage: { type: Number, default: null },
+    // Minimum pass percentage of the exam when these results were calculated.
+    passPercentage: { type: Number, default: 33 },
     calculatedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
     calculatedAt: { type: Date, default: Date.now },
     publishedAt: { type: Date, default: null },

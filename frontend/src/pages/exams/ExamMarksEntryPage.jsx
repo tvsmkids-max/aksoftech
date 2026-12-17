@@ -372,7 +372,6 @@ const ExamMarksEntryPage = () => {
           <TableHead>
             <TableRow>
               <TableCell sx={{ fontWeight: 700 }}>Subject</TableCell>
-              <TableCell align="right" sx={{ fontWeight: 700, display: { xs: "none", sm: "table-cell" } }}>Passing</TableCell>
               <TableCell align="right" sx={{ fontWeight: 700 }}>Entered</TableCell>
               <TableCell align="right" sx={{ fontWeight: 700, display: { xs: "none", sm: "table-cell" } }}>Absent</TableCell>
               <TableCell sx={{ fontWeight: 700 }}>Status</TableCell>
@@ -382,7 +381,6 @@ const ExamMarksEntryPage = () => {
             {overview.subjects.map((s) => (
               <TableRow key={s.key} hover selected={s.key === subjectKey} sx={{ cursor: "pointer" }} onClick={() => switchSubject(null, s.key)}>
                 <TableCell sx={{ fontWeight: 600 }}>{s.name}</TableCell>
-                <TableCell align="right" sx={{ display: { xs: "none", sm: "table-cell" } }}>{s.gradeOnly ? "—" : s.passingMarks}</TableCell>
                 <TableCell align="right">{s.entered} / {s.totalStudents}</TableCell>
                 <TableCell align="right" sx={{ display: { xs: "none", sm: "table-cell" } }}>{s.absent}</TableCell>
                 <TableCell>
@@ -405,7 +403,6 @@ const ExamMarksEntryPage = () => {
           <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1, mb: 1.5 }}>
             <Typography sx={{ fontWeight: 700 }}>
               {subj.name} · maximum {subj.maxMarks || "—"}
-              {!gradeOnly && `, passing ${subj.passingMarks}`}
             </Typography>
             {att?.date && (
               <Chip size="small" variant="outlined" label={`Exam date ${niceDate(att.date)} · absence from attendance`} />

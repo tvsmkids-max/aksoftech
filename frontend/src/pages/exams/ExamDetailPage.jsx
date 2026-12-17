@@ -44,7 +44,7 @@ const apiMsg = (err, fallback) =>
   err.response?.data?.message ||
   fallback;
 
-const blankSubject = () => ({ name: "", writtenMax: "", internalMax: "", oralMax: "", passingMarks: "", gradeOnly: false });
+const blankSubject = () => ({ name: "", writtenMax: "", internalMax: "", oralMax: "", gradeOnly: false });
 const num = (v) => (v === "" || v === null || v === undefined ? 0 : Number(v));
 const totalOf = (s) => num(s.writtenMax) + num(s.internalMax) + num(s.oralMax);
 
@@ -179,7 +179,6 @@ const ExamDetailPage = () => {
         cfg.subjects.map((s) => ({
           name: s.name,
           writtenMax: s.gradeOnly ? "" : s.maxMarks - (s.internalMax || 0) - (s.oralMax || 0),
-          passingMarks: s.gradeOnly ? "" : s.passingMarks,
           internalMax: s.internalMax > 0 ? s.internalMax : "",
           oralMax: s.oralMax > 0 ? s.oralMax : "",
           gradeOnly: !!s.gradeOnly,
@@ -201,13 +200,9 @@ const ExamDetailPage = () => {
       names.add(n);
       if (s.gradeOnly) continue;
       const max = totalOf(s);
-      const pass = Number(s.passingMarks);
       if (!(num(s.writtenMax) >= 1)) return `${s.name}: enter the written marks`;
       if (num(s.internalMax) < 0 || num(s.oralMax) < 0) return `${s.name}: marks cannot be negative`;
       if (!(max >= 1)) return `${s.name}: maximum marks must be at least 1`;
-      if (s.passingMarks === "" || !(pass >= 0))
-        return `${s.name}: enter passing marks`;
-      if (pass > max) return `${s.name}: passing marks exceed maximum marks`;
     }
     return "";
   };
@@ -224,7 +219,6 @@ const ExamDetailPage = () => {
             ? {}
             : {
                 maxMarks: totalOf(s),
-                passingMarks: Number(s.passingMarks),
                 internalMax: num(s.internalMax),
                 oralMax: num(s.oralMax),
               }),
@@ -423,7 +417,6 @@ const ExamDetailPage = () => {
                   <TextField size="small" label="Internal" type="number" value={s.internalMax} disabled={s.gradeOnly} onChange={setSubject(i, "internalMax")} sx={{ width: 88 }} />
                   <TextField size="small" label="Oral" type="number" value={s.oralMax} disabled={s.gradeOnly} onChange={setSubject(i, "oralMax")} sx={{ width: 88 }} />
                   <TextField size="small" label="Total" value={s.gradeOnly ? "—" : totalOf(s)} disabled sx={{ width: 80 }} />
-                  <TextField size="small" label="Passing (written)" type="number" value={s.passingMarks} disabled={s.gradeOnly} onChange={setSubject(i, "passingMarks")} sx={{ width: 150 }} />
                 </Stack>
                 <FormControlLabel
                   control={
