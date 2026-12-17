@@ -290,7 +290,7 @@ class StudentService {
         }
         const rule = checkShift(oldClass.name, newClass.name);
         if (!rule.ok) throwError(rule.reason, 400);
-        classMove = { sourceClass: oldClass, targetClass: newClass };
+        classMove = { sourceClass: oldClass, targetClass: newClass, resetMarks: rule.resetsMarks };
       }
       data.section = newClass.section;
     }

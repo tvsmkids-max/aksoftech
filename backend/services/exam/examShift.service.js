@@ -4,53 +4,13 @@ const ExamRollNumber = require("../../models/exam/ExamRollNumber.model");
 const ExamMarks = require("../../models/exam/ExamMarks.model");
 const ExamResult = require("../../models/exam/ExamResult.model");
 const ExamReportCardMeta = require("../../models/exam/ExamReportCardMeta.model");
-const ExamShiftBackup = require("../../models/exam/ExamShiftBackup.model");
+const ExamMarksSubmission = require("../../models/exam/ExamMarksSubmission.model");
 const ExamRankApproval = require("../../models/exam/ExamRankApproval.model");
 const Attendance = require("../../models/Attendance.model");
 const { isEntered } = require("./examMarksRules");
 const Class = require("../../models/Class.model");
 const Student = require("../../models/Student.model");
 const logger = require("../../utils/logger");
-
-// Copies each student's roll numbers, marks, results and report-card fields into a backup record
-// before anything moves. A failed backup is logged and never stops the shift.
-async function backupStudentsExamData({ ids, sourceClass, targetClass, by }) {
-  try {
-    const where = { student: { $in: ids }, class: sourceClass._id };
-    const [rolls, marks, results, metas] = await Promise.all([
-      ExamRollNumber.find(where).lean(),
-      ExamMarks.find(where).lean(),
-      ExamResult.find(where).lean(),
-      ExamReportCardMeta.find(where).lean(),
-    ]);
-    const by_ = (rows) => {
-      const m = new Map();
-      rows.forEach((r) => m.set(String(r.student), [...(m.get(String(r.student)) || []), r]));
-      return m;
-    };
-    const R = by_(rolls), M = by_(marks), S = by_(results), C = by_(metas);
-    const docs = ids
-      .filter((id) => [R, M, S, C].some((m) => m.has(String(id))))
-      .map((id) => ({
-        student: id,
-        session: (R.get(String(id)) || M.get(String(id)) || S.get(String(id)) || C.get(String(id)))[0].session || null,
-        fromClass: sourceClass._id,
-        toClass: targetClass._id,
-        fromLabel: `${sourceClass.name}-${sourceClass.section}`,
-        toLabel: `${targetClass.name}-${targetClass.section}`,
-        rollNumbers: R.get(String(id)) || [],
-        marks: M.get(String(id)) || [],
-        results: S.get(String(id)) || [],
-        reportCardMeta: C.get(String(id)) || [],
-        shiftedBy: by || null,
-      }));
-    if (docs.length > 0) await ExamShiftBackup.insertMany(docs, { ordered: false });
-    return docs.length;
-  } catch (e) {
-    logger.warn(`[Shift] exam data backup failed: ${e.message}`);
-    return 0;
-  }
-}
 
 /**
  * Everything a student has in their class moves with them when they are shifted to another
@@ -59,16 +19,15 @@ async function backupStudentsExamData({ ids, sourceClass, targetClass, by }) {
  *  - exam roll number (the next free number in the new class; the old one stays in the
  *    history, existing numbers are never changed or reused),
  *  - entered marks, calculated / published results and report-card fields.
- * Nothing is deleted, and a backup copy of the exam data is saved before anything moves. Running it twice cannot move anything twice (every update only
+ * Nothing is deleted,. Running it twice cannot move anything twice (every update only
  * touches records still in the old class). A class in this system is one record per section,
  * so a section change is a class change for the data.
  */
-async function moveStudentsExamData({ students, sourceClass, targetClass, by = null }) {
-  const result = { moved: false, backedUp: 0, students: 0, marks: 0, results: 0, attendance: 0, skippedExams: 0, rolls: new Map() };
+async function moveStudentsExamData({ students, sourceClass, targetClass, by = null, resetMarks = false }) {
+  const result = { moved: false, reset: false, marksDeleted: 0, resultsDeleted: 0, examsReopened: 0, students: 0, marks: 0, results: 0, attendance: 0, skippedExams: 0, rolls: new Map() };
   if (!students.length || String(sourceClass._id) === String(targetClass._id)) return result;
 
   const ids = students.map((s) => s._id);
-  result.backedUp = await backupStudentsExamData({ ids, sourceClass, targetClass, by });
   const from = `${sourceClass.name}-${sourceClass.section}`;
   const to = `${targetClass.name}-${targetClass.section}`;
 
@@ -144,7 +103,20 @@ async function moveStudentsExamData({ students, sourceClass, targetClass, by = n
   ];
   const movable = examIds; // every exam of the student moves with them
 
-  if (movable.length > 0 && movableStudents.length > 0) {
+  if (resetMarks && movableStudents.length > 0) {
+    // Moved to a different class: the old class's marks and results do not belong to the new
+    // class, so they are deleted (no backup, by the admin's choice) and the new class's marks
+    // entry is opened again so the marks can be filled. Roll number and attendance still move.
+    if (examIds.length > 0) {
+      const gone = { student: { $in: movableStudents }, class: sourceClass._id, exam: { $in: examIds } };
+      result.marksDeleted = (await ExamMarks.deleteMany(gone)).deletedCount || 0;
+      result.resultsDeleted = (await ExamResult.deleteMany(gone)).deletedCount || 0;
+      result.examsReopened = await reopenMarksEntry({ examIds, targetClass, from, to, by });
+    }
+    result.reset = true;
+  }
+
+  if (!resetMarks && movable.length > 0 && movableStudents.length > 0) {
     const ops = movableStudents.map((sid) => {
       const roll = placed.get(String(sid));
       return {
@@ -170,10 +142,14 @@ async function moveStudentsExamData({ students, sourceClass, targetClass, by = n
     result.merged = await mergeLeftoverMarks({ studentIds: movableStudents, movable, sourceClass, targetClass, placed });
   }
   if (movableStudents.length > 0) {
-    await ExamReportCardMeta.updateMany(
-      { student: { $in: movableStudents }, class: sourceClass._id },
-      { $set: { class: targetClass._id } },
-    );
+    if (resetMarks) {
+      await ExamReportCardMeta.deleteMany({ student: { $in: movableStudents }, class: sourceClass._id });
+    } else {
+      await ExamReportCardMeta.updateMany(
+        { student: { $in: movableStudents }, class: sourceClass._id },
+        { $set: { class: targetClass._id } },
+      );
+    }
   }
 
   // Attendance of the current session follows the student (one record per student per day,
@@ -204,9 +180,26 @@ async function moveStudentsExamData({ students, sourceClass, targetClass, by = n
   return result;
 }
 
+// Opens marks entry again for the new class in these exams (draft = teachers can enter marks).
+async function reopenMarksEntry({ examIds, targetClass, from, to, by }) {
+  const subs = await ExamMarksSubmission.find({ exam: { $in: examIds }, class: targetClass._id, status: { $ne: "draft" } })
+    .select("_id")
+    .lean();
+  if (subs.length === 0) return 0;
+  await ExamMarksSubmission.updateMany(
+    { _id: { $in: subs.map((x) => x._id) } },
+    {
+      $set: { status: "draft", submittedAt: null, lockedAt: null },
+      $inc: { reopenCount: 1 },
+      $push: { history: { action: "reopened", at: new Date(), by: by || undefined, byName: "System", reason: `Student shifted from ${from} to ${to}: marks to be filled again` } },
+    },
+  );
+  return subs.length;
+}
+
 // One student (admin edit form): same behaviour as the bulk move.
-async function moveStudentExamData({ student, sourceClass, targetClass, by = null }) {
-  const out = await moveStudentsExamData({ students: [student], sourceClass, targetClass, by });
+async function moveStudentExamData({ student, sourceClass, targetClass, by = null, resetMarks = false }) {
+  const out = await moveStudentsExamData({ students: [student], sourceClass, targetClass, by, resetMarks });
   return { ...out, rollNumber: out.rolls.get(String(student._id)) ?? null };
 }
 

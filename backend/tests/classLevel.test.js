@@ -49,3 +49,8 @@ test("sameClass: sections of one class match, different classes do not", () => {
   assert.equal(sameClass("LKG", "UKG"), false);
   assert.equal(sameClass("", ""), false);
 });
+
+test("another section keeps marks, another class resets them", () => {
+  assert.equal(checkShift("LKG", "LKG").resetsMarks, false);
+  assert.equal(checkShift("LKG", "UKG").resetsMarks, true);
+});
