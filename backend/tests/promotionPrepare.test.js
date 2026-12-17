@@ -29,3 +29,19 @@ test("prepareSession creates only the classes the new session is missing", async
 test("prepareSession refuses the same session", async () => {
   await assert.rejects(() => promotion.prepareSession({ sourceSessionId: S1, targetSessionId: S1 }), /different/);
 });
+
+test("pass out is only for Class 12 and marks students TC", async () => {
+  const Student = require("../models/Student.model");
+  const S = "507f1f77bcf86cd799439013";
+  const C = "507f1f77bcf86cd799439014";
+  AcademicSession.findById = () => chain({ _id: S, name: "2026-27" });
+  Class.findById = () => chain({ _id: C, name: "Class 11", section: "A", session: S });
+  await assert.rejects(() => promotion.executePassOut({ sourceClassId: C, sourceSessionId: S, studentIds: [S], user: {}, req: {} }), /Class 12/);
+  Class.findById = () => chain({ _id: C, name: "Class 12", section: "A", session: S });
+  let upd;
+  Student.updateMany = async (f, u) => { upd = u; return { modifiedCount: 2 }; };
+  const out = await promotion.executePassOut({ sourceClassId: C, sourceSessionId: S, studentIds: [S], user: {}, req: {} });
+  assert.equal(out.promoted, 2);
+  assert.equal(upd.$set.status, "TC");
+  assert.equal(upd.$set.isActive, false);
+});
