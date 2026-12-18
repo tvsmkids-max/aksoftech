@@ -15,7 +15,7 @@ import studentApi from "../../api/studentApi";
 import { useClasses } from "../../hooks/useStudents";
 import { exportMultiSheet } from "../../utils/exportUtils";
 import {
-  SECTIONS, markText, resultText, downloadStudentReportPdf, printStudentReportPdf, studentReportSheets, studentReportFileName,
+  SECTIONS, markText, downloadStudentReportPdf, printStudentReportPdf, studentReportSheets, studentReportFileName,
 } from "../../utils/studentReportPdf";
 
 const dash = (v) => (v === null || v === undefined || v === "" ? "-" : v);
@@ -206,9 +206,9 @@ function Report({ report, sections, onSession }) {
                 <Table size="small">
                   <TableHead>
                     <TableRow>
-                      <TableCell>Subject</TableCell><TableCell align="right">Max</TableCell><TableCell align="right">Pass</TableCell>
+                      <TableCell>Subject</TableCell><TableCell align="right">Max</TableCell>
                       <TableCell align="right">Written</TableCell><TableCell align="right">Internal</TableCell><TableCell align="right">Oral</TableCell>
-                      <TableCell align="right">Total / Grade</TableCell><TableCell align="center">Result</TableCell>
+                      <TableCell align="right">Total / Grade</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -216,16 +216,14 @@ function Report({ report, sections, onSession }) {
                       <TableRow key={s.name}>
                         <TableCell>{s.name}</TableCell>
                         <TableCell align="right">{s.gradeOnly ? "-" : s.maxMarks}</TableCell>
-                        <TableCell align="right">{s.gradeOnly ? "-" : s.passingMarks}</TableCell>
                         <TableCell align="right">{dash(s.written)}</TableCell>
                         <TableCell align="right">{dash(s.internal)}</TableCell>
                         <TableCell align="right">{dash(s.oral)}</TableCell>
                         <TableCell align="right" sx={{ fontWeight: 700 }}>{markText(s)}</TableCell>
-                        <TableCell align="center" sx={{ color: s.result === "fail" ? "error.main" : undefined, fontWeight: s.result === "fail" ? 700 : 400 }}>{resultText(s)}</TableCell>
                       </TableRow>
                     ))}
                     <TableRow sx={{ "& td": { fontWeight: 700 } }}>
-                      <TableCell colSpan={6}>Total {e.totalObtained === null ? "(Incomplete)" : `${e.totalObtained} / ${e.totalMax}`}</TableCell>
+                      <TableCell colSpan={4}>Total {e.totalObtained === null ? "(Incomplete)" : `${e.totalObtained} / ${e.totalMax}`}</TableCell>
                       <TableCell align="right" colSpan={2}>{e.percentage === null ? "-" : `${e.percentage}%`}</TableCell>
                     </TableRow>
                   </TableBody>

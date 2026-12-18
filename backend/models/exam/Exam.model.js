@@ -43,6 +43,9 @@ const examSchema = new mongoose.Schema(
     },
     startDate: { type: Date, default: null },
     endDate: { type: Date, default: null },
+    // Minimum overall percentage for a student to PASS this exam (also sets each subject's
+    // passing marks). 33 by default.
+    passPercentage: { type: Number, min: 1, max: 100, default: 33 },
     instructions: { type: String, trim: true, maxlength: 3000, default: "" },
     description: { type: String, trim: true, maxlength: 500, default: "" },
     status: {

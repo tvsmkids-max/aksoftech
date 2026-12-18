@@ -8,6 +8,7 @@ const Student = require("../../models/Student.model");
 const { STUDENT_STATUS } = require("../../constants/studentStatus");
 const { EXAM_STATUS, EXAM_STATUS_LABELS } = require("../../constants/examStatus");
 const { logExamAudit } = require("./examAudit.service");
+const { healClassExamData } = require("./examShift.service");
 const {
   assertExamClassAccess,
   getTeacherClassId,
@@ -52,6 +53,7 @@ class ExamRollNumberService {
   }
 
   async _view(exam, classId) {
+    await healClassExamData(classId, exam.session);
     const [records, eligible] = await Promise.all([
       ExamRollNumber.find({ session: exam.session, class: classId })
         .sort({ rollNumber: 1 })
@@ -60,11 +62,13 @@ class ExamRollNumberService {
     ]);
     const have = new Set(records.map((r) => String(r.student)));
     const current = await Student.find({ _id: { $in: records.map((r) => r.student) } })
-      .select("status")
+      .select("status class")
       .lean();
     const statusById = new Map(current.map((s) => [String(s._id), s.status]));
+    // Only students who belong to this class now (not ones shifted to another class).
+    const here = new Set(current.filter((s) => String(s.class) === String(classId)).map((s) => String(s._id)));
     return {
-      records: records.map((r) => ({
+      records: records.filter((r) => here.has(String(r.student))).map((r) => ({
         ...r,
         studentStatus: statusById.get(String(r.student)) || "Unknown",
       })),
@@ -167,6 +171,9 @@ class ExamRollNumberService {
    * change. Safe to call often; a concurrent run is absorbed by the unique indexes.
    */
   async ensureForClass(exam, classId) {
+    // Students shifted here from another section bring their records with them,
+    // even when results are already published.
+    await healClassExamData(classId, exam.session);
     if (exam.status === EXAM_STATUS.RESULTS_PUBLISHED) return;
     const [existing, eligible] = await Promise.all([
       ExamRollNumber.find({ session: exam.session, class: classId }).select("student rollNumber").lean(),

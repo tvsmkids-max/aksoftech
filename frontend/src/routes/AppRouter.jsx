@@ -92,9 +92,6 @@ const OwnerAccountPage = lazy(() => import("../pages/owner/OwnerAccountPage"));
 const OwnerAccountsPage = lazy(
   () => import("../pages/owner/OwnerAccountsPage"),
 );
-const HalfYearlyAnalyticsPage = lazy(
-  () => import("../pages/exams/HalfYearlyAnalyticsPage"),
-);
 const ExamResultsHubPage = lazy(
   () => import("../pages/exams/ExamResultsHubPage"),
 );
@@ -356,14 +353,6 @@ const AppRouter = () => (
             element={
               <RoleRoute roles={["admin"]}>
                 <ExamResultsHubPage />
-              </RoleRoute>
-            }
-          />
-          <Route
-            path="exams/analytics"
-            element={
-              <RoleRoute roles={["admin"]}>
-                <HalfYearlyAnalyticsPage />
               </RoleRoute>
             }
           />

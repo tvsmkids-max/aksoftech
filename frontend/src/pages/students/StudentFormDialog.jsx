@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { checkShift } from "../../utils/classLevel";
 import {
   Dialog,
   DialogTitle,
@@ -15,6 +17,7 @@ import {
   CircularProgress,
   Typography,
   Divider,
+  Alert,
 } from "@mui/material";
 import { useForm, Controller } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
@@ -77,6 +80,7 @@ const StudentFormDialog = ({
   classes,
 }) => {
   const { enqueueSnackbar } = useSnackbar();
+  const queryClient = useQueryClient();
   const { activeSession } = useSessions();
   const [submitting, setSubmitting] = useState(false);
 
@@ -89,6 +93,7 @@ const StudentFormDialog = ({
     control,
     handleSubmit,
     reset,
+    watch,
     formState: { errors },
   } = useForm({
     resolver: yupResolver(isEdit ? updateSchema : createSchema),
@@ -169,6 +174,23 @@ const StudentFormDialog = ({
     return () => clearTimeout(timer);
   }, [open, editingStudent, isEdit, reset]);
 
+  // Classes offered when editing: same session as the student, and the current class or one
+  // class up/down (the same rule as Class Shift).
+  const idOf = (v) => String(v?._id || v || "");
+  const studentSession = idOf(editingStudent?.session) || idOf(editingStudent?.class?.session);
+  const currentClassId = idOf(editingStudent?.class);
+  const classOptions = isEdit
+    ? classes.filter(
+        (c) =>
+          c._id === currentClassId ||
+          ((!studentSession || !idOf(c.session) || idOf(c.session) === studentSession) &&
+            (!editingStudent?.class?.name || checkShift(editingStudent.class.name, c.name).ok)),
+      )
+    : classes;
+  const chosenClass = classes.find((c) => c._id === watch("class"));
+  const resetsMarks = !!(isEdit && chosenClass && editingStudent?.class?.name && chosenClass._id !== currentClassId &&
+    checkShift(editingStudent.class.name, chosenClass.name).resetsMarks);
+
   // ═══════════════════════════════════════════════════════════════════
   //  SUBMISSION HANDLER
   // ═══════════════════════════════════════════════════════════════════
@@ -182,7 +204,12 @@ const StudentFormDialog = ({
       if (isEdit) {
         delete payload.admissionDate;
         await studentApi.update(editingStudent._id, payload);
-        enqueueSnackbar("Student updated successfully", { variant: "success" });
+        if (currentClassId !== data.class) queryClient.invalidateQueries(); // every screen shows the new class
+        if (resetsMarks) {
+          enqueueSnackbar("Student updated. The class changed, so their old marks were reset and must be filled again. Attendance stayed with them.", { variant: "warning", autoHideDuration: 12000 });
+        } else {
+          enqueueSnackbar("Student updated successfully", { variant: "success" });
+        }
       } else {
         payload.session = activeSession?._id;
         await studentApi.create(payload);
@@ -440,7 +467,7 @@ const StudentFormDialog = ({
                   <FormControl fullWidth size="small" error={!!errors.class}>
                     <InputLabel>Class *</InputLabel>
                     <Select {...field} label="Class *" disabled={classLocked}>
-                      {classes.map((c) => (
+                      {classOptions.map((c) => (
                         <MenuItem key={c._id} value={c._id}>
                           {c.name} - {c.section}
                         </MenuItem>
@@ -453,6 +480,14 @@ const StudentFormDialog = ({
                 )}
               />
             </Grid>
+            {resetsMarks && (
+              <Grid item xs={12}>
+                <Alert severity="warning" sx={{ fontSize: "0.8rem" }}>
+                  This moves the student to a different class, so their exam marks and results will be <b>reset (deleted)</b>.
+                  Marks entry opens again and the marks must be filled again in the new class. Attendance stays as it is.
+                </Alert>
+              </Grid>
+            )}
             {!isEdit && (
               <Grid item xs={12} sm={6}>
                 <Controller

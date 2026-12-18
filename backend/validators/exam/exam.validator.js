@@ -16,6 +16,7 @@ const createExamSchema = Joi.object({
   }),
   startDate: Joi.date().iso().allow(null),
   endDate: Joi.date().iso().allow(null),
+  passPercentage: Joi.number().min(1).max(100).precision(2).default(33),
   instructions: Joi.string().trim().max(3000).allow(""),
   description: Joi.string().trim().max(500).allow(""),
 });
@@ -25,6 +26,7 @@ const updateExamSchema = Joi.object({
   examType: Joi.string().valid(...EXAM_TYPE_LIST),
   startDate: Joi.date().iso().allow(null),
   endDate: Joi.date().iso().allow(null),
+  passPercentage: Joi.number().min(1).max(100).precision(2),
   instructions: Joi.string().trim().max(3000).allow(""),
   description: Joi.string().trim().max(500).allow(""),
 }).min(1);
@@ -50,11 +52,8 @@ const subjectSchema = Joi.object({
     then: Joi.number().valid(0).default(0),
     otherwise: Joi.number().min(1).max(1000).precision(2).required(),
   }),
-  passingMarks: Joi.when("gradeOnly", {
-    is: true,
-    then: Joi.number().valid(0).default(0),
-    otherwise: Joi.number().min(0).max(1000).precision(2).required(),
-  }),
+  // Ignored: passing marks come from the exam's minimum pass percentage.
+  passingMarks: Joi.number().min(0).max(1000).precision(2).default(0),
   internalMax: Joi.number().min(0).max(1000).precision(2).default(0),
   oralMax: Joi.number().min(0).max(1000).precision(2).default(0),
 });

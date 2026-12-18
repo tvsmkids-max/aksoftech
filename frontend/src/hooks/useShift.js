@@ -31,18 +31,33 @@ export const useShiftExecute = () => {
     mutationFn: (data) => shiftApi.execute(data),
     onSuccess: (res) => {
       // Invalidate student queries so list refreshes
-      queryClient.invalidateQueries({ queryKey: studentKeys.all });
-      queryClient.invalidateQueries({ queryKey: ["classes"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      // A shift changes class lists, attendance, exams, results and dashboards, so every
+      // screen's cached data is refreshed (not just a few lists).
+      queryClient.invalidateQueries();
 
-      enqueueSnackbar(res.data?.message || "Students shifted successfully", {
-        variant: "success",
-      });
+      const ex = res.data?.data?.examData;
+      const base = res.data?.message || "Students shifted successfully";
+      if (ex?.marksReset) {
+        enqueueSnackbar(
+          `${base}. Their old marks were reset${ex.examsReopened ? " and marks entry was reopened" : ""}. Please fill their marks again in the new class. Attendance stayed with them.`,
+          { variant: "warning", autoHideDuration: 12000 },
+        );
+      } else if (ex?.failed) {
+        enqueueSnackbar(`${base}. Their exam data will be moved automatically the next time the class's exams are opened.`, { variant: "warning", autoHideDuration: 9000 });
+      } else if (ex?.moved && (ex.attendanceMoved || ex.rollNumbersMoved || ex.marksMoved)) {
+        enqueueSnackbar(`${base}. Attendance and exam data moved with them.`, { variant: "success", autoHideDuration: 6000 });
+      } else {
+        enqueueSnackbar(base, { variant: "success" });
+      }
     },
     onError: (err) => {
-      enqueueSnackbar(err.response?.data?.message || "Shift failed", {
-        variant: "error",
-      });
+      enqueueSnackbar(
+        err.response?.data?.message ||
+          (err.response
+            ? "Shift failed"
+            : "The server took too long to answer. The shift may still have gone through - refresh the page to check."),
+        { variant: "error" },
+      );
     },
   });
 };

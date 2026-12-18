@@ -9,6 +9,7 @@ const { adminOnly } = require("../middlewares/rbac.middleware");
 router.use(authenticate);
 router.use(adminOnly);
 
+router.post("/prepare-session", promotionController.prepareSession);
 router.post("/preview", promotionController.preview);
 router.post("/execute", promotionController.execute);
 

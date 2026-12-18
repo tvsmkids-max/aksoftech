@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { AppBar, Box, Button, Container, Stack, Toolbar, Typography, useMediaQuery, useTheme } from "@mui/material";
+import { AppBar, Box, Button, Container, IconButton, Stack, Toolbar, Tooltip, Typography, useMediaQuery, useTheme } from "@mui/material";
+import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
+import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
 import StoreOutlinedIcon from "@mui/icons-material/StoreOutlined";
 import PaletteOutlinedIcon from "@mui/icons-material/PaletteOutlined";
 import ContactPhoneOutlinedIcon from "@mui/icons-material/ContactPhoneOutlined";
@@ -21,13 +23,12 @@ const TABS = [
   ["Brand settings", "/owner/platform"],
   ["Owners", "/owner/owners"],
   ["Demo requests", "/owner/demo-requests"],
-  ["Account", "/owner/account"],
 ];
 
 export default function OwnerShell() {
   const navigate = useNavigate();
   const { brand } = usePlatformBrand();
-  const { isDark } = useThemeMode();
+  const { isDark, toggleTheme } = useThemeMode();
   const t = appleTokens(isDark);
   const isMobile = useMediaQuery(useTheme().breakpoints.down("md"));
   const { pathname } = useLocation();
@@ -82,33 +83,35 @@ export default function OwnerShell() {
             ))}
           </Stack>)}
           {isMobile && <Box sx={{ flexGrow: 1 }} />}
-          {!isMobile && (
-          <Button size="small" onClick={logout} sx={{ color: t.mute, fontWeight: 600 }}>
-            Sign out
-          </Button>)}
+          <Tooltip title={isDark ? "Light mode" : "Dark mode"}>
+            <IconButton onClick={toggleTheme} size="small" aria-label="Toggle theme" sx={{ color: t.mute }}>
+              {isDark ? <LightModeOutlinedIcon sx={{ fontSize: 20 }} /> : <DarkModeOutlinedIcon sx={{ fontSize: 20 }} />}
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Profile">
+            <IconButton onClick={() => setProfileOpen(true)} size="small" aria-label="Profile" sx={{ p: 0.25 }}>
+              <InitialsAvatar name="Owner" size={32} />
+            </IconButton>
+          </Tooltip>
         </Toolbar>
       </AppBar>
       <Container maxWidth="md" sx={{ py: 3, flexGrow: 1, pb: { xs: 12, md: 3 } }}>
         <Outlet />
       </Container>
       <AppFooter />
-      {isMobile && (
-        <>
-          <FloatingTabBar items={tabs} active={active} onChange={(v) => (v === "profile" ? setProfileOpen(true) : navigate(v))} />
-          <ProfileSheet
-            open={profileOpen}
-            onClose={() => setProfileOpen(false)}
-            name="Platform owner"
-            role="Owner"
-            extra={
-              <Button fullWidth variant="outlined" startIcon={<ManageAccountsOutlinedIcon />} onClick={() => { setProfileOpen(false); navigate("/owner/account"); }} sx={{ py: 1.1, borderRadius: "14px", textTransform: "none", fontWeight: 700 }}>
-                Account settings
-              </Button>
-            }
-            onSignOut={logout}
-          />
-        </>
-      )}
+      {isMobile && <FloatingTabBar items={tabs} active={active} onChange={(v) => (v === "profile" ? setProfileOpen(true) : navigate(v))} />}
+      <ProfileSheet
+        open={profileOpen}
+        onClose={() => setProfileOpen(false)}
+        name="Platform owner"
+        role="Owner"
+        extra={
+          <Button fullWidth variant="outlined" startIcon={<ManageAccountsOutlinedIcon />} onClick={() => { setProfileOpen(false); navigate("/owner/account"); }} sx={{ py: 1.1, borderRadius: "14px", textTransform: "none", fontWeight: 700 }}>
+            Account settings
+          </Button>
+        }
+        onSignOut={logout}
+      />
     </Box>
   );
 }

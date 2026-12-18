@@ -38,7 +38,8 @@ export const classLevel = (name) => {
 
 // Same class name (another section) is always fine. Otherwise only one step up or down.
 export const checkShift = (fromName, toName) => {
-  if (normalise(fromName) === normalise(toName)) return { ok: true };
+  // `resetsMarks`: a different class (not just another section) starts with empty marks.
+  if (normalise(fromName) === normalise(toName)) return { ok: true, resetsMarks: false };
   const a = classLevel(fromName);
   const b = classLevel(toName);
   if (a === null || b === null) {
@@ -51,7 +52,15 @@ export const checkShift = (fromName, toName) => {
   if (Math.abs(a - b) > 1) {
     return { ok: false, reason: `A student can only move one class up or down, not from ${fromName} to ${toName}.` };
   }
-  return { ok: true };
+  return { ok: true, resetsMarks: true };
 };
 
 
+
+// True when two class names are the same class (e.g. LKG-A and LKG-B).
+export const sameClass = (a, b) => {
+  if (normalise(a) === "" || normalise(b) === "") return false;
+  if (normalise(a) === normalise(b)) return true;
+  const la = classLevel(a);
+  return la !== null && la === classLevel(b);
+};

@@ -278,12 +278,11 @@ const Circle = ({ sx }) => (
 
 // What the software does - shown on the desktop brand panel.
 const FEATURE_CARDS = [
-  [SchoolOutlinedIcon, "Academics & Exams", "Marks, results & result cards"],
-  [PeopleAltOutlinedIcon, "Student Information", "Profiles, classes & records"],
-  [EventAvailableOutlinedIcon, "Attendance & Classes", "Daily marking & class lists"],
-  [BarChartOutlinedIcon, "Reports & Analytics", "Daily & monthly reports"],
+  [SchoolOutlinedIcon, "Academics & Exams"],
+  [PeopleAltOutlinedIcon, "Student Information"],
+  [EventAvailableOutlinedIcon, "Attendance"],
+  [BarChartOutlinedIcon, "Reports"],
 ];
-const HIGHLIGHTS = ["100% Cloud-Based", "Secure SSL Encryption", "Role-Based Access", "Multi-Device"];
 const GOLD = "#F1D9A6";
 
 const Ring = ({ sx }) => (
@@ -343,7 +342,7 @@ const BrandPanel = ({ logoSrc, logoAlt }) => (
       <Typography
         sx={{ mt: "6px", fontSize: "clamp(14px, 1.3vw, 18px)", fontWeight: 400, color: "rgba(255,255,255,0.88)", lineHeight: 1.35 }}
       >
-        The all-in-one cloud platform for modern schools
+        All-in-one cloud platform for schools
       </Typography>
 
       <Box
@@ -351,19 +350,19 @@ const BrandPanel = ({ logoSrc, logoAlt }) => (
           mt: "clamp(12px, 3dvh, 30px)",
           display: { xs: "none", md: "grid" },
           gridTemplateColumns: "1fr 1fr",
-          gap: "14px",
+          gap: "10px",
           width: "100%",
-          maxWidth: 520,
+          maxWidth: 420,
         }}
       >
-        {FEATURE_CARDS.map(([Icon, title, text]) => (
+        {FEATURE_CARDS.map(([Icon, title]) => (
           <Box
             key={title}
             sx={{
               display: "flex",
               alignItems: "center",
               gap: "12px",
-              p: "12px 14px",
+              p: "10px 12px",
               textAlign: "left",
               borderRadius: "14px",
               border: "1px solid rgba(255,255,255,0.18)",
@@ -375,55 +374,62 @@ const BrandPanel = ({ logoSrc, logoAlt }) => (
             </Box>
             <Box sx={{ minWidth: 0 }}>
               <Typography sx={{ fontSize: 14.5, fontWeight: 700, lineHeight: 1.25 }}>{title}</Typography>
-              <Typography sx={{ fontSize: 12.5, color: "rgba(255,255,255,0.78)", lineHeight: 1.35 }}>{text}</Typography>
             </Box>
           </Box>
         ))}
       </Box>
 
-      <Box
-        sx={{
-          mt: "clamp(10px, 2.4dvh, 24px)",
-          display: { xs: "none", md: "flex" },
-          flexWrap: "wrap",
-          justifyContent: "center",
-          columnGap: "16px",
-          rowGap: "6px",
-          fontSize: 13,
-          color: "rgba(255,255,255,0.9)",
-        }}
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        spacing="12px"
+        sx={{ mt: "clamp(14px, 3.4dvh, 32px)", alignItems: "center", justifyContent: "center" }}
       >
-        {HIGHLIGHTS.map((t) => (
-          <Box key={t} sx={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
-            <CheckIcon sx={{ fontSize: 15, color: "#8EE0B0" }} /> {t}
-          </Box>
-        ))}
-      </Box>
-
-      <Box
-        component="a"
-        href="/pricing"
-        sx={{
-          mt: "clamp(12px, 3dvh, 28px)",
-          display: "inline-flex",
-          alignItems: "center",
-          gap: "10px",
-          px: { xs: "18px", md: "28px" },
-          py: "11px",
-          textAlign: "center",
-          borderRadius: "999px",
-          bgcolor: "#FFFFFF",
-          color: "#3A2877",
-          fontSize: 15,
-          fontWeight: 700,
-          textDecoration: "none",
-          boxShadow: "0 8px 22px rgba(0,0,0,0.22)",
-          "&:hover": { bgcolor: "#F7F2FF" },
-        }}
-      >
-        Explore Pricing &amp; Schedule Demo
-        <ArrowForwardIcon sx={{ fontSize: 18 }} />
-      </Box>
+        <Box
+          component="a"
+          href="/pricing"
+          sx={{
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "8px",
+            minWidth: 150,
+            px: "22px",
+            py: "10px",
+            borderRadius: "999px",
+            bgcolor: "#FFFFFF",
+            color: "#3A2877",
+            fontSize: 14.5,
+            fontWeight: 700,
+            textDecoration: "none",
+            boxShadow: "0 8px 22px rgba(0,0,0,0.22)",
+            "&:hover": { bgcolor: "#F7F2FF" },
+          }}
+        >
+          View Pricing
+        </Box>
+        <Box
+          component="a"
+          href="/pricing#demo"
+          sx={{
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "8px",
+            minWidth: 150,
+            px: "22px",
+            py: "9px",
+            borderRadius: "999px",
+            border: "1.5px solid rgba(255,255,255,0.85)",
+            color: "#FFFFFF",
+            fontSize: 14.5,
+            fontWeight: 700,
+            textDecoration: "none",
+            "&:hover": { bgcolor: "rgba(255,255,255,0.12)" },
+          }}
+        >
+          Book a Demo
+        </Box>
+      </Stack>
     </Box>
   </Box>
 );

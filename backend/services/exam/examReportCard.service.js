@@ -5,6 +5,7 @@ const Exam = require("../../models/exam/Exam.model");
 const ExamClassConfig = require("../../models/exam/ExamClassConfig.model");
 const ExamResult = require("../../models/exam/ExamResult.model");
 const ExamReportCardMeta = require("../../models/exam/ExamReportCardMeta.model");
+const { overallFromPercentage } = require("./examMarksRules");
 const ExamRankApproval = require("../../models/exam/ExamRankApproval.model");
 const Student = require("../../models/Student.model");
 const Class = require("../../models/Class.model");
@@ -26,8 +27,8 @@ const MAX_RANK = 10;
  * Progress report card data (one card per student per session).
  *  - Only PUBLISHED results are used.
  *  - Grade-only subjects print their grade; they never count in totals.
- *  - RESULT: from the Annual exam. PASS when no scored subject failed, FAIL
- *    otherwise, INCOMPLETE when the student was absent in a scored subject.
+ *  - RESULT: from the Annual exam. PASS when the overall percentage is 33% or more, FAIL
+ *    below that, INCOMPLETE when the student was absent in a scored subject.
  *  - RANK: only ranks 1..10 by Annual percentage within the class, printed only
  *    after the Admin approves them. Everybody else shows "-". Ties share a rank.
  *  - ATTENDANCE: read-only from existing attendance records.
@@ -79,8 +80,7 @@ class ExamReportCardService {
   _result(annual) {
     if (!annual) return null;
     const scored = annual.subjects.filter((s) => !s.gradeOnly);
-    if (scored.some((s) => s.result === "absent")) return "INCOMPLETE";
-    return scored.some((s) => s.result === "fail") ? "FAIL" : "PASS";
+    return overallFromPercentage(annual.percentage, scored.some((s) => s.result === "absent"), annual.passPercentage);
   }
 
   async _attendance(sessionId, classId, studentIds) {
@@ -224,6 +224,7 @@ class ExamReportCardService {
                     obtained: r[t].totalObtained,
                     max: r[t].totalMax,
                     percentage: r[t].percentage,
+                    passPercentage: r[t].passPercentage || 33,
                   }
                 : null,
             ]),

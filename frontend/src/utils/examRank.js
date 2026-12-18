@@ -32,10 +32,13 @@ export const ordinal = (n) => {
 /** "1st", "1st (Tie)" or "". */
 export const rankLabel = (info) => (info ? `${ordinal(info.rank)}${info.tie ? " (Tie)" : ""}` : "");
 
-/** PASS / FAIL / INCOMPLETE from the subject results (grade-only subjects do not count). */
+// Overall PASS needs this percentage, in every class. Subject passing marks do not decide it.
+export const PASS_PERCENTAGE = 33;
+
+/** PASS / FAIL / INCOMPLETE from the overall percentage (INCOMPLETE if absent in a scored subject). */
 export const overallResult = (card, type, subjects) => {
   const rs = subjects.filter((s) => !s.gradeOnly).map((s) => card.marks?.[s.key]?.[type]?.result);
-  if (rs.includes("absent")) return "INCOMPLETE";
-  if (rs.includes("fail")) return "FAIL";
-  return "PASS";
+  const pct = card.totals?.[type]?.percentage;
+  if (rs.includes("absent") || !card.totals?.[type]?.complete || pct === null || pct === undefined) return "INCOMPLETE";
+  return Number(pct) >= (card.totals[type].passPercentage || PASS_PERCENTAGE) ? "PASS" : "FAIL";
 };

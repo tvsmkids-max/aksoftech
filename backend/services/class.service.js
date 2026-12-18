@@ -136,7 +136,26 @@ class ClassService {
       createdBy: user._id,
     });
 
-    const hashedPin = await hashPassword(DEFAULT_CLASS_PIN);
+    // Same class in an earlier session: the teacher keeps their PIN (the saved, scrambled PIN is
+    // copied; nobody sees or sets anything). A brand-new class gets the default PIN.
+    let hashedPin = null;
+    try {
+      const Class = require("../models/Class.model");
+      const earlier = await Class.find({ name: cls.name, section: cls.section, _id: { $ne: cls._id }, session: { $ne: cls.session } })
+        .sort({ createdAt: -1 })
+        .select("_id")
+        .lean();
+      if (earlier.length > 0) {
+        const prev = await User.findOne({ role: "class", linkedClass: { $in: earlier.map((c) => c._id) } })
+          .sort({ createdAt: -1 })
+          .select("+password")
+          .lean();
+        if (prev?.password) hashedPin = prev.password;
+      }
+    } catch (e) {
+      require("../utils/logger").warn(`Could not copy the earlier PIN for ${cls.name}-${cls.section}: ${e.message}`);
+    }
+    if (!hashedPin) hashedPin = await hashPassword(DEFAULT_CLASS_PIN);
     await User.create({
       name: `${cls.name}-${cls.section}`,
       password: hashedPin,

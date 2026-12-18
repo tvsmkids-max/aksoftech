@@ -7,11 +7,14 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { _internals } = require("../services/studentProfile.service");
 
-test("overall result: fail beats pass, absent makes it incomplete, graded subjects are ignored", () => {
-  assert.equal(_internals.overall([{ result: "pass" }, { result: "pass" }]), "PASS");
-  assert.equal(_internals.overall([{ result: "pass" }, { result: "fail" }]), "FAIL");
-  assert.equal(_internals.overall([{ result: "fail" }, { result: "absent" }]), "INCOMPLETE");
-  assert.equal(_internals.overall([{ result: "pass" }, { result: "fail", gradeOnly: true }]), "PASS");
+test("overall result: 33% or more is PASS whatever the subjects, below is FAIL, absent is incomplete", () => {
+  assert.equal(_internals.overall([{ result: "pass" }, { result: "pass" }], 80), "PASS");
+  assert.equal(_internals.overall([{ result: "pass" }, { result: "fail" }], 45), "PASS"); // a failed subject does not decide
+  assert.equal(_internals.overall([{ result: "pass" }, { result: "pass" }], 32.99), "FAIL");
+  assert.equal(_internals.overall([{ result: "fail" }, { result: "pass" }], 33), "PASS");
+  assert.equal(_internals.overall([{ result: "fail" }, { result: "absent" }], 60), "INCOMPLETE");
+  assert.equal(_internals.overall([{ result: "pass" }, { result: "absent", gradeOnly: true }], 50), "PASS");
+  assert.equal(_internals.overall([{ result: "pass" }], null), "INCOMPLETE");
 });
 
 test("rank: ties share a rank, only positions 1-10, incomplete results are not ranked", () => {

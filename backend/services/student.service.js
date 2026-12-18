@@ -278,19 +278,33 @@ class StudentService {
       delete data.section;
     }
 
+    let classMove = null;
     if (data.class && data.class.toString() !== existing.class.toString()) {
       const newClass = await classRepository.findById(data.class);
       if (!newClass) throwError("New class not found", 400);
       // Same one-step rule as the Class Shift tool.
       const oldClass = await classRepository.findById(existing.class);
       if (oldClass) {
+        if (oldClass.session && newClass.session && String(oldClass.session) !== String(newClass.session)) {
+          throwError("A student can only be moved to a class of the same academic session. Use Promotion for a new session.", 400);
+        }
         const rule = checkShift(oldClass.name, newClass.name);
         if (!rule.ok) throwError(rule.reason, 400);
+        classMove = { sourceClass: oldClass, targetClass: newClass, resetMarks: rule.resetsMarks };
       }
       data.section = newClass.section;
     }
 
     const updated = await studentRepository.updateById(id, data);
+
+    if (classMove) {
+      // Roll number, marks and results follow the student (same class, other section).
+      try {
+        await require("./exam/examShift.service").moveStudentExamData({ student: existing, ...classMove, by: user?._id });
+      } catch (err) {
+        require("../utils/logger").error(`[Student] Exam data move failed for ${id}: ${err.message}`);
+      }
+    }
 
     await createAuditLog({
       user,

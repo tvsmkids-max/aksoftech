@@ -87,6 +87,10 @@ class SchoolService {
     if (!doc.name.trim()) throw fail("School name is required");
     doc.updatedBy = ownerId;
     await doc.save();
+    // Drop the cached school lookup (login page, printed headers) and mirror the shared details
+    // into the school's own Settings so the school sees the owner's change straight away.
+    require("./tenant.service").clearCache();
+    await require("./schoolIdentitySync.service").schoolToSettings(doc.toObject(), body);
     return doc.toObject();
   }
 

@@ -6,6 +6,16 @@ const { createAuditLog } = require("../middlewares/audit.middleware");
 const logger = require("../utils/logger");
 const { oid, oidList } = require("../utils/safeId");
 const { checkShift } = require("../utils/classLevel");
+const { moveStudentsExamData } = require("./exam/examShift.service");
+
+// A shift stays inside one academic session (moving to another session is Promotion).
+const assertSameSession = (a, b) => {
+  if (a.session && b.session && String(a.session) !== String(b.session)) {
+    const e = new Error("Students can only be shifted within the same academic session. Use Promotion for a new session.");
+    e.statusCode = 400;
+    throw e;
+  }
+};
 
 const throwError = (message, statusCode = 400) => {
   throw Object.assign(new Error(message), { statusCode });
@@ -36,6 +46,7 @@ class ShiftService {
       throwError("Cannot shift to an archived class", 400);
     }
 
+    assertSameSession(sourceClass, targetClass);
     const rule = checkShift(sourceClass.name, targetClass.name);
     if (!rule.ok) throwError(rule.reason, 400);
 
@@ -143,6 +154,7 @@ class ShiftService {
     const sourceClass = await Class.findById(sourceClassId).lean();
     if (!sourceClass) throwError("Source class not found", 404);
 
+    assertSameSession(sourceClass, targetClass);
     const rule = checkShift(sourceClass.name, targetClass.name);
     if (!rule.ok) throwError(rule.reason, 400);
 
@@ -190,29 +202,47 @@ class ShiftService {
     let failed = 0;
     const shiftedDetails = [];
 
-    for (const student of toShift) {
-      try {
-        await Student.findByIdAndUpdate(student._id, {
-          $set: {
-            class: targetClassId,
-            section: targetClass.section || "",
-          },
+    // One database update for the whole group (a class-wide shift must stay fast),
+    // then the exam records follow in a few batched queries.
+    try {
+      await Student.updateMany(
+        { _id: { $in: toShift.map((s) => s._id) }, class: sourceClassId },
+        {
+          $set: { class: targetClassId, section: targetClass.section || "" },
           // Explicitly do not touch rollNumber
           $unset: { rollNumber: "" },
-        });
+        },
+      );
+      shifted = toShift.length;
+    } catch (err) {
+      failed = toShift.length;
+      logger.error(`[Shift] Failed to shift students: ${err.message}`);
+    }
 
-        shifted++;
+    let examError = false;
+    let exam = { rolls: new Map(), marks: 0, results: 0, skippedExams: 0 };
+    if (shifted > 0) {
+      // Roll number, marks and results follow the students (same class, other section).
+      // Never blocks the shift: if it fails the students are still moved and the exam
+      // records are brought across automatically the next time the class's exam data is opened.
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          exam = await moveStudentsExamData({ students: toShift, sourceClass, targetClass, by: user?._id, resetMarks: rule.resetsMarks });
+          examError = false;
+          break;
+        } catch (err) {
+          examError = true;
+          logger.error(`[Shift] Exam data move failed (try ${attempt}): ${err.stack || err.message}`);
+        }
+      }
+      for (const student of toShift) {
         shiftedDetails.push({
+          examRollNumber: exam.rolls?.get(String(student._id)) ?? null,
           scholarNumber: student.scholarNumber,
           name: student.name,
           from: `${sourceClass.name}-${sourceClass.section}`,
           to: `${targetClass.name}-${targetClass.section}`,
         });
-      } catch (err) {
-        failed++;
-        logger.error(
-          `[Shift] Failed to shift ${student.scholarNumber}: ${err.message}`,
-        );
       }
     }
 
@@ -223,7 +253,9 @@ class ShiftService {
     const moreText =
       shiftedDetails.length > 5 ? ` and ${shiftedDetails.length - 5} more` : "";
 
-    await createAuditLog({
+    // The shift is done; a failing audit entry must never turn it into an error.
+    try {
+      await createAuditLog({
       user,
       action: "UPDATE",
       module: "Student",
@@ -238,9 +270,15 @@ class ShiftService {
         targetClass: `${targetClass.name}-${targetClass.section}`,
         shifted,
         failed,
+        examMarksMoved: exam.marks,
+        examResultsMoved: exam.results,
+        attendanceMoved: exam.attendance || 0,
       },
       req,
     });
+    } catch (err) {
+      logger.error(`[Shift] Audit log failed: ${err.message}`);
+    }
 
     return {
       shifted,
@@ -250,6 +288,19 @@ class ShiftService {
       sourceClass: `${sourceClass.name}-${sourceClass.section}`,
       targetClass: `${targetClass.name}-${targetClass.section}`,
       shiftedDetails,
+      // What happened to the exam records (roll numbers, marks, results) of the moved students.
+      examData: {
+        failed: examError,
+        moved: exam.moved === true,
+        attendanceMoved: exam.attendance || 0,
+        rollNumbersMoved: exam.rolls ? exam.rolls.size : 0,
+        marksMoved: exam.marks || 0,
+        resultsMoved: exam.results || 0,
+        examsSkipped: exam.skippedExams || 0,
+        marksReset: exam.reset === true,
+        marksDeleted: exam.marksDeleted || 0,
+        examsReopened: exam.examsReopened || 0,
+      },
     };
   }
 }

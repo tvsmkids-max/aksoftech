@@ -5,8 +5,16 @@ const { sendResponse } = require("../utils/apiResponse");
 const asyncHandler = require("../utils/asyncHandler");
 
 const preview = asyncHandler(async (req, res) => {
-  const { sourceClassId, sourceSessionId, targetClassId, targetSessionId } =
+  const { sourceClassId, sourceSessionId, targetClassId, targetSessionId, passOut } =
     req.body;
+
+  if (passOut) {
+    if (!sourceClassId || !sourceSessionId) {
+      return sendResponse(res).badRequest({ message: "sourceClassId and sourceSessionId are required" });
+    }
+    const data = await promotionService.previewPassOut({ sourceClassId, sourceSessionId });
+    return sendResponse(res).success({ message: "Preview ready", data });
+  }
 
   if (
     !sourceClassId ||
@@ -30,6 +38,15 @@ const preview = asyncHandler(async (req, res) => {
   return sendResponse(res).success({ message: "Preview ready", data });
 });
 
+const prepareSession = asyncHandler(async (req, res) => {
+  const { sourceSessionId, targetSessionId } = req.body;
+  if (!sourceSessionId || !targetSessionId) {
+    return sendResponse(res).badRequest({ message: "sourceSessionId and targetSessionId are required" });
+  }
+  const data = await promotionService.prepareSession({ sourceSessionId, targetSessionId, user: req.user, req });
+  return sendResponse(res).success({ message: "Classes ready", data });
+});
+
 const execute = asyncHandler(async (req, res) => {
   const {
     sourceClassId,
@@ -37,7 +54,16 @@ const execute = asyncHandler(async (req, res) => {
     targetClassId,
     targetSessionId,
     studentIds,
+    passOut,
   } = req.body;
+
+  if (passOut) {
+    if (!sourceClassId || !sourceSessionId || !Array.isArray(studentIds) || studentIds.length === 0) {
+      return sendResponse(res).badRequest({ message: "Source class, session and students are required" });
+    }
+    const out = await promotionService.executePassOut({ sourceClassId, sourceSessionId, studentIds, user: req.user, req });
+    return sendResponse(res).success({ message: `${out.promoted} student(s) passed out`, data: out });
+  }
 
   if (
     !sourceClassId ||
@@ -68,4 +94,4 @@ const execute = asyncHandler(async (req, res) => {
   });
 });
 
-module.exports = { preview, execute };
+module.exports = { preview, execute, prepareSession };

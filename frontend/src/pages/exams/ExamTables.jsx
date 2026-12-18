@@ -33,7 +33,7 @@ export const TimetableTable = ({ entries, sx }) => (
 const dash = "—";
 
 /** Subject | Written | Internal | Oral | Total (| Passing when showPassing). Grade-only subjects show "Grade". */
-export const SubjectMarksTable = ({ subjects, sx, showPassing = true }) => {
+export const SubjectMarksTable = ({ subjects, sx, showPassing = false }) => {
   const hasInternal = subjects.some((s) => (s.internalMax || 0) > 0);
   const hasOral = subjects.some((s) => (s.oralMax || 0) > 0);
   return (

@@ -23,6 +23,12 @@ const componentMax = (s) => {
  * passing marks set for the subject (internal and oral marks never help a student
  * pass). A subject without parts has a single mark, which is its written mark.
  */
+// Passing marks of a subject = the exam's minimum pass percentage of its written marks.
+const passingMarksFor = (subject, passPercentage = PASS_PERCENTAGE) => {
+  const { written } = componentMax(subject);
+  return round2((written * (passPercentage || PASS_PERCENTAGE)) / 100);
+};
+
 const subjectResult = (subject, m) => {
   const { internal, oral } = componentMax(subject);
   const written = internal > 0 || oral > 0 ? m.writtenMarks : m.marks;
@@ -140,4 +146,12 @@ const staleEntries = (entries, before, normalized) =>
     return !sameSnapshot(snapshot(doc), normalized.get(String(e.studentId)));
   });
 
-module.exports = { staleEntries, GRADES, round2, componentMax, subjectResult, isEntered, normalizeEntry, snapshot, sameSnapshot };
+// A student passes the exam when the overall percentage is at least this, in every class.
+// (Subject passing marks no longer decide the overall result.)
+const PASS_PERCENTAGE = 33;
+const overallFromPercentage = (percentage, hasAbsent = false, passPercentage = PASS_PERCENTAGE) => {
+  if (hasAbsent || percentage === null || percentage === undefined) return "INCOMPLETE";
+  return Number(percentage) >= (passPercentage || PASS_PERCENTAGE) ? "PASS" : "FAIL";
+};
+
+module.exports = { PASS_PERCENTAGE, passingMarksFor, overallFromPercentage, staleEntries, GRADES, round2, componentMax, subjectResult, isEntered, normalizeEntry, snapshot, sameSnapshot };

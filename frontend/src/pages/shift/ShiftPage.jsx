@@ -40,6 +40,10 @@ import { checkShift } from "../../utils/classLevel";
 //  UI/UX CONSTANTS & HELPERS
 // ═══════════════════════════════════════════════════════════════════
 
+// Classes of another academic session are never offered (a shift stays inside one session).
+const idOf = (v) => String(v?._id || v || "");
+const sameSession = (a, b) => !idOf(a) || !idOf(b) || idOf(a) === idOf(b);
+
 const ShiftPage = () => {
   const { enqueueSnackbar } = useSnackbar();
   const theme = useTheme();
@@ -65,9 +69,6 @@ const ShiftPage = () => {
   const [filterSection, setFilterSection] = useState("All");
   const [search, setSearch] = useState("");
 
-  // ─── Row-Level Target States ───
-  const [rowTargets, setRowTargets] = useState({});
-  const [updatingId, setUpdatingId] = useState(null);
 
   // ─── Bulk selection ───
   const [selected, setSelected] = useState(() => new Set());
@@ -141,12 +142,16 @@ const ShiftPage = () => {
       (c) =>
         !c.isArchived &&
         selectedStudents.every(
-          (st) => st.class?._id !== c._id && checkShift(st.class?.name, c.name).ok,
+          (st) => st.class?._id !== c._id && checkShift(st.class?.name, c.name).ok && sameSession(st.session || st.class?.session, c.session),
         ),
     );
   }, [classes, selectedStudents]);
 
   const bulkTargetClass = bulkTargets.find((c) => c._id === bulkTarget);
+  // Moving to a different class (not just another section) resets marks.
+  const resetCount = bulkTargetClass
+    ? selectedStudents.filter((st) => checkShift(st.class?.name, bulkTargetClass.name).resetsMarks).length
+    : 0;
 
   const runBulkShift = async () => {
     if (!bulkTargetClass) return;
@@ -169,9 +174,9 @@ const ShiftPage = () => {
         const r = res?.data?.data || res?.data || {};
         shifted += r.shifted || 0;
         conflicts += r.conflicts || 0;
-      } catch (err) {
+      } catch {
         failedGroups += 1;
-        enqueueSnackbar(err.response?.data?.message || "Some students could not be moved", { variant: "error" });
+        // the shift hook already shows the error message for this group
       }
     }
     setBulkBusy(false);
@@ -191,82 +196,6 @@ const ShiftPage = () => {
   };
 
   // ─── Handlers ───
-  const handleTargetGradeChange = (studentId, newGrade) => {
-    const availableClasses = classes.filter((c) => c.name === newGrade);
-    const defaultClass = availableClasses[0];
-
-    setRowTargets((prev) => ({
-      ...prev,
-      [studentId]: {
-        grade: newGrade,
-        section: defaultClass ? defaultClass.section : "",
-        classId: defaultClass ? defaultClass._id : "",
-      },
-    }));
-  };
-
-  const handleTargetSectionChange = (studentId, newSection) => {
-    setRowTargets((prev) => {
-      const currentGrade = prev[studentId]?.grade;
-      const targetClass = classes.find(
-        (c) => c.name === currentGrade && c.section === newSection,
-      );
-      return {
-        ...prev,
-        [studentId]: {
-          ...prev[studentId],
-          section: newSection,
-          classId: targetClass ? targetClass._id : "",
-        },
-      };
-    });
-  };
-
-  const handleUpdate = async (student) => {
-    const target = rowTargets[student._id];
-
-    if (!target || !target.classId) {
-      enqueueSnackbar("Please select a target Class and Section first.", {
-        variant: "warning",
-      });
-      return;
-    }
-
-    if (target.classId === student.class?._id) {
-      enqueueSnackbar("Student is already in this class and section.", {
-        variant: "info",
-      });
-      return;
-    }
-
-    setUpdatingId(student._id);
-    try {
-      await executeMutation.mutateAsync({
-        sourceClassId: student.class._id,
-        targetClassId: target.classId,
-        studentIds: [student._id],
-      });
-
-      enqueueSnackbar(`${student.name} shifted successfully!`, {
-        variant: "success",
-      });
-
-      setRowTargets((prev) => {
-        const next = { ...prev };
-        delete next[student._id];
-        return next;
-      });
-      refetch();
-    } catch (err) {
-      enqueueSnackbar(
-        err.response?.data?.message || "Failed to shift student",
-        { variant: "error" },
-      );
-    } finally {
-      setUpdatingId(null);
-    }
-  };
-
   const isLoading = classesLoading || studentsLoading;
 
   const headSx = {
@@ -296,7 +225,7 @@ const ShiftPage = () => {
       {/* ─── BREADCRUMBS & HEADER ─── */}
       <PageHeader
         title="Class / Section Shift"
-        subtitle="Move students between classes and sections"
+        subtitle="Tick the students, choose the new class or section and move them. Attendance moves with them; marks are reset when the class changes."
         breadcrumbs={[{ label: "Dashboard", path: "/dashboard" }, { label: "Class / Section Shift" }]}
       />
 
@@ -453,7 +382,7 @@ const ShiftPage = () => {
           <Table
             stickyHeader
             size="small"
-            sx={{ minWidth: { xs: 700, md: "100%" } }}
+            sx={{ minWidth: { xs: 320, md: "100%" } }}
           >
             <TableHead>
               <TableRow>
@@ -468,23 +397,18 @@ const ShiftPage = () => {
                 </TableCell>
                 <TableCell sx={headSx}>Student Details</TableCell>
                 <TableCell sx={headSx}>Current Class</TableCell>
-                <TableCell sx={headSx}>Target Class</TableCell>
-                <TableCell sx={headSx}>Target Section</TableCell>
-                <TableCell sx={headSx} align="center">
-                  Action
-                </TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
+                  <TableCell colSpan={3} align="center" sx={{ py: 6 }}>
                     <CircularProgress size={28} />
                   </TableCell>
                 </TableRow>
               ) : displayStudents.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} align="center" sx={{ py: 6 }}>
+                  <TableCell colSpan={3} align="center" sx={{ py: 6 }}>
                     <Typography
                       color="text.secondary"
                       fontWeight={500}
@@ -496,9 +420,6 @@ const ShiftPage = () => {
                 </TableRow>
               ) : (
                 displayStudents.map((student) => {
-                  const targetData = rowTargets[student._id] || {};
-                  const isUpdating = updatingId === student._id;
-
                   return (
                     <TableRow
                       key={student._id}
@@ -559,129 +480,6 @@ const ShiftPage = () => {
                         </Typography>
                       </TableCell>
 
-                      {/* MINIMAL TARGET DROPDOWNS */}
-                      <TableCell sx={cellStyle}>
-                        <FormControl size="small" fullWidth variant="outlined">
-                          <Select
-                            displayEmpty
-                            value={targetData.grade || ""}
-                            onChange={(e) =>
-                              handleTargetGradeChange(
-                                student._id,
-                                e.target.value,
-                              )
-                            }
-                            sx={{
-                              fontSize: "0.8rem",
-                              fontWeight: 500,
-                              height: 30,
-                              bgcolor: isDark ? "background.default" : "#fff",
-                              "& .MuiOutlinedInput-notchedOutline": {
-                                borderColor: "divider",
-                              },
-                            }}
-                          >
-                            <MenuItem
-                              value=""
-                              disabled
-                              sx={{ fontSize: "0.8rem" }}
-                            >
-                              <em>Select Class</em>
-                            </MenuItem>
-                            {uniqueGrades
-                              .filter((g) => checkShift(student.class?.name, g).ok)
-                              .map((g) => (
-                                <MenuItem
-                                  key={g}
-                                  value={g}
-                                  sx={{ fontSize: "0.8rem" }}
-                                >
-                                  {g}
-                                </MenuItem>
-                              ))}
-                          </Select>
-                        </FormControl>
-                      </TableCell>
-
-                      <TableCell sx={cellStyle}>
-                        <FormControl
-                          size="small"
-                          fullWidth
-                          variant="outlined"
-                          disabled={!targetData.grade}
-                        >
-                          <Select
-                            displayEmpty
-                            value={targetData.section || ""}
-                            onChange={(e) =>
-                              handleTargetSectionChange(
-                                student._id,
-                                e.target.value,
-                              )
-                            }
-                            sx={{
-                              fontSize: "0.8rem",
-                              fontWeight: 500,
-                              height: 30,
-                              bgcolor: isDark ? "background.default" : "#fff",
-                              "& .MuiOutlinedInput-notchedOutline": {
-                                borderColor: "divider",
-                              },
-                            }}
-                          >
-                            <MenuItem
-                              value=""
-                              disabled
-                              sx={{ fontSize: "0.8rem" }}
-                            >
-                              <em>Select Section</em>
-                            </MenuItem>
-                            {targetData.grade &&
-                              getSectionsForGrade(targetData.grade).map(
-                                (sec) => (
-                                  <MenuItem
-                                    key={sec}
-                                    value={sec}
-                                    sx={{ fontSize: "0.8rem" }}
-                                  >
-                                    {sec}
-                                  </MenuItem>
-                                ),
-                              )}
-                          </Select>
-                        </FormControl>
-                      </TableCell>
-
-                      {/* SLEEK ACTION BUTTON */}
-                      <TableCell sx={cellStyle} align="center">
-                        <Button
-                          variant="contained"
-                          disableElevation
-                          disabled={
-                            isUpdating ||
-                            !targetData.classId ||
-                            targetData.classId === student.class?._id
-                          }
-                          onClick={() => handleUpdate(student)}
-                          sx={{
-                            height: 28,
-                            px: 2,
-                            textTransform: "none",
-                            fontWeight: 600,
-                            fontSize: "0.75rem",
-                            bgcolor: isDark ? "#654EA3" : "#654EA3",
-                            "&:hover": {
-                              bgcolor: isDark ? "#654EA3" : "#1E3A8A",
-                            },
-                          }}
-                        >
-                          {isUpdating ? (
-                            <CircularProgress size={14} color="inherit" />
-                          ) : (
-                            "Update"
-                          )}
-                        </Button>
-                      </TableCell>
                     </TableRow>
                   );
                 })
@@ -695,8 +493,14 @@ const ShiftPage = () => {
         <DialogTitle>Move {selectedStudents.length} student{selectedStudents.length === 1 ? "" : "s"}?</DialogTitle>
         <DialogContent>
           <Typography variant="body2" sx={{ mb: 1.5 }}>
-            They will move to <b>{bulkTargetClass?.name} - {bulkTargetClass?.section}</b>. Attendance and exam marks already recorded stay as they are.
+            They will move to <b>{bulkTargetClass?.name} - {bulkTargetClass?.section}</b>. Their attendance always stays with them.
           </Typography>
+          {resetCount > 0 && (
+            <Alert severity="warning" sx={{ fontSize: "0.8rem", mb: 1.5 }}>
+              {resetCount === 1 ? "1 student moves" : `${resetCount} students move`} to a different class, so their exam marks and results will be{" "}
+              <b>reset (deleted)</b>. Marks entry opens again, and the marks must be filled again in the new class. Attendance stays as it is.
+            </Alert>
+          )}
           <Alert severity="info" sx={{ fontSize: "0.8rem" }}>
             Students with the same scholar number in the new class are skipped.
           </Alert>
