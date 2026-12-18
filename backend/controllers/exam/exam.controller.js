@@ -462,9 +462,6 @@ const runReport = [
   }),
 ];
 
-  return sendResponse(res).success({ message: "Half-yearly dashboard generated", data });
-});
-
 const reportCardData = [
   validateQuery(reportCardQuerySchema),
   asyncHandler(async (req, res) => {
