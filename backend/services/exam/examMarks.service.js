@@ -822,7 +822,10 @@ class ExamMarksService {
     const activeByClass = groupBy(activeStudents, (x) => String(x.class));
     const rollsByClass = groupBy(rolls, (x) => String(x.class));
     const marksByClass = groupBy(marks, (x) => String(x.class));
+    // A class whose students were all shifted or archived has nothing left to
+    // mark, so it is not listed (its saved marks stay safe in the database).
     const classes = configs
+      .filter((c) => (activeByClass.get(String(c.class._id)) || []).length > 0)
       .sort(
         (a, b) =>
           (a.class.displayOrder ?? 0) - (b.class.displayOrder ?? 0) ||

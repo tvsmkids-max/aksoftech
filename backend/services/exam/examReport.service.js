@@ -509,7 +509,8 @@ class ExamReportService {
       ExamMarks.find({ exam: exam._id, class: { $in: classIds } }).lean(),
     ]);
     const used = new Set();
-    const sheets = configs.map((c) => {
+    const withStudents = new Set(active.map((s) => String(s.class)));
+    const sheets = configs.filter((c) => withStudents.has(String(c.class._id))).map((c) => {
       const cid = String(c.class._id);
       const activeIds = new Set(active.filter((s) => String(s.class) === cid).map((s) => String(s._id)));
       const people = new Map();
