@@ -51,6 +51,7 @@ const totalOf = (s) => num(s.writtenMax) + num(s.internalMax) + num(s.oralMax);
 const ExamDetailPage = () => {
   const { id, section: sectionParam } = useParams();
   const section = sectionParam || "classes";
+  const [toolbarSlot, setToolbarSlot] = useState(null);
   const navigate = useNavigate();
   const { enqueueSnackbar } = useSnackbar();
 
@@ -293,6 +294,10 @@ const ExamDetailPage = () => {
             </MenuItem>
           ))}
         </TextField>
+        {/* Marks Monitoring puts its status chips here, at the right end of the row. */}
+        {section === "marks" && (
+          <Box ref={setToolbarSlot} sx={{ display: "flex", alignItems: "center", justifyContent: { sm: "flex-end" }, flexGrow: 1, minWidth: 0 }} />
+        )}
       </Stack>
 
       {section === "classes" && ["marks_submitted", "results_prepared", "results_published"].includes(exam.status) && (
@@ -348,7 +353,7 @@ const ExamDetailPage = () => {
 
         {section === "admit-cards" && <ExamAdmitCardTab exam={exam} />}
 
-        {section === "marks" && <ExamMarksMonitorTab exam={exam} onChanged={() => setReloadKey((k) => k + 1)} />}
+        {section === "marks" && <ExamMarksMonitorTab toolbarSlot={toolbarSlot} exam={exam} onChanged={() => setReloadKey((k) => k + 1)} />}
 
       </Paper>
 

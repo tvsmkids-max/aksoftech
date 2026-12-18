@@ -1,5 +1,6 @@
 import { gridTableSx } from "../../components/common/tableStyles";
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Alert,
   Box,
@@ -392,7 +393,7 @@ function ReasonDialog({ title, text, confirmLabel, requireReason, onCancel, onCo
   );
 }
 
-export default function ExamMarksMonitorTab({ exam, onChanged }) {
+export default function ExamMarksMonitorTab({ exam, onChanged, toolbarSlot = null }) {
   const { enqueueSnackbar } = useSnackbar();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -477,18 +478,30 @@ export default function ExamMarksMonitorTab({ exam, onChanged }) {
   const entryOpen = ["ongoing", "completed", "marks_entry_in_progress"].includes(data.exam.status);
   const s = data.summary;
 
+  const statusRow = (
+    <Stack
+      direction="row"
+      spacing={1}
+      useFlexGap
+      flexWrap="wrap"
+      alignItems="center"
+      justifyContent="flex-end"
+      sx={toolbarSlot ? { rowGap: 1 } : { mb: 2 }}
+    >
+      <Chip size="small" label={`${s.classes} classes`} />
+      <Chip size="small" label={`Not started ${s.notStarted}`} />
+      <Chip size="small" color="warning" label={`In progress ${s.inProgress}`} />
+      <Chip size="small" color="info" label={`Submitted ${s.submitted}`} />
+      <Chip size="small" color="success" label={`Locked ${s.locked}`} />
+      <Button size="small" onClick={() => setReloadKey((k) => k + 1)}>
+        Refresh
+      </Button>
+    </Stack>
+  );
+
   return (
     <Box>
-      <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ mb: 2 }}>
-        <Chip label={`${s.classes} classes`} />
-        <Chip label={`Not started ${s.notStarted}`} />
-        <Chip color="warning" label={`In progress ${s.inProgress}`} />
-        <Chip color="info" label={`Submitted ${s.submitted}`} />
-        <Chip color="success" label={`Locked ${s.locked}`} />
-        <Button size="small" onClick={() => setReloadKey((k) => k + 1)}>
-          Refresh
-        </Button>
-      </Stack>
+      {toolbarSlot ? createPortal(statusRow, toolbarSlot) : statusRow}
       {data.classes.length === 0 && <Alert severity="info">No classes are configured for this examination.</Alert>}
 
       {data.classes.map((c) => {

@@ -209,12 +209,16 @@ export default function ReportCardsPanel({ mode }) {
             ))}
           </TextField>
         )}
-      </Stack>
-
-      {loading && <LinearProgress sx={{ mb: 2 }} />}
-      {data && (
-        <>
-          <Stack direction="row" spacing={1} flexWrap="wrap" alignItems="center" sx={{ mb: 2 }}>
+        {data && (
+          <Stack
+            direction="row"
+            spacing={1}
+            useFlexGap
+            flexWrap="wrap"
+            alignItems="center"
+            justifyContent={{ xs: "flex-start", sm: "flex-end" }}
+            sx={{ flexGrow: 1, rowGap: 1 }}
+          >
             {data.exams.map((e) => (
               <Chip
                 key={e.type}
@@ -223,7 +227,14 @@ export default function ReportCardsPanel({ mode }) {
                 label={`${EXAM_LABEL[e.type]}: ${e.published ? "published" : "not published"}`}
               />
             ))}
-            <Box sx={{ flexGrow: 1 }} />
+          </Stack>
+        )}
+      </Stack>
+
+      {loading && <LinearProgress sx={{ mb: 2 }} />}
+      {data && (
+        <>
+          <Stack direction="row" spacing={1} flexWrap="wrap" alignItems="center" justifyContent="flex-end" sx={{ mb: 2 }}>
             <Button variant="contained" disabled={busy || students.length === 0} onClick={() => run(downloadReportCardPdf, students, `${fileBase}.pdf`)}>
               Download all (PDF)
             </Button>
