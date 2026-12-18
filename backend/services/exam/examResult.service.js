@@ -68,7 +68,10 @@ class ExamResultService {
       ExamMarksSubmission.find({ exam: exam._id, class: { $in: classIds } }).lean(),
       ExamMarks.find({ exam: exam._id, class: { $in: classIds } }).lean(),
     ]);
-    return { configs, rolls, active, subs, marks };
+    // Classes left with no active students (all shifted/archived) are skipped.
+    const withStudents = new Set(active.map((s) => String(s.class)));
+    const live = configs.filter((c) => withStudents.has(String(c.class._id)));
+    return { configs: live, rolls, active, subs, marks };
   }
 
   // Per-class checks. `issues` block calculation; `notes` are informational.
