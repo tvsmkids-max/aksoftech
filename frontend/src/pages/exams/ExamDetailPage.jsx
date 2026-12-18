@@ -33,24 +33,27 @@ import ExamMarksMonitorTab from "./ExamMarksMonitorTab";
 import classApi from "../../api/classApi";
 import sessionApi from "../../api/sessionApi";
 import { SESSION_PICK_KEY } from "../../hooks/useSessionSelection";
-import {
-  CONFIG_EDITABLE,
-  EXAM_SECTIONS,
-  examTypeLabel,
-} from "./examConstants";
+import { CONFIG_EDITABLE, EXAM_SECTIONS, examTypeLabel } from "./examConstants";
 
 const apiMsg = (err, fallback) =>
   err.response?.data?.errors?.[0]?.message ||
   err.response?.data?.message ||
   fallback;
 
-const blankSubject = () => ({ name: "", writtenMax: "", internalMax: "", oralMax: "", passingMarks: "", gradeOnly: false });
+const blankSubject = () => ({
+  name: "",
+  writtenMax: "",
+  internalMax: "",
+  oralMax: "",
+  gradeOnly: false,
+});
 const num = (v) => (v === "" || v === null || v === undefined ? 0 : Number(v));
 const totalOf = (s) => num(s.writtenMax) + num(s.internalMax) + num(s.oralMax);
 
 const ExamDetailPage = () => {
   const { id, section: sectionParam } = useParams();
   const section = sectionParam || "classes";
+  const [toolbarSlot, setToolbarSlot] = useState(null);
   const navigate = useNavigate();
   const { enqueueSnackbar } = useSnackbar();
 
@@ -103,7 +106,9 @@ const ExamDetailPage = () => {
       const res = await examApi.list({ session: newSession, limit: 200 });
       const first = (res.data?.data || [])[0];
       if (!first) {
-        enqueueSnackbar("There is no examination in that session", { variant: "info" });
+        enqueueSnackbar("There is no examination in that session", {
+          variant: "info",
+        });
         return;
       }
       try {
@@ -113,7 +118,9 @@ const ExamDetailPage = () => {
       }
       navigate(`/exams/${first._id}/${section}`);
     } catch (err) {
-      enqueueSnackbar(apiMsg(err, "Failed to load examinations"), { variant: "error" });
+      enqueueSnackbar(apiMsg(err, "Failed to load examinations"), {
+        variant: "error",
+      });
     }
   };
 
@@ -154,7 +161,8 @@ const ExamDetailPage = () => {
     };
   }, [id, reloadKey, navigate, enqueueSnackbar]);
 
-  if (!EXAM_SECTIONS[section]) return <Navigate to={`/exams/${id}/classes`} replace />;
+  if (!EXAM_SECTIONS[section])
+    return <Navigate to={`/exams/${id}/classes`} replace />;
   if (loading || !exam) return <LinearProgress />;
 
   const editable = CONFIG_EDITABLE.includes(exam.status);
@@ -178,8 +186,9 @@ const ExamDetailPage = () => {
       setSubjects(
         cfg.subjects.map((s) => ({
           name: s.name,
-          writtenMax: s.gradeOnly ? "" : s.maxMarks - (s.internalMax || 0) - (s.oralMax || 0),
-          passingMarks: s.gradeOnly ? "" : s.passingMarks,
+          writtenMax: s.gradeOnly
+            ? ""
+            : s.maxMarks - (s.internalMax || 0) - (s.oralMax || 0),
           internalMax: s.internalMax > 0 ? s.internalMax : "",
           oralMax: s.oralMax > 0 ? s.oralMax : "",
           gradeOnly: !!s.gradeOnly,
@@ -201,13 +210,11 @@ const ExamDetailPage = () => {
       names.add(n);
       if (s.gradeOnly) continue;
       const max = totalOf(s);
-      const pass = Number(s.passingMarks);
-      if (!(num(s.writtenMax) >= 1)) return `${s.name}: enter the written marks`;
-      if (num(s.internalMax) < 0 || num(s.oralMax) < 0) return `${s.name}: marks cannot be negative`;
+      if (!(num(s.writtenMax) >= 1))
+        return `${s.name}: enter the written marks`;
+      if (num(s.internalMax) < 0 || num(s.oralMax) < 0)
+        return `${s.name}: marks cannot be negative`;
       if (!(max >= 1)) return `${s.name}: maximum marks must be at least 1`;
-      if (s.passingMarks === "" || !(pass >= 0))
-        return `${s.name}: enter passing marks`;
-      if (pass > max) return `${s.name}: passing marks exceed maximum marks`;
     }
     return "";
   };
@@ -224,7 +231,6 @@ const ExamDetailPage = () => {
             ? {}
             : {
                 maxMarks: totalOf(s),
-                passingMarks: Number(s.passingMarks),
                 internalMax: num(s.internalMax),
                 oralMax: num(s.oralMax),
               }),
@@ -234,7 +240,9 @@ const ExamDetailPage = () => {
       setCfgOpen(false);
       load();
     } catch (err) {
-      enqueueSnackbar(apiMsg(err, "Failed to save configuration"), { variant: "error" });
+      enqueueSnackbar(apiMsg(err, "Failed to save configuration"), {
+        variant: "error",
+      });
     } finally {
       setSavingCfg(false);
     }
@@ -245,7 +253,9 @@ const ExamDetailPage = () => {
       await examApi.removeClassConfig(id, classId);
       load();
     } catch (err) {
-      enqueueSnackbar(apiMsg(err, "Failed to remove class"), { variant: "error" });
+      enqueueSnackbar(apiMsg(err, "Failed to remove class"), {
+        variant: "error",
+      });
     }
   };
 
@@ -267,15 +277,27 @@ const ExamDetailPage = () => {
       <PageHeader
         title={EXAM_SECTIONS[section]}
         subtitle={`${exam.name} · ${examTypeLabel(exam.examType)} · Session ${exam.session?.name}`}
-        breadcrumbs={[{ label: "Examinations", path: "/exams" }, { label: exam.name }, { label: EXAM_SECTIONS[section] }]}
+        breadcrumbs={[
+          { label: "Examinations", path: "/exams" },
+          { label: exam.name },
+          { label: EXAM_SECTIONS[section] },
+        ]}
         count={undefined}
       />
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ mb: 2 }}>
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        spacing={1.5}
+        sx={{ mb: 2 }}
+      >
         <TextField
           select
           size="small"
           label="Session"
-          value={sessionList.some((s) => s._id === sessionOfExam) ? sessionOfExam : ""}
+          value={
+            sessionList.some((s) => s._id === sessionOfExam)
+              ? sessionOfExam
+              : ""
+          }
           onChange={(e) => changeSession(e.target.value)}
           sx={{ minWidth: { sm: 160 } }}
         >
@@ -299,36 +321,70 @@ const ExamDetailPage = () => {
             </MenuItem>
           ))}
         </TextField>
+        {/* Marks Monitoring puts its status chips here, at the right end of the row. */}
+        {section === "marks" && (
+          <Box
+            ref={setToolbarSlot}
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: { sm: "flex-end" },
+              flexGrow: 1,
+              minWidth: 0,
+            }}
+          />
+        )}
       </Stack>
 
-      {section === "classes" && ["marks_submitted", "results_prepared", "results_published"].includes(exam.status) && (
-        <Alert severity="warning" sx={{ mb: 2 }}>
-          {exam.status === "marks_submitted"
-            ? "Marks are submitted. Changes here are allowed, but marks already entered must still fit the new maximums."
-            : "Results are already calculated. Changes here do not rewrite them: recalculate results to apply the new marks scheme."}
-        </Alert>
-      )}
+      {section === "classes" &&
+        ["marks_submitted", "results_prepared", "results_published"].includes(
+          exam.status,
+        ) && (
+          <Alert severity="warning" sx={{ mb: 2 }}>
+            {exam.status === "marks_submitted"
+              ? "Marks are submitted. Changes here are allowed, but marks already entered must still fit the new maximums."
+              : "Results are already calculated. Changes here do not rewrite them: recalculate results to apply the new marks scheme."}
+          </Alert>
+        )}
       <Paper>
         {section === "classes" && (
           <Box sx={{ p: 2 }}>
-            <Stack direction="row" justifyContent="space-between" sx={{ mb: 2 }}>
+            <Stack
+              direction="row"
+              justifyContent="space-between"
+              sx={{ mb: 2 }}
+            >
               <Typography variant="subtitle1" fontWeight={600}>
                 Configured classes ({sortedConfigs.length})
               </Typography>
               {editable && (
-                <Button startIcon={<AddIcon />} variant="contained" size="small" onClick={() => openConfig(null)}>
+                <Button
+                  startIcon={<AddIcon />}
+                  variant="contained"
+                  size="small"
+                  onClick={() => openConfig(null)}
+                >
                   Add / configure classes
                 </Button>
               )}
             </Stack>
             {sortedConfigs.length === 0 ? (
               <Alert severity="warning">
-                No classes configured. Add classes with subjects, maximum marks and passing marks.
+                No classes configured. Add classes with subjects, maximum marks
+                and passing marks.
               </Alert>
             ) : (
               sortedConfigs.map((cfg) => (
-                <Paper key={cfg._id} variant="outlined" sx={{ p: 1.5, mb: 1.5 }}>
-                  <Stack direction="row" justifyContent="space-between" alignItems="center">
+                <Paper
+                  key={cfg._id}
+                  variant="outlined"
+                  sx={{ p: 1.5, mb: 1.5 }}
+                >
+                  <Stack
+                    direction="row"
+                    justifyContent="space-between"
+                    alignItems="center"
+                  >
                     <Typography fontWeight={600}>
                       {cfg.class?.name} - {cfg.class?.section}
                     </Typography>
@@ -337,7 +393,11 @@ const ExamDetailPage = () => {
                         <Button size="small" onClick={() => openConfig(cfg)}>
                           Edit
                         </Button>
-                        <Button size="small" color="error" onClick={() => removeClass(cfg.class._id)}>
+                        <Button
+                          size="small"
+                          color="error"
+                          onClick={() => removeClass(cfg.class._id)}
+                        >
                           Remove
                         </Button>
                       </Stack>
@@ -354,11 +414,21 @@ const ExamDetailPage = () => {
 
         {section === "admit-cards" && <ExamAdmitCardTab exam={exam} />}
 
-        {section === "marks" && <ExamMarksMonitorTab exam={exam} onChanged={() => setReloadKey((k) => k + 1)} />}
-
+        {section === "marks" && (
+          <ExamMarksMonitorTab
+            toolbarSlot={toolbarSlot}
+            exam={exam}
+            onChanged={() => setReloadKey((k) => k + 1)}
+          />
+        )}
       </Paper>
 
-      <Dialog open={cfgOpen} onClose={() => setCfgOpen(false)} fullWidth maxWidth="md">
+      <Dialog
+        open={cfgOpen}
+        onClose={() => setCfgOpen(false)}
+        fullWidth
+        maxWidth="md"
+      >
         <DialogTitle>Classes, subjects and marks</DialogTitle>
         <DialogContent>
           <Typography variant="subtitle2" sx={{ mt: 1 }}>
@@ -368,7 +438,9 @@ const ExamDetailPage = () => {
             size="small"
             sx={{ mb: 0.5 }}
             onClick={() => {
-              const ids = allClasses.filter((c) => !c.isArchived).map((c) => c._id);
+              const ids = allClasses
+                .filter((c) => !c.isArchived)
+                .map((c) => c._id);
               setPickedClasses((p) => (p.length === ids.length ? [] : ids));
             }}
           >
@@ -385,7 +457,9 @@ const ExamDetailPage = () => {
                       checked={pickedClasses.includes(c._id)}
                       onChange={(e) =>
                         setPickedClasses((p) =>
-                          e.target.checked ? [...p, c._id] : p.filter((x) => x !== c._id),
+                          e.target.checked
+                            ? [...p, c._id]
+                            : p.filter((x) => x !== c._id),
                         )
                       }
                     />
@@ -395,7 +469,14 @@ const ExamDetailPage = () => {
                 />
               ))}
           </Box>
-          <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 1 }}>
+          <Stack
+            direction="row"
+            sx={{
+              justifyContent: "space-between",
+              alignItems: "center",
+              mb: 1,
+            }}
+          >
             <Typography variant="subtitle2">
               Subjects (the same list is saved for every selected class)
             </Typography>
@@ -405,7 +486,11 @@ const ExamDetailPage = () => {
           </Stack>
           {subjects.map((s, i) => (
             <Paper key={i} variant="outlined" sx={{ p: 1.25, mb: 1 }}>
-              <Stack direction={{ xs: "column", md: "row" }} spacing={1} sx={{ alignItems: { md: "flex-start" } }}>
+              <Stack
+                direction={{ xs: "column", md: "row" }}
+                spacing={1}
+                sx={{ alignItems: { md: "flex-start" } }}
+              >
                 <Autocomplete
                   freeSolo
                   size="small"
@@ -413,17 +498,55 @@ const ExamDetailPage = () => {
                   value={s.name}
                   inputValue={s.name}
                   onInputChange={(_, v) =>
-                    setSubjects((l) => l.map((x, idx) => (idx === i ? { ...x, name: v } : x)))
+                    setSubjects((l) =>
+                      l.map((x, idx) => (idx === i ? { ...x, name: v } : x)),
+                    )
                   }
                   sx={{ flex: 2, minWidth: 180 }}
-                  renderInput={(params) => <TextField {...params} label="Subject" />}
+                  renderInput={(params) => (
+                    <TextField {...params} label="Subject" />
+                  )}
                 />
-                <Stack direction="row" spacing={1} sx={{ flex: 4, flexWrap: "wrap" }} useFlexGap>
-                  <TextField size="small" label="Written" type="number" value={s.writtenMax} disabled={s.gradeOnly} onChange={setSubject(i, "writtenMax")} sx={{ width: 88 }} />
-                  <TextField size="small" label="Internal" type="number" value={s.internalMax} disabled={s.gradeOnly} onChange={setSubject(i, "internalMax")} sx={{ width: 88 }} />
-                  <TextField size="small" label="Oral" type="number" value={s.oralMax} disabled={s.gradeOnly} onChange={setSubject(i, "oralMax")} sx={{ width: 88 }} />
-                  <TextField size="small" label="Total" value={s.gradeOnly ? "—" : totalOf(s)} disabled sx={{ width: 80 }} />
-                  <TextField size="small" label="Passing (written)" type="number" value={s.passingMarks} disabled={s.gradeOnly} onChange={setSubject(i, "passingMarks")} sx={{ width: 150 }} />
+                <Stack
+                  direction="row"
+                  spacing={1}
+                  sx={{ flex: 4, flexWrap: "wrap" }}
+                  useFlexGap
+                >
+                  <TextField
+                    size="small"
+                    label="Written"
+                    type="number"
+                    value={s.writtenMax}
+                    disabled={s.gradeOnly}
+                    onChange={setSubject(i, "writtenMax")}
+                    sx={{ width: 88 }}
+                  />
+                  <TextField
+                    size="small"
+                    label="Internal"
+                    type="number"
+                    value={s.internalMax}
+                    disabled={s.gradeOnly}
+                    onChange={setSubject(i, "internalMax")}
+                    sx={{ width: 88 }}
+                  />
+                  <TextField
+                    size="small"
+                    label="Oral"
+                    type="number"
+                    value={s.oralMax}
+                    disabled={s.gradeOnly}
+                    onChange={setSubject(i, "oralMax")}
+                    sx={{ width: 88 }}
+                  />
+                  <TextField
+                    size="small"
+                    label="Total"
+                    value={s.gradeOnly ? "—" : totalOf(s)}
+                    disabled
+                    sx={{ width: 80 }}
+                  />
                 </Stack>
                 <FormControlLabel
                   control={
@@ -431,7 +554,11 @@ const ExamDetailPage = () => {
                       checked={!!s.gradeOnly}
                       onChange={(e) =>
                         setSubjects((l) =>
-                          l.map((x, idx) => (idx === i ? { ...x, gradeOnly: e.target.checked } : x)),
+                          l.map((x, idx) =>
+                            idx === i
+                              ? { ...x, gradeOnly: e.target.checked }
+                              : x,
+                          ),
                         )
                       }
                     />
@@ -441,14 +568,20 @@ const ExamDetailPage = () => {
                 <IconButton
                   aria-label="Remove subject"
                   disabled={subjects.length === 1}
-                  onClick={() => setSubjects((l) => l.filter((_, idx) => idx !== i))}
+                  onClick={() =>
+                    setSubjects((l) => l.filter((_, idx) => idx !== i))
+                  }
                 >
                   <DeleteOutlineIcon />
                 </IconButton>
               </Stack>
             </Paper>
           ))}
-          <Button size="small" startIcon={<AddIcon />} onClick={() => setSubjects((l) => [...l, blankSubject()])}>
+          <Button
+            size="small"
+            startIcon={<AddIcon />}
+            onClick={() => setSubjects((l) => [...l, blankSubject()])}
+          >
             Add subject
           </Button>
           {cfgError && (
