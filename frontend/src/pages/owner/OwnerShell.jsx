@@ -23,7 +23,6 @@ const TABS = [
   ["Brand settings", "/owner/platform"],
   ["Owners", "/owner/owners"],
   ["Demo requests", "/owner/demo-requests"],
-  ["Account", "/owner/account"],
 ];
 
 export default function OwnerShell() {
@@ -89,33 +88,30 @@ export default function OwnerShell() {
               {isDark ? <LightModeOutlinedIcon sx={{ fontSize: 20 }} /> : <DarkModeOutlinedIcon sx={{ fontSize: 20 }} />}
             </IconButton>
           </Tooltip>
-          {!isMobile && (
-          <Button size="small" onClick={logout} sx={{ color: t.mute, fontWeight: 600 }}>
-            Sign out
-          </Button>)}
+          <Tooltip title="Profile">
+            <IconButton onClick={() => setProfileOpen(true)} size="small" aria-label="Profile" sx={{ p: 0.25 }}>
+              <InitialsAvatar name="Owner" size={32} />
+            </IconButton>
+          </Tooltip>
         </Toolbar>
       </AppBar>
       <Container maxWidth="md" sx={{ py: 3, flexGrow: 1, pb: { xs: 12, md: 3 } }}>
         <Outlet />
       </Container>
       <AppFooter />
-      {isMobile && (
-        <>
-          <FloatingTabBar items={tabs} active={active} onChange={(v) => (v === "profile" ? setProfileOpen(true) : navigate(v))} />
-          <ProfileSheet
-            open={profileOpen}
-            onClose={() => setProfileOpen(false)}
-            name="Platform owner"
-            role="Owner"
-            extra={
-              <Button fullWidth variant="outlined" startIcon={<ManageAccountsOutlinedIcon />} onClick={() => { setProfileOpen(false); navigate("/owner/account"); }} sx={{ py: 1.1, borderRadius: "14px", textTransform: "none", fontWeight: 700 }}>
-                Account settings
-              </Button>
-            }
-            onSignOut={logout}
-          />
-        </>
-      )}
+      {isMobile && <FloatingTabBar items={tabs} active={active} onChange={(v) => (v === "profile" ? setProfileOpen(true) : navigate(v))} />}
+      <ProfileSheet
+        open={profileOpen}
+        onClose={() => setProfileOpen(false)}
+        name="Platform owner"
+        role="Owner"
+        extra={
+          <Button fullWidth variant="outlined" startIcon={<ManageAccountsOutlinedIcon />} onClick={() => { setProfileOpen(false); navigate("/owner/account"); }} sx={{ py: 1.1, borderRadius: "14px", textTransform: "none", fontWeight: 700 }}>
+            Account settings
+          </Button>
+        }
+        onSignOut={logout}
+      />
     </Box>
   );
 }
