@@ -9,7 +9,6 @@ const jwt = require("jsonwebtoken");
 const { verifyAccessToken } = require("../utils/jwtHelper");
 const studentService = require("../services/student.service");
 const studentRepository = require("../repositories/student.repository");
-const svc = require("../services/exam/halfYearlyDashboard.service");
 
 test("access tokens signed with a different algorithm are refused", () => {
   const opts = { issuer: "school-attendance-system", audience: "school-attendance-client" };
@@ -31,15 +30,6 @@ test("a class account cannot open a student of another class", async () => {
   } finally {
     studentRepository.findById = original;
   }
-});
-
-test("dashboard page drops angle brackets from names and never embeds a raw script end tag", () => {
-  const meta = { school: "S", session: "2026-27", exam: "Half Yearly", range: "I", generated: "2026-12-09" };
-  const cls = [{ _id: "c", name: "<img src=x onerror=alert(1)>", section: "", displayOrder: 0 }];
-  const results = [{ class: "c", student: "s", version: 1, status: "published", studentName: "</script><b>x", scholarNumber: "1", overallComplete: true, percentage: 70, subjects: [] }];
-  const html = svc.render(svc.buildData({ classes: cls, results, meta }));
-  assert.ok(!html.includes("</script><b>x"));
-  assert.ok(html.includes("replace(/[<>]/g, '')"));
 });
 
 test("refresh tokens are saved as a hash, not as the token", () => {

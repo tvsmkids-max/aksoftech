@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
 import {
   Accordion, AccordionDetails, AccordionSummary, Alert, Box, Button, CircularProgress, Container, MenuItem, Stack, TextField, Typography, useTheme,
@@ -82,6 +82,12 @@ const SectionTitle = ({ t, children }) => (
 );
 
 const PricingPage = () => {
+  // "Book a Demo" on the login page opens /pricing#demo: scroll to the form once the page is drawn.
+  useEffect(() => {
+    if (window.location.hash !== "#demo") return undefined;
+    const timer = setTimeout(() => document.getElementById("demo")?.scrollIntoView({ behavior: "smooth" }), 300);
+    return () => clearTimeout(timer);
+  }, []);
   const isDark = useTheme().palette.mode === "dark";
   const t = appleTokens(isDark);
   const [form, setForm] = useState(EMPTY);
