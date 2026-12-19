@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { AppBar, Box, Container, Divider, Drawer, IconButton, List, ListItemButton, ListItemIcon, ListItemText, Toolbar, Tooltip, Typography, Button, useMediaQuery, useTheme } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 import MenuIcon from "@mui/icons-material/Menu";
 import CampaignOutlinedIcon from "@mui/icons-material/CampaignOutlined";
 import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
@@ -76,11 +77,20 @@ export default function OwnerShell() {
           <Typography fontWeight={700}>{brand.productName || "Platform"} · Owner</Typography>
           <Box sx={{ flexGrow: 1 }} />
           {!isMobile && (
-            <Tooltip title="Menu">
-              <IconButton onClick={() => setMenuOpen(true)} size="small" aria-label="Open menu" sx={{ color: t.mute }}>
-                <MenuIcon sx={{ fontSize: 22 }} />
-              </IconButton>
-            </Tooltip>
+            <Box component="nav" aria-label="Owner menu" sx={{ display: "flex", flexWrap: "wrap", gap: 0.25, mr: 1 }}>
+              {MENU.map(([label, to]) => (
+                <Button
+                  key={to}
+                  component={NavLink}
+                  to={to}
+                  end={to !== "/owner/schools"}
+                  size="small"
+                  sx={{ color: t.mute, fontWeight: 600, textTransform: "none", minWidth: 0, "&.active": { color: t.brand, bgcolor: t.brandSoft } }}
+                >
+                  {label}
+                </Button>
+              ))}
+            </Box>
           )}
           <Tooltip title={isDark ? "Light mode" : "Dark mode"}>
             <IconButton onClick={toggleTheme} size="small" aria-label="Toggle theme" sx={{ color: t.mute }}>
@@ -99,8 +109,11 @@ export default function OwnerShell() {
       </Container>
       <AppFooter />
       {isMobile && <FloatingTabBar items={tabs} active={active} onChange={(v) => (v === "profile" ? setProfileOpen(true) : v === "menu" ? setMenuOpen(true) : navigate(v))} />}
-      <Drawer anchor="right" open={menuOpen} onClose={() => setMenuOpen(false)} PaperProps={{ sx: { width: 280, bgcolor: t.page } }}>
-        <Typography fontWeight={800} sx={{ px: 2.5, pt: 2.5, pb: 1 }}>Owner menu</Typography>
+      <Drawer anchor="right" open={menuOpen && isMobile} onClose={() => setMenuOpen(false)} PaperProps={{ sx: { width: 280, bgcolor: t.page } }}>
+        <Box sx={{ display: "flex", alignItems: "center", px: 2.5, pt: 2, pb: 1 }}>
+          <Typography fontWeight={800} sx={{ flexGrow: 1 }}>Owner menu</Typography>
+          <IconButton onClick={() => setMenuOpen(false)} aria-label="Close menu" edge="end"><CloseIcon /></IconButton>
+        </Box>
         <Divider />
         <List sx={{ px: 1, py: 1 }}>
           {MENU.map(([label, to, icon]) => (
