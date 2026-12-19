@@ -31,6 +31,7 @@ const resolveForSchoolId = async (schoolId) => {
     : await cached(`code:${defaultCode}`, () => School.findOne({ code: defaultCode }).lean());
   if (!school) throw fail("This school is not set up yet. Please contact support.", 503);
   if (school.status !== "active") throw fail(school.status === "archived" ? "This school is no longer active. Please contact support." : "This school's access is suspended. Please contact support.", 403);
+  assertValid(school);
   return { school, isDefault: school.code === defaultCode };
 };
 
@@ -41,6 +42,7 @@ const resolveByCode = async (rawCode) => {
   const school = await cached(`code:${code}`, () => School.findOne({ code }).lean());
   if (!school) throw fail("School code not recognised", 404);
   if (school.status !== "active") throw fail(school.status === "archived" ? "This school is no longer active. Please contact support." : "This school's access is suspended. Please contact support.", 403);
+  assertValid(school);
   return { school, isDefault: school.code === tenancy.defaultSchoolCode() };
 };
 
@@ -48,6 +50,15 @@ const resolveByCode = async (rawCode) => {
 const publicInfo = async (rawCode) => {
   const { school } = await resolveByCode(rawCode);
   return { code: school.code, name: school.name, nameLines: school.nameLines || [], logo: school.logo || null };
+};
+
+/** Sign-in is refused after expiry only for schools whose owner switched "block after expiry" on. */
+const assertValid = (school) => {
+  const sub = school.subscription;
+  if (!sub || !sub.enforce || !sub.expiryDate) return;
+  const end = new Date(sub.expiryDate);
+  end.setHours(23, 59, 59, 999);
+  if (end.getTime() < Date.now()) throw fail("This school's subscription has expired. Please contact support to renew.", 403);
 };
 
 const clearCache = () => cache.clear();

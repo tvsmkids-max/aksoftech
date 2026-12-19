@@ -73,6 +73,22 @@ const ownerApi = {
   listDemoRequests: (params) => http.get("/demo-requests", { params }),
   setDemoRequestStatus: (id, status) => http.patch(`/demo-requests/${id}`, { status }),
   setSchoolStatus: (id, status) => http.patch(`/schools/${id}/status`, { status }),
+  stats: () => http.get("/stats"),
+  activity: (params) => http.get("/activity", { params }),
+  getSubscription: (id) => http.get(`/schools/${id}/subscription`),
+  saveSubscription: (id, data) => http.put(`/schools/${id}/subscription`, data),
+  listPayments: (id) => http.get(`/schools/${id}/payments`),
+  addPayment: (id, data) => http.post(`/schools/${id}/payments`, data),
+  voidPayment: (id, pid, reason) => http.post(`/schools/${id}/payments/${pid}/void`, { reason }),
+  schoolBackupStats: (id) => http.get(`/schools/${id}/backup-stats`),
+  downloadSchoolBackup: (id) => http.get(`/schools/${id}/backup`, { responseType: "blob", timeout: 0 }),
+  validateSchoolBackup: (id, backup) => http.post(`/schools/${id}/backup-validate`, { backup }, { timeout: 0 }),
+  restoreSchool: (id, data) => http.post(`/schools/${id}/restore`, data, { timeout: 0 }),
+  downloadSystemBackup: () => http.get("/system/backup", { responseType: "blob", timeout: 0 }),
+  restorePlatform: (data) => http.post("/system/restore-platform", data, { timeout: 0 }),
+  listAnnouncements: () => http.get("/announcements"),
+  saveAnnouncement: (data, id) => (id ? http.put(`/announcements/${id}`, data) : http.post("/announcements", data)),
+  deleteAnnouncement: (id) => http.delete(`/announcements/${id}`),
 };
 
 export default ownerApi;

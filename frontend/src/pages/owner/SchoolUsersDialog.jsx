@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import {
-  Alert, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, LinearProgress, Stack,
+  Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, LinearProgress, Stack,
   Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography,
 } from "@mui/material";
 import ownerApi from "../../api/ownerApi";
@@ -8,7 +8,7 @@ import ownerApi from "../../api/ownerApi";
 const msgOf = (e, fb) => e.response?.data?.message || fb;
 
 // Owner: manage the login accounts of one school (admins and class logins).
-export default function SchoolUsersDialog({ school, onClose }) {
+export default function SchoolUsersDialog({ school, onClose, embedded = false }) {
   const [rows, setRows] = useState(null);
   const [err, setErr] = useState("");
   const [ok, setOk] = useState("");
@@ -33,12 +33,16 @@ export default function SchoolUsersDialog({ school, onClose }) {
     run(() => ownerApi.setSchoolUserActive(school._id, u._id, !u.isActive), u.isActive ? "Account deactivated" : "Account activated");
   };
 
+  const Wrap = embedded ? Box : Dialog;
+  const Body = embedded ? Box : DialogContent;
+  const Footer = embedded ? Box : DialogActions;
+
   const label = (u) => (u.role === "admin" ? "Admin" : u.linkedClass ? `Class ${u.linkedClass.name || ""}${u.linkedClass.section ? "-" + u.linkedClass.section : ""}` : "Class login");
 
   return (
-    <Dialog open onClose={onClose} fullWidth maxWidth="md">
-      <DialogTitle>Accounts · {school.name} ({school.code})</DialogTitle>
-      <DialogContent>
+    <Wrap {...(embedded ? {} : { open: true, onClose, fullWidth: true, maxWidth: "md" })}>
+      {!embedded && <DialogTitle>Accounts · {school.name} ({school.code})</DialogTitle>}
+      <Body>
         {err && <Alert severity="error" sx={{ mb: 2 }} onClose={() => setErr("")}>{err}</Alert>}
         {ok && <Alert severity="success" sx={{ mb: 2 }} onClose={() => setOk("")}>{ok}</Alert>}
         {!rows ? <LinearProgress /> : (
@@ -69,11 +73,11 @@ export default function SchoolUsersDialog({ school, onClose }) {
         <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1.5 }}>
           Class logins are created by the school's admin when a class is added. You can reset, deactivate or delete them here.
         </Typography>
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={() => open({ type: "add" })}>Add admin</Button>
-        <Button variant="contained" onClick={onClose}>Close</Button>
-      </DialogActions>
+      </Body>
+      <Footer {...(embedded ? { sx: { mt: 1.5 } } : {})}>
+        <Button variant={embedded ? "contained" : "text"} onClick={() => open({ type: "add" })}>Add admin</Button>
+        {!embedded && <Button variant="contained" onClick={onClose}>Close</Button>}
+      </Footer>
 
       <Dialog open={!!mode} onClose={() => setMode(null)} fullWidth maxWidth="xs">
         <DialogTitle>
@@ -104,6 +108,6 @@ export default function SchoolUsersDialog({ school, onClose }) {
           {mode?.type === "delete" && <Button color="error" variant="contained" disabled={busy || f.confirm.trim() !== mode.user.name} onClick={() => run(() => ownerApi.deleteSchoolUser(school._id, mode.user._id, f.confirm), "Account deleted")}>Delete</Button>}
         </DialogActions>
       </Dialog>
-    </Dialog>
+    </Wrap>
   );
 }

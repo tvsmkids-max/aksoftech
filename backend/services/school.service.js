@@ -8,6 +8,7 @@ const { validatePasswordStrength } = require("../utils/passwordHelper");
 const { SCHOOL_STATUS } = require("../models/School.model");
 const { checkImageDataUrl } = require("../utils/imageData");
 const escapeRegex = require("../utils/escapeRegex");
+const { subscriptionStatus } = require("./schoolBilling.service");
 
 const fail = (message, statusCode = 400) => Object.assign(new Error(message), { statusCode });
 const TEXT = ["name", "timezone", "address", "recognition", "udiseCode", "affiliationCode", "footer", "phone", "email"];
@@ -22,6 +23,7 @@ const brief = (s) => ({
   logo: s.logo || null,
   udiseCode: s.udiseCode,
   createdAt: s.createdAt,
+  subscription: { plan: s.subscription?.plan || "", expiryDate: s.subscription?.expiryDate || null, enforce: !!s.subscription?.enforce, ...subscriptionStatus(s.subscription) },
 });
 
 class SchoolService {
@@ -118,8 +120,9 @@ class SchoolService {
     const doc = await School.findByIdAndUpdate(id, { $set: { status, updatedBy: ownerId } }, { new: true });
     if (!doc) throw fail("School not found", 404);
     require("./tenant.service").clearCache();
-    if (actor && (status === "archived" || status === "active")) {
-      await schoolUserService._audit(actor, status === "archived" ? "SCHOOL_ARCHIVED" : "SCHOOL_RESTORED", doc, doc.name);
+    if (actor) {
+      const action = { archived: "SCHOOL_ARCHIVED", active: "SCHOOL_RESTORED", suspended: "SCHOOL_SUSPENDED" }[status];
+      await schoolUserService._audit(actor, action, doc, doc.name);
     }
     return doc.toObject();
   }

@@ -36,6 +36,14 @@ const schoolSchema = new mongoose.Schema(
       externalApi: { type: Boolean, default: true },
       managementLinks: { type: Boolean, default: true },
     },
+    // Plan and validity, managed by the platform owner. Sign-in is only blocked after
+    // expiry when the owner switches `enforce` on for that school.
+    subscription: {
+      plan: { type: String, trim: true, maxlength: 80, default: "" },
+      startDate: { type: Date, default: null },
+      expiryDate: { type: Date, default: null },
+      enforce: { type: Boolean, default: false },
+    },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "Owner", default: null },
     updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: "Owner", default: null },
   },
