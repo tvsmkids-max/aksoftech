@@ -103,7 +103,28 @@ class ExamService {
       .populate("class", "name section displayOrder isArchived")
       .lean();
     const progress = (await progressFor([exam._id])).get(String(exam._id));
-    return { ...exam.toObject(), classConfigs: configs, progress };
+    // Classes whose students were all shifted/archived are left out of the list
+    // (their saved setup and marks stay in the database).
+    const Student = require("../../models/Student.model");
+    const sessionId = exam.session?._id || exam.session;
+    const withStudents = new Set(
+      (
+        await Student.find({
+          class: { $in: configs.filter((c) => c.class).map((c) => c.class._id) },
+          session: sessionId,
+          status: STUDENT_STATUS.ACTIVE,
+        })
+          .select("class")
+          .lean()
+      ).map((x) => String(x.class)),
+    );
+    const live = configs.filter((c) => c.class && withStudents.has(String(c.class._id)));
+    return {
+      ...exam.toObject(),
+      classConfigs: live,
+      emptyClassesHidden: configs.length - live.length,
+      progress,
+    };
   }
 
   async create(body, user, req) {
