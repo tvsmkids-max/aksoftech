@@ -528,6 +528,7 @@ export default function ExamMarksMonitorTab({
   const [loading, setLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
   const [review, setReview] = useState(null); // { classId, subject }
+  const [statusFilter, setStatusFilter] = useState("all");
   const [action, setAction] = useState(null); // { type, cls }
 
   useEffect(() => {
@@ -632,6 +633,11 @@ export default function ExamMarksMonitorTab({
   ].includes(data.exam.status);
   const s = data.summary;
 
+  const shown =
+    statusFilter === "all"
+      ? data.classes
+      : data.classes.filter((c) => c.submission.status === statusFilter);
+
   const statusRow = (
     <Stack
       direction="row"
@@ -642,15 +648,28 @@ export default function ExamMarksMonitorTab({
       justifyContent="flex-end"
       sx={toolbarSlot ? { rowGap: 1 } : { mb: 2 }}
     >
-      <Chip size="small" label={`${s.classes} classes`} />
-      <Chip size="small" label={`Not started ${s.notStarted}`} />
-      <Chip
-        size="small"
-        color="warning"
-        label={`In progress ${s.inProgress}`}
-      />
-      <Chip size="small" color="info" label={`Submitted ${s.submitted}`} />
-      <Chip size="small" color="success" label={`Locked ${s.locked}`} />
+      {[
+        ["all", `${s.classes} classes`, "default", s.classes],
+        ["not_started", `Not started ${s.notStarted}`, "default", s.notStarted],
+        ["draft", `In progress ${s.inProgress}`, "warning", s.inProgress],
+        ["submitted", `Submitted ${s.submitted}`, "info", s.submitted],
+        ["locked", `Locked ${s.locked}`, "success", s.locked],
+      ].map(([key, label, color]) => {
+        const on = statusFilter === key;
+        return (
+          <Chip
+            key={key}
+            size="small"
+            color={color}
+            label={label}
+            clickable
+            variant={on ? "filled" : "outlined"}
+            onClick={() => setStatusFilter(key)}
+            aria-pressed={on}
+            sx={on ? { fontWeight: 700 } : undefined}
+          />
+        );
+      })}
       <Button size="small" onClick={() => setReloadKey((k) => k + 1)}>
         Refresh
       </Button>
@@ -666,7 +685,11 @@ export default function ExamMarksMonitorTab({
         </Alert>
       )}
 
-      {data.classes.map((c) => {
+      {data.classes.length > 0 && shown.length === 0 && (
+        <Alert severity="info">No classes match this filter.</Alert>
+      )}
+
+      {shown.map((c) => {
         const [label, color] =
           SUB_LABEL[c.submission.status] || SUB_LABEL.not_started;
         const st = c.submission.status;

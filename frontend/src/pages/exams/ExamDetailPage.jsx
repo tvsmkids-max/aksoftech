@@ -368,6 +368,14 @@ const ExamDetailPage = () => {
                 </Button>
               )}
             </Stack>
+            {exam.emptyClassesHidden > 0 && (
+              <Alert severity="info" sx={{ mb: 2 }}>
+                {exam.emptyClassesHidden} class
+                {exam.emptyClassesHidden > 1 ? "es are" : " is"} hidden because{" "}
+                {exam.emptyClassesHidden > 1 ? "they have" : "it has"} no active
+                students (shifted or archived). Saved marks are kept.
+              </Alert>
+            )}
             {sortedConfigs.length === 0 ? (
               <Alert severity="warning">
                 No classes configured. Add classes with subjects, maximum marks
