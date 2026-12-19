@@ -53,7 +53,7 @@ export default function OwnerSchoolsPage() {
         <Button variant="contained" size="small" startIcon={<AddIcon />} onClick={() => setAdding(true)}>Add school</Button>
       </Stack>
 
-      {stats && (
+      {stats?.schools && (
         <Stack direction="row" useFlexGap flexWrap="wrap" spacing={1.25} sx={{ mb: 2.5 }}>
           <Stat label="Schools" value={stats.schools.active} hint={stats.schools.suspended ? `${stats.schools.suspended} suspended` : `${stats.schools.total} in total`} />
           <Stat label="Active students" value={stats.students.toLocaleString("en-IN")} hint={`${stats.users.toLocaleString("en-IN")} active logins`} />
