@@ -1,6 +1,10 @@
 import { useState } from "react";
-import { Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { AppBar, Box, Button, Container, IconButton, Stack, Toolbar, Tooltip, Typography, useMediaQuery, useTheme } from "@mui/material";
+import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { AppBar, Box, Container, Divider, Drawer, IconButton, List, ListItemButton, ListItemIcon, ListItemText, Toolbar, Tooltip, Typography, Button, useMediaQuery, useTheme } from "@mui/material";
+import MenuIcon from "@mui/icons-material/Menu";
+import CampaignOutlinedIcon from "@mui/icons-material/CampaignOutlined";
+import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
+import CloudSyncOutlinedIcon from "@mui/icons-material/CloudSyncOutlined";
 import LightModeOutlinedIcon from "@mui/icons-material/LightModeOutlined";
 import DarkModeOutlinedIcon from "@mui/icons-material/DarkModeOutlined";
 import StoreOutlinedIcon from "@mui/icons-material/StoreOutlined";
@@ -18,11 +22,15 @@ import useThemeMode from "../../hooks/useThemeMode";
 import { appleTokens } from "../../themes/appleTokens";
 import { OWNER_SIGN_IN_PATH } from "../../utils/ownerOrg";
 
-const TABS = [
-  ["Schools", "/owner/schools"],
-  ["Brand settings", "/owner/platform"],
-  ["Owners", "/owner/owners"],
-  ["Demo requests", "/owner/demo-requests"],
+// Kept out of sight on the home screen: opened from the menu button.
+const MENU = [
+  ["Schools", "/owner/schools", <StoreOutlinedIcon key="s" />],
+  ["Announcements", "/owner/announcements", <CampaignOutlinedIcon key="a" />],
+  ["Activity", "/owner/activity", <HistoryOutlinedIcon key="h" />],
+  ["System backup", "/owner/backup", <CloudSyncOutlinedIcon key="b" />],
+  ["Demo requests", "/owner/demo-requests", <ContactPhoneOutlinedIcon key="d" />],
+  ["Brand settings", "/owner/platform", <PaletteOutlinedIcon key="p" />],
+  ["Owners", "/owner/owners", <GroupsOutlinedIcon key="o" />],
 ];
 
 export default function OwnerShell() {
@@ -33,6 +41,7 @@ export default function OwnerShell() {
   const isMobile = useMediaQuery(useTheme().breakpoints.down("md"));
   const { pathname } = useLocation();
   const [profileOpen, setProfileOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   if (!ownerToken.get()) return <Navigate to={OWNER_SIGN_IN_PATH} replace />;
   const logout = () => {
     ownerToken.clear();
@@ -40,12 +49,12 @@ export default function OwnerShell() {
   };
   const tabs = [
     { value: "/owner/schools", label: "Schools", icon: <StoreOutlinedIcon /> },
-    { value: "/owner/platform", label: "Brand", icon: <PaletteOutlinedIcon /> },
-    { value: "/owner/owners", label: "Owners", icon: <GroupsOutlinedIcon /> },
-    { value: "/owner/demo-requests", label: "Demos", icon: <ContactPhoneOutlinedIcon /> },
+    { value: "menu", label: "Menu", icon: <MenuIcon /> },
     { value: "profile", label: "Profile", icon: <InitialsAvatar name="Owner" size={26} /> },
   ];
-  const active = pathname.startsWith("/owner/account") ? "profile" : tabs.find((x) => x.value !== "profile" && pathname.startsWith(x.value))?.value;
+  const onSchools = pathname === "/owner/schools" || pathname.startsWith("/owner/schools/");
+  const active = pathname.startsWith("/owner/account") ? "profile" : onSchools ? "/owner/schools" : "menu";
+  const go = (to) => { setMenuOpen(false); navigate(to); };
   return (
     <Box sx={{ minHeight: "100vh", display: "flex", flexDirection: "column", bgcolor: t.page }}>
       <AppBar
@@ -65,24 +74,14 @@ export default function OwnerShell() {
             <Box component="img" src={brand.logo || "/ak-logo.png"} alt="" sx={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain" }} />
           </Box>
           <Typography fontWeight={700}>{brand.productName || "Platform"} · Owner</Typography>
-          {!isMobile && (<Stack direction="row" spacing={0.5} sx={{ flexGrow: 1, flexWrap: "wrap" }}>
-            {TABS.map(([label, to]) => (
-              <Button
-                key={to}
-                component={NavLink}
-                to={to}
-                size="small"
-                sx={{
-                  color: t.mute,
-                  fontWeight: 600,
-                  "&.active": { color: t.brand, bgcolor: t.brandSoft },
-                }}
-              >
-                {label}
-              </Button>
-            ))}
-          </Stack>)}
-          {isMobile && <Box sx={{ flexGrow: 1 }} />}
+          <Box sx={{ flexGrow: 1 }} />
+          {!isMobile && (
+            <Tooltip title="Menu">
+              <IconButton onClick={() => setMenuOpen(true)} size="small" aria-label="Open menu" sx={{ color: t.mute }}>
+                <MenuIcon sx={{ fontSize: 22 }} />
+              </IconButton>
+            </Tooltip>
+          )}
           <Tooltip title={isDark ? "Light mode" : "Dark mode"}>
             <IconButton onClick={toggleTheme} size="small" aria-label="Toggle theme" sx={{ color: t.mute }}>
               {isDark ? <LightModeOutlinedIcon sx={{ fontSize: 20 }} /> : <DarkModeOutlinedIcon sx={{ fontSize: 20 }} />}
@@ -99,7 +98,19 @@ export default function OwnerShell() {
         <Outlet />
       </Container>
       <AppFooter />
-      {isMobile && <FloatingTabBar items={tabs} active={active} onChange={(v) => (v === "profile" ? setProfileOpen(true) : navigate(v))} />}
+      {isMobile && <FloatingTabBar items={tabs} active={active} onChange={(v) => (v === "profile" ? setProfileOpen(true) : v === "menu" ? setMenuOpen(true) : navigate(v))} />}
+      <Drawer anchor="right" open={menuOpen} onClose={() => setMenuOpen(false)} PaperProps={{ sx: { width: 280, bgcolor: t.page } }}>
+        <Typography fontWeight={800} sx={{ px: 2.5, pt: 2.5, pb: 1 }}>Owner menu</Typography>
+        <Divider />
+        <List sx={{ px: 1, py: 1 }}>
+          {MENU.map(([label, to, icon]) => (
+            <ListItemButton key={to} selected={pathname === to || (to === "/owner/schools" && onSchools)} onClick={() => go(to)} sx={{ borderRadius: "12px", mb: 0.25 }}>
+              <ListItemIcon sx={{ minWidth: 38 }}>{icon}</ListItemIcon>
+              <ListItemText primary={label} primaryTypographyProps={{ fontWeight: 600 }} />
+            </ListItemButton>
+          ))}
+        </List>
+      </Drawer>
       <ProfileSheet
         open={profileOpen}
         onClose={() => setProfileOpen(false)}

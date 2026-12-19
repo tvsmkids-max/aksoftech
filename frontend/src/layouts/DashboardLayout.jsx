@@ -7,6 +7,7 @@ import MobileBottomNav from "../components/layout/MobileBottomNav";
 import AppSplashScreen from "../components/common/AppSplashScreen";
 import IdleTimeoutProvider from "../components/common/IdleTimeoutProvider";
 import AppFooter from "../components/layout/AppFooter";
+import OwnerAnnouncements from "../components/common/OwnerAnnouncements";
 import useAuth from "../hooks/useAuth";
 import useThemeMode from "../hooks/useThemeMode";
 import { appleTokens } from "../themes/appleTokens";
@@ -66,6 +67,7 @@ const DashboardLayout = () => {
             }}
           >
             <Toolbar sx={{ minHeight: "60px !important" }} />
+            <OwnerAnnouncements />
             <Outlet />
           </Box>
           <AppFooter />

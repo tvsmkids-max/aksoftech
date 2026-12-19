@@ -88,6 +88,10 @@ const OwnerSchoolsPage = lazy(() => import("../pages/owner/OwnerSchoolsPage"));
 const OwnerPlatformPage = lazy(
   () => import("../pages/owner/OwnerPlatformPage"),
 );
+const OwnerSchoolPage = lazy(() => import("../pages/owner/OwnerSchoolPage"));
+const OwnerSystemBackupPage = lazy(() => import("../pages/owner/OwnerSystemBackupPage"));
+const OwnerActivityPage = lazy(() => import("../pages/owner/OwnerActivityPage"));
+const OwnerAnnouncementsPage = lazy(() => import("../pages/owner/OwnerAnnouncementsPage"));
 const OwnerAccountPage = lazy(() => import("../pages/owner/OwnerAccountPage"));
 const OwnerAccountsPage = lazy(
   () => import("../pages/owner/OwnerAccountsPage"),
@@ -167,6 +171,10 @@ const AppRouter = () => (
         <Route path="/owner" element={<OwnerShell />}>
           <Route index element={<Navigate to="schools" replace />} />
           <Route path="schools" element={<OwnerSchoolsPage />} />
+          <Route path="schools/:id" element={<OwnerSchoolPage />} />
+          <Route path="backup" element={<OwnerSystemBackupPage />} />
+          <Route path="activity" element={<OwnerActivityPage />} />
+          <Route path="announcements" element={<OwnerAnnouncementsPage />} />
           <Route path="platform" element={<OwnerPlatformPage />} />
           <Route path="owners" element={<OwnerAccountsPage />} />
           <Route path="demo-requests" element={<OwnerDemoRequestsPage />} />

@@ -25,6 +25,7 @@ const accessLogRoutes = require("./accessLog.routes");
 const userRoutes = require("./user.routes");
 const examRoutes = require("./exam.routes");
 const ownerRoutes = require("./owner.routes");
+const announcementRoutes = require("./announcement.routes");
 const platformRoutes = require("./platform.routes");
 const schoolRoutes = require("./school.routes");
 const publicRoutes = require("./public.routes");
@@ -52,6 +53,7 @@ router.use("/access-logs", accessLogRoutes);
 router.use("/users", userRoutes);
 router.use("/exams", examRoutes);
 router.use("/owner", ownerRoutes);
+router.use("/announcements", announcementRoutes);
 router.use("/platform", platformRoutes);
 router.use("/public", publicRoutes);
 
